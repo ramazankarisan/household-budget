@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { ledgerRow, plain, withFixture } from './support';
 
 /** `background.default` (DESIGN.md `bg.canvas`), which CssBaseline paints on `body`. */
-const LIGHT_BACKGROUND = 'rgb(246, 245, 241)';
-const DARK_BACKGROUND = 'rgb(15, 18, 17)';
+const LIGHT_BACKGROUND = 'rgb(255, 255, 255)';
+const DARK_BACKGROUND = 'rgb(28, 21, 27)';
 
 /**
  * The two preferences in the shared header. Each test starts from a fresh browser context,
@@ -64,7 +64,7 @@ test.describe('language', () => {
     const amount = await row.getByText(/832,90/).textContent();
     expect(plain(amount ?? '')).toBe('-832,90 €');
     // The day a row sits under is words, and they follow the language.
-    await expect(page.getByRole('main').getByRole('heading', { level: 3 }).first()).toHaveText(
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText(
       /(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d+ \w+ \d{4}/u,
     );
 
@@ -82,7 +82,7 @@ test.describe('language', () => {
     await nav.getByRole('link', { name: 'Overview' }).click();
     await expect(page.getByRole('heading', { name: 'Budgets by category' })).toBeVisible();
     await expect(page.getByRole('figure', { name: 'Trend' })).toBeVisible();
-    await expect(page.getByText(/ of (—|\d)/u)).toBeVisible();
+    await expect(page.getByText(/€ spent/u)).toBeVisible();
 
     await nav.getByRole('link', { name: 'Transactions' }).click();
     await page.reload();

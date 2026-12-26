@@ -1,5 +1,3 @@
-import AccountBalanceWalletRounded from '@mui/icons-material/AccountBalanceWalletRounded';
-import AddRounded from '@mui/icons-material/AddRounded';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -18,35 +16,28 @@ export function AccountsList() {
   }
 
   return (
-    <Stack spacing={1} sx={{ px: 1.25, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-      <Typography variant="caption" color="text.secondary">
+    <Stack spacing={0.5}>
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>
         {t('common.accounts.title')}
       </Typography>
       {accounts.map((account) => (
         <Stack key={account.id} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <AccountBalanceWalletRounded
-            aria-hidden
-            fontSize="small"
-            sx={{ color: 'text.secondary' }}
-          />
           <Typography
             variant="body2"
             sx={{ flexGrow: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
           >
             {account.name}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            …{account.iban.slice(-4)}
-          </Typography>
+          <Typography variant="body2">…{account.iban.slice(-4)}</Typography>
         </Stack>
       ))}
       <Button
         size="small"
-        startIcon={<AddRounded />}
+        color="inherit"
         onClick={() => {
           openImport({ newAccount: true });
         }}
-        sx={{ alignSelf: 'flex-start', ml: -0.75 }}
+        sx={{ alignSelf: 'flex-start' }}
       >
         {t('common.accounts.add')}
       </Button>

@@ -61,20 +61,12 @@ describe('monthTotals', () => {
       transaction({ bookingDate: '2025-09-11', amountCents: -700, status: 'pending' }),
       transaction({ bookingDate: '2025-09-12', amountCents: 250000 }),
     ];
-    const budgets = new Map([
-      ['2025-09', [{ categoryId: 'cat', month: '2025-09', amountCents: 10000 }]],
-    ]);
 
     expect(
-      monthTotals(
-        rows,
-        budgets,
-        [{ id: 'cat', name: 'Wohnen', colorIndex: 0 }],
-        ['2025-08', '2025-09'],
-      ),
+      monthTotals(rows, [{ id: 'cat', name: 'Wohnen', colorIndex: 0 }], ['2025-08', '2025-09']),
     ).toEqual([
-      { month: '2025-08', bookedCents: 5000, limitCents: null },
-      { month: '2025-09', bookedCents: 2000, limitCents: 10000 },
+      { month: '2025-08', bookedCents: 5000 },
+      { month: '2025-09', bookedCents: 2000 },
     ]);
   });
 });

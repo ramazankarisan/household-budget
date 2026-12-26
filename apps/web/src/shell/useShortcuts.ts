@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 /**
  * Key → handler. Keys are `KeyboardEvent.key` values (`'['`, `'j'`, `'2'`, `'Escape'`), or
@@ -44,11 +44,12 @@ export function useShortcuts(map: ShortcutMap, enabled = true): void {
   // The latest map, read at event time: a page passing an inline object must not
   // re-subscribe on every render.
   const current = useRef(map);
-  useEffect(() => {
+  // Layout effects, so a key works from the moment its control is on screen.
+  useLayoutEffect(() => {
     current.current = map;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled) {
       return undefined;
     }

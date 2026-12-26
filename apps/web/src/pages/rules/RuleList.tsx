@@ -27,7 +27,6 @@ import DragIndicatorRounded from '@mui/icons-material/DragIndicatorRounded';
 import EditRounded from '@mui/icons-material/EditRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
@@ -95,17 +94,17 @@ export function RuleList({
   }
 
   return (
-    <Card component="section" aria-label={t('rules.rulesTitle')}>
-      <Stack spacing={0.5} sx={{ px: { xs: 2, md: 2.5 }, pt: 2, pb: 1.5 }}>
+    <Box component="section" aria-label={t('rules.rulesTitle')}>
+      <Stack spacing={0.25} sx={{ pb: 1.5 }}>
         <Typography variant="h2" component="h2">
           {t('rules.rulesTitle')}
         </Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t('rules.orderHint')}
         </Typography>
       </Stack>
       {rules.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 2 }}>
+        <Typography variant="body2" color="textSecondary">
           {t('rules.noRules')}
         </Typography>
       ) : (
@@ -151,7 +150,7 @@ export function RuleList({
           </SortableContext>
         </DndContext>
       )}
-    </Card>
+    </Box>
   );
 }
 
@@ -221,15 +220,16 @@ function SortableRule({
         zIndex: isDragging ? 1 : 'auto',
         display: 'flex',
         alignItems: 'center',
-        gap: 1.25,
-        minHeight: 60,
-        pl: 1,
-        pr: { xs: 1, md: 2 },
+        columnGap: 0.75,
+        minHeight: 56,
         py: 1,
         borderTop: '1px solid',
         borderColor: 'divider',
-        backgroundColor: isDragging ? 'background.subtle' : 'background.paper',
-        opacity: rule.active ? 1 : 0.6,
+        backgroundColor: isDragging ? 'background.subtle' : 'background.default',
+        // Quiet until the row is in use; always there on a screen that cannot hover.
+        '@media (hover: hover)': {
+          '&:not(:hover, :focus-within) .rule-action': { color: 'text.disabled' },
+        },
         flexWrap: { xs: 'wrap', md: 'nowrap' },
       }}
     >
@@ -239,19 +239,15 @@ function SortableRule({
         aria-label={`${t('rules.dragHandle')}: ${shown}`}
         {...attributes}
         {...listeners}
-        sx={{ cursor: 'grab', color: 'text.disabled' }}
+        sx={{ ml: -0.625, cursor: 'grab', color: 'text.disabled' }}
       >
         <DragIndicatorRounded fontSize="small" />
       </IconButton>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ width: 20, textAlign: 'right', flexShrink: 0 }}
-      >
+      <Typography variant="h3" component="span" sx={{ minWidth: 22, flexShrink: 0 }}>
         {position}
       </Typography>
 
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Box sx={{ flex: '1 1 0', minWidth: 0, opacity: rule.active || editing ? 1 : 0.6 }}>
         {editing ? (
           <RuleEditor rule={rule} categories={categories} onDone={onEditDone} onError={onError} />
         ) : (
@@ -262,14 +258,14 @@ function SortableRule({
       {!editing && (
         <Stack
           direction="row"
-          spacing={0.5}
-          sx={{ alignItems: 'center', flexShrink: 0, ml: 'auto' }}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            // Its own line on a phone, so the sentence keeps the row's width.
+            flex: { xs: '1 0 100%', md: '0 0 auto' },
+          }}
         >
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ width: 80, textAlign: 'right', whiteSpace: 'nowrap' }}
-          >
+          <Typography variant="caption" color="textSecondary" sx={{ mr: 1, whiteSpace: 'nowrap' }}>
             {rule.active ? t('rules.wins', { count: wins }) : t('rules.inactive')}
           </Typography>
           <Switch
@@ -284,6 +280,7 @@ function SortableRule({
           />
           <IconButton
             size="small"
+            className="rule-action"
             aria-label={`${t('rules.moveUp')}: ${shown}`}
             disabled={position === 1}
             onClick={() => {
@@ -294,6 +291,7 @@ function SortableRule({
           </IconButton>
           <IconButton
             size="small"
+            className="rule-action"
             aria-label={`${t('rules.moveDown')}: ${shown}`}
             disabled={last}
             onClick={() => {
@@ -302,14 +300,19 @@ function SortableRule({
           >
             <ArrowDownwardRounded fontSize="small" />
           </IconButton>
-          <IconButton size="small" aria-label={t('rules.editRule')} onClick={onEdit}>
+          <IconButton
+            size="small"
+            className="rule-action"
+            aria-label={t('rules.editRule')}
+            onClick={onEdit}
+          >
             <EditRounded fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
+            className="rule-action"
             aria-label={`${t('rules.deleteRule')}: ${shown}`}
             onClick={onDelete}
-            sx={{ color: 'status.over.main' }}
           >
             <StatusIcon kind="clear" />
           </IconButton>
@@ -371,7 +374,7 @@ function RuleEditor({
         marks={describeRuleErrors(t, errors)}
         autoFocusValue
       />
-      <Stack direction="row" spacing={1}>
+      <Stack direction="row" spacing={2}>
         <Button type="submit" variant="contained" size="small">
           {t('rules.saveRule')}
         </Button>

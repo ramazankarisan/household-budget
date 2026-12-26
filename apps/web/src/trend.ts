@@ -1,5 +1,4 @@
 import {
-  type BudgetPayload,
   type CategoryPayload,
   type CategoryReport,
   monthlyReport,
@@ -31,29 +30,21 @@ export interface MonthTotal {
   readonly month: string;
   /** Money out, booked — the same number the month's hero shows. */
   readonly bookedCents: number;
-  /** The month's summed limits; `null` when none are set or they are not loaded. */
-  readonly limitCents: number | null;
 }
 
 /**
  * Each month's booked spending, through the same `monthlyReport` the month itself is read
- * with, so the trend and the hero can never disagree about a month.
+ * with, so the panel's bars and the hero can never disagree about a month.
  */
 export function monthTotals(
   transactions: readonly TransactionPayload[],
-  budgetsByMonth: ReadonlyMap<string, readonly BudgetPayload[]>,
   categories: readonly CategoryPayload[],
   months: readonly string[],
 ): readonly MonthTotal[] {
-  return months.map((month) => {
-    const budgets = budgetsByMonth.get(month);
-    const report = monthlyReport(transactions, budgets ?? [], categories, month);
-    return {
-      month,
-      bookedCents: report.totalBookedCents,
-      limitCents: budgets === undefined ? null : report.totalBudgetCents,
-    };
-  });
+  return months.map((month) => ({
+    month,
+    bookedCents: monthlyReport(transactions, [], categories, month).totalBookedCents,
+  }));
 }
 
 /** How a category stands against its limit. `none`: it has no limit to stand against. */

@@ -1,5 +1,6 @@
 import { type TransactionPayload } from '@household-budget/core';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -54,12 +55,30 @@ export function TransactionsPage() {
   const { openImport } = useImport();
   // Read once, on mount: another page may have sent the user here already narrowed
   // (`?a=…&c=uncategorized`). A later change of filter is the user's.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<TransactionFilterState>(() => ({
     ...NO_FILTERS,
     accountId: params.get(ACCOUNT_PARAM) ?? '',
     categoryId: params.get(CATEGORY_PARAM) ?? '',
   }));
+  /** The account goes into the URL too: the panel's month bars show the same account. */
+  function changeFilters(next: TransactionFilterState): void {
+    setFilters(next);
+    if (next.accountId !== filters.accountId) {
+      setParams(
+        (current) => {
+          const copy = new URLSearchParams(current);
+          if (next.accountId === '') {
+            copy.delete(ACCOUNT_PARAM);
+          } else {
+            copy.set(ACCOUNT_PARAM, next.accountId);
+          }
+          return copy;
+        },
+        { replace: true },
+      );
+    }
+  }
   // The cause, not its sentence: worded at render, so it follows a language switch.
   const [error, setError] = useState<{ readonly cause: unknown } | undefined>(undefined);
   const fail = useCallback((cause: unknown) => {
@@ -192,7 +211,7 @@ export function TransactionsPage() {
               categories={categories}
               accounts={accounts ?? []}
               uncategorized={uncategorized}
-              onChange={setFilters}
+              onChange={changeFilters}
             />
             {visible.length === 0 ? (
               <EmptyState
@@ -202,7 +221,7 @@ export function TransactionsPage() {
                     <Button
                       size="small"
                       onClick={() => {
-                        setFilters(NO_FILTERS);
+                        changeFilters(NO_FILTERS);
                       }}
                     >
                       {t('transactions.resetFilters')}
@@ -211,14 +230,17 @@ export function TransactionsPage() {
                 }
               />
             ) : (
-              <Ledger
-                transactions={visible}
-                categories={categories}
-                accountNames={accountNames}
-                savingIds={savingIds}
-                onCategoryChange={categorize}
-                onCreateCategory={createAndAssign}
-              />
+              // The box takes the stack's own margins, and leaves the ledger its bleed.
+              <Box>
+                <Ledger
+                  transactions={visible}
+                  categories={categories}
+                  accountNames={accountNames}
+                  savingIds={savingIds}
+                  onCategoryChange={categorize}
+                  onCreateCategory={createAndAssign}
+                />
+              </Box>
             )}
           </Stack>
         )}

@@ -170,7 +170,7 @@ describe('TransactionsPage, the ledger', () => {
       row('c', 'Arbeitgeber', { bookingDate: '2025-09-15', amountCents: 324000 }),
     ]);
 
-    const days = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const days = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(days).toEqual(['Donnerstag, 18. September 2025', 'Montag, 15. September 2025']);
     expect(
       screen.getByRole('region', { name: 'Donnerstag, 18. September 2025' }),
@@ -274,7 +274,7 @@ describe('TransactionsPage, „Immer so“', () => {
     // The other REWE row is still without a category: the run would sort it.
     expect(
       await screen.findByText(
-        'Regel angelegt — sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
+        'Regel angelegt. Sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
       ),
     ).toBeInTheDocument();
 

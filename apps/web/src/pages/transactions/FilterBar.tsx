@@ -1,20 +1,20 @@
 import { type AccountPayload, type CategoryPayload } from '@household-budget/core';
-import InboxRounded from '@mui/icons-material/InboxRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type TransactionFilterState, UNCATEGORIZED } from '../../filter';
 import { describeUncategorized } from '../../locales/sentences';
 import { useShortcuts } from '../../shell/useShortcuts';
-import { CategoryDot } from '../../ui/CategoryPill';
+import { CategorySwatch } from '../../ui/CategoryPill';
 import { KeyHint } from '../../ui/KeyHint';
 import { StatusIcon } from '../../ui/StatusIcon';
 
@@ -30,7 +30,7 @@ interface FilterBarProps {
 /**
  * What narrows the list: a search over payee, purpose and IBAN (`/` jumps to it), a
  * category, and — with more than one account — an account. The month is the top bar's.
- * The chip on the right says how much is left to sort, and shows exactly those rows.
+ * The link on the right says how much is left to sort, and shows exactly those rows.
  *
  * Presentational: it owns no state and does no filtering. It wraps rather than widens.
  */
@@ -119,7 +119,7 @@ export function FilterBar({
         <MenuItem value={UNCATEGORIZED}>{t('common.uncategorized')}</MenuItem>
         {categories.map((category) => (
           <MenuItem key={category.id} value={category.id} sx={{ gap: 1 }}>
-            <CategoryDot colorIndex={category.colorIndex} />
+            <CategorySwatch colorIndex={category.colorIndex} />
             {category.name}
           </MenuItem>
         ))}
@@ -150,26 +150,29 @@ export function FilterBar({
       <Box sx={{ flexGrow: 1 }} />
 
       {uncategorized > 0 ? (
-        <Chip
-          icon={<InboxRounded />}
-          label={describeUncategorized(t, uncategorized)}
+        <Button
+          size="small"
           // The count and what clicking does, in that order: `aria-label` replaces the
           // visible label rather than adding to it.
           aria-label={`${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`}
           onClick={() => {
             onChange({ ...filters, categoryId: UNCATEGORIZED });
           }}
-          sx={{
-            backgroundColor: 'status.near.soft',
-            color: 'status.near.main',
-            fontWeight: 600,
-            '& .MuiChip-icon': { color: 'inherit' },
-          }}
-        />
+          // On while the list shows exactly those rows.
+          sx={
+            filters.categoryId === UNCATEGORIZED
+              ? { '&&': { px: 1.25, textDecoration: 'none', backgroundColor: 'primary.soft' } }
+              : undefined
+          }
+        >
+          {describeUncategorized(t, uncategorized)}
+        </Button>
       ) : (
-        // Inert at zero: there is nothing left to open, and a control that does nothing is
-        // worse than none.
-        <Chip variant="outlined" label={describeUncategorized(t, 0)} />
+        // Plain text at zero: there is nothing left to open, and a control that does nothing
+        // is worse than none.
+        <Typography variant="body2" color="textSecondary">
+          {describeUncategorized(t, 0)}
+        </Typography>
       )}
     </Stack>
   );

@@ -7,6 +7,8 @@ export function KeyHint({ keys }: { readonly keys: string }) {
       component="kbd"
       sx={{
         display: 'inline-flex',
+        // No keyboard to press it on.
+        '@media (hover: none)': { display: 'none' },
         alignItems: 'center',
         justifyContent: 'center',
         minWidth: 20,
@@ -15,14 +17,12 @@ export function KeyHint({ keys }: { readonly keys: string }) {
         boxSizing: 'border-box',
         border: '1px solid',
         borderColor: 'divider',
-        borderBottomWidth: 2,
-        borderRadius: 1,
-        backgroundColor: 'background.paper',
+        borderRadius: 0.5,
         color: 'text.secondary',
         typography: 'caption',
         lineHeight: 1,
         // Inside a button's icon slot MUI sizes the first child as an icon; a hint is text.
-        '&&': { fontSize: '0.6875rem' },
+        '&&': { fontSize: '0.75rem' },
       }}
     >
       {keys}

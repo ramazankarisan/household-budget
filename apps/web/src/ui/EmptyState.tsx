@@ -11,8 +11,8 @@ export function EmptyState({
   readonly action?: ReactNode;
 }) {
   return (
-    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <Typography variant="body1" color="text.secondary">
+    <Stack spacing={2} sx={{ alignItems: 'flex-start', maxWidth: '34rem', py: 3 }}>
+      <Typography variant="h2" component="p">
         {message}
       </Typography>
       {action}

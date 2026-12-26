@@ -13,6 +13,8 @@ interface NavItemLinkProps {
     readonly isActive: boolean;
     readonly label: string;
     readonly icon: ReactNode;
+    /** How many things there are to do there; 0 for none. */
+    readonly count: number;
   }) => ReactNode;
   readonly onNavigate?: () => void;
 }
@@ -46,7 +48,9 @@ export function NavItemLink({ item, children, onNavigate }: NavItemLinkProps) {
       aria-label={badge > 0 ? `${label} (${String(badge)})` : undefined}
       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
     >
-      {({ isActive }) => <Box component="span">{children({ isActive, label, icon })}</Box>}
+      {({ isActive }) => (
+        <Box component="span">{children({ isActive, label, icon, count: badge })}</Box>
+      )}
     </NavLink>
   );
 }

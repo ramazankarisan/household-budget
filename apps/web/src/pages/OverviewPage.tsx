@@ -13,13 +13,11 @@ import { describeFailure } from '../locales/sentences';
 import { useImport } from '../shell/importContext';
 import { TopBar } from '../shell/TopBar';
 import { CATEGORY_PARAM, MONTH_PARAM, useMonth } from '../shell/useMonth';
-import { monthTotals, trailingMonths } from '../trend';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { BudgetRows } from './overview/BudgetRows';
 import { Hero } from './overview/Hero';
-import { SortCallout, StatTiles, TopSpends } from './overview/SideCards';
-import { TrendChart } from './overview/TrendChart';
+import { IncomeLines, SortCallout, TopSpends } from './overview/SideNotes';
 
 /** A cell is one category in one month, and so is everything tracked about it. */
 function cellKey(month: string, categoryId: string): string {
@@ -38,17 +36,12 @@ function inMonth<T>(cells: ReadonlyMap<string, T>, month: string): ReadonlyMap<s
   return here;
 }
 
-/** How many months the trend shows, the page's month last. */
-const TREND_MONTHS = 6;
-/** Where the page has room for the side column (sidebar + rows + 320 px). */
-const TWO_COLUMNS = '@media (min-width: 1360px)';
-
 /** How many of the month's largest outflows are listed. */
 const TOP_SPENDS = 4;
 
 /**
  * `/` — the month, answered (plan 08, phase 2): what was spent against what may be, per
- * category, what is still unsorted, and how the month compares to the ones before.
+ * category, and what is still unsorted. The months before it are in the panel.
  *
  * Household-wide, because a limit is: `Budget` has no account, so the spending it is
  * measured against is every account's. Measuring it against one account at a time would
@@ -192,14 +185,6 @@ export function OverviewPage() {
     () => monthlyReport(transactions ?? [], loadedBudgets ?? [], categories, month),
     [transactions, loadedBudgets, categories, month],
   );
-  const totals = useMemo(
-    () =>
-      month === ''
-        ? []
-        : monthTotals(transactions ?? [], budgets, categories, trailingMonths(month, TREND_MONTHS)),
-    [transactions, budgets, categories, month],
-  );
-
   const inThisMonth = useMemo(
     () => (transactions ?? []).filter((row) => monthOf(row) === month),
     [transactions, month],
@@ -225,8 +210,8 @@ export function OverviewPage() {
   return (
     <Stack spacing={3}>
       <TopBar
+        quiet
         title={t('common.pages.overview')}
-        subtitle={t('overview.allAccounts')}
         month={
           months.length > 0 ? { state: monthState, available: months, allowAll: false } : undefined
         }
@@ -258,57 +243,54 @@ export function OverviewPage() {
       ) : transactions === undefined ? (
         <DelayedSkeleton rows={6} label={t('common.loading')} />
       ) : (
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr)',
-            gap: 2.5,
-            alignItems: 'start',
-            // A side column only once the budget rows beside it keep room for their bars:
-            // below this the rows' fixed columns would squeeze the bar to nothing.
-            [TWO_COLUMNS]: { gridTemplateColumns: 'minmax(0, 1fr) 320px' },
-          }}
-        >
-          <Stack spacing={2.5} sx={{ minWidth: 0 }}>
-            <Hero report={report} limitsLoading={limitsLoading} />
-            <BudgetRows
-              report={report}
-              categories={categories}
-              editing={editing}
-              onToggleEditing={() => {
-                setEditing((current) => !current);
-              }}
-              savingIds={savingIds}
-              revisions={monthRevisions}
-              limitsLoading={limitsLoading}
-              onSave={(categoryId, amountCents) => {
-                write(categoryId, () => setBudget(month, categoryId, amountCents));
-              }}
-              onClear={(categoryId) => {
-                write(categoryId, () => clearBudget(month, categoryId).then(() => null));
-              }}
-              uncategorizedHref={monthHref}
-            />
-          </Stack>
-          <Stack spacing={2.5} sx={{ minWidth: 0 }}>
-            <SortCallout
-              total={unsortedTotal}
-              inMonth={unsortedMonth}
-              month={month}
-              // With this month done, the callout leads to what is left in the others.
-              href={unsortedMonth > 0 ? monthHref : uncategorizedHref('all')}
-            />
-            <StatTiles
-              incomeCents={incomeCents}
-              surplusCents={incomeCents - report.totalBookedCents}
-            />
-            <TrendChart
-              totals={totals}
-              limitCents={limitsLoading ? null : report.totalBudgetCents}
-            />
+        <>
+          <Hero report={report} limitsLoading={limitsLoading} />
+          <BudgetRows
+            report={report}
+            categories={categories}
+            editing={editing}
+            onToggleEditing={() => {
+              setEditing((current) => !current);
+            }}
+            savingIds={savingIds}
+            revisions={monthRevisions}
+            limitsLoading={limitsLoading}
+            onSave={(categoryId, amountCents) => {
+              write(categoryId, () => setBudget(month, categoryId, amountCents));
+            }}
+            onClear={(categoryId) => {
+              write(categoryId, () => clearBudget(month, categoryId).then(() => null));
+            }}
+            uncategorizedHref={monthHref}
+          />
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'minmax(0, 3fr) minmax(0, 2fr)',
+              },
+              gap: { xs: 4, md: 5.5 },
+              alignItems: 'start',
+              pt: 1,
+            }}
+          >
             <TopSpends rows={topSpends} categories={categories} />
-          </Stack>
-        </Box>
+            <Stack spacing={4}>
+              <IncomeLines
+                incomeCents={incomeCents}
+                surplusCents={incomeCents - report.totalBookedCents}
+              />
+              <SortCallout
+                total={unsortedTotal}
+                inMonth={unsortedMonth}
+                month={month}
+                // With this month done, the callout leads to what is left in the others.
+                href={unsortedMonth > 0 ? monthHref : uncategorizedHref('all')}
+              />
+            </Stack>
+          </Box>
+        </>
       )}
     </Stack>
   );

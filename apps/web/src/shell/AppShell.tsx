@@ -7,7 +7,9 @@ import { DropOverlay } from '../ui/DropOverlay';
 import { BottomNav } from './BottomNav';
 import { DemoBanner } from './DemoBanner';
 import { ImportContext, type ImportControl, type ImportRequest } from './importContext';
+import { GUTTER } from './layout';
 import { NavRail } from './NavRail';
+import { PanelHeader } from './PanelHeader';
 import { Sidebar } from './Sidebar';
 
 /** DESIGN.md §3: sidebar from 1024 px, icon rail from 720 px, bottom bar below. */
@@ -51,19 +53,11 @@ export function AppShell({
       <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: 'background.default' }}>
         {wide ? <Sidebar extra={sidebarExtra} /> : medium ? <NavRail /> : null}
         <Box component="main" sx={{ flexGrow: 1, minWidth: 0, pb: medium ? 0 : 10 }}>
-          <Box
-            sx={{
-              maxWidth: 1200,
-              mx: 'auto',
-              px: { xs: 2, md: 4 },
-              pt: { xs: 2, md: 3.5 },
-              pb: { xs: 2, md: 5 },
-            }}
-          >
-            {/* Statically false outside `--mode demo`, so the real build drops the banner. */}
-            {import.meta.env.MODE === 'demo' && <DemoBanner />}
-            {children}
-          </Box>
+          {wide ? null : <PanelHeader named={!medium} />}
+          {/* Statically false outside `--mode demo`, so the real build drops the banner. */}
+          {import.meta.env.MODE === 'demo' && <DemoBanner />}
+          {/* No maximum width: the bands run to the window's edge. Text keeps its own measure. */}
+          <Box sx={{ px: GUTTER, pt: { xs: 2.5, md: 3 }, pb: 5 }}>{children}</Box>
         </Box>
         {medium ? null : <BottomNav extra={sidebarExtra} />}
         <DropOverlay

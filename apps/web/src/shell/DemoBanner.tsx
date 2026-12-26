@@ -1,6 +1,8 @@
-import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { useTranslation } from 'react-i18next';
+
+import { GUTTER } from './layout';
 
 const REPOSITORY = 'https://github.com/ramazankarisan/household-budget#run-it-locally';
 
@@ -11,9 +13,9 @@ const REPOSITORY = 'https://github.com/ramazankarisan/household-budget#run-it-lo
 export function DemoBanner() {
   const { t } = useTranslation();
   return (
-    <Alert severity="info" sx={{ mb: 2 }}>
+    <Box sx={{ px: GUTTER, py: 1, typography: 'body2', backgroundColor: 'background.subtle' }}>
       <strong>{t('common.demo.label')}:</strong> {t('common.demo.text')}{' '}
       <Link href={REPOSITORY}>{t('common.demo.link')}</Link>
-    </Alert>
+    </Box>
   );
 }

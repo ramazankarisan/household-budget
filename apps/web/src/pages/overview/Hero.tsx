@@ -1,17 +1,11 @@
 import { type MonthlyReport } from '@household-budget/core';
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { formatAmount, formatMonth } from '../../format';
-import { toLocale } from '../../locales/messages';
 import { describeMonthTotal } from '../../locales/sentences';
 import { paceOf } from '../../trend';
 import { AmountText } from '../../ui/AmountText';
-import { StatusIcon } from '../../ui/StatusIcon';
 
 interface HeroProps {
   readonly report: MonthlyReport;
@@ -19,117 +13,55 @@ interface HeroProps {
 }
 
 /**
- * The answer first (DESIGN.md §1): what was spent this month, against what may be.
+ * The answer first (DESIGN.md §1): what is left of the month's budget, or what was spent
+ * where nothing is budgeted. The sentence below it says how the number came about.
  *
  * Booked only, exactly as `describeMonthTotal` measures it (plan 08, decision 6):
- * vorgemerkt is shown beside the number, never inside it — the next import replaces it
+ * vorgemerkt is said beside the number, never inside it. The next import replaces it
  * wholesale, and a headline that silently includes it can fall with no explanation.
  */
 export function Hero({ report, limitsLoading }: HeroProps) {
-  const { t, i18n } = useTranslation();
-  const locale = toLocale(i18n.resolvedLanguage);
+  const { t } = useTranslation();
   const limit = limitsLoading ? null : report.totalBudgetCents;
+  const leftCents = limit === null ? null : limit - report.totalBookedCents;
+  const over = leftCents !== null && leftCents < 0;
   const pace = paceOf(report.month);
-  const bookedShare = limit === null || limit === 0 ? null : report.totalBookedCents / limit;
-  const dayShare = pace === undefined ? null : pace.day / pace.days;
+  const share = limit === null || limit === 0 ? null : report.totalBookedCents / limit;
+  const percent = share === null ? 0 : Math.round(share * 100);
 
   return (
-    <Card>
-      <Stack spacing={2.5} sx={{ p: { xs: 2.5, md: 3.5 } }}>
-        <Stack spacing={0.5}>
-          <Typography variant="body1" color="text.secondary">
-            {t('overview.spentIn', { month: formatMonth(report.month, locale) })}
-          </Typography>
-          <Typography variant="display" component="p">
-            <AmountText cents={report.totalBookedCents} />
-          </Typography>
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
-          >
-            {describeMonthTotal(t, report, { limitsLoading })}
-          </Typography>
-        </Stack>
-
-        {bookedShare !== null && (
-          <Box>
-            <Box
-              role="img"
-              aria-label={t('overview.spentShare', { percent: Math.round(bookedShare * 100) })}
-              sx={{
-                position: 'relative',
-                height: 14,
-                borderRadius: 999,
-                backgroundColor: 'background.subtle',
-              }}
-            >
-              <Box
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  right: 'auto',
-                  width: `${String(Math.min(bookedShare, 1) * 100)}%`,
-                  borderRadius: 999,
-                  backgroundColor: bookedShare > 1 ? 'status.over.main' : 'primary.main',
-                }}
-              />
-              {dayShare !== null && (
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    top: -6,
-                    bottom: -6,
-                    left: `${String(dayShare * 100)}%`,
-                    width: 2,
-                    ml: '-1px',
-                    borderRadius: 1,
-                    backgroundColor: 'text.primary',
-                  }}
-                />
-              )}
-            </Box>
-            <Stack
-              direction="row"
-              sx={{ justifyContent: 'space-between', mt: 1, color: 'text.secondary' }}
-            >
-              <Typography variant="caption">
-                {pace === undefined ? '' : t('overview.today', { day: pace.day, days: pace.days })}
-              </Typography>
-              <Typography variant="caption">
-                {t('overview.spentShare', { percent: Math.round(bookedShare * 100) })}
-              </Typography>
-            </Stack>
-          </Box>
-        )}
-
-        {(report.totalPendingCents > 0 ||
-          (bookedShare !== null && dayShare !== null && bookedShare > dayShare)) && (
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-            {bookedShare !== null && dayShare !== null && bookedShare > dayShare && (
-              <Chip
-                icon={<StatusIcon kind="over" />}
-                label={t('overview.faster')}
-                sx={{
-                  backgroundColor: 'status.near.soft',
-                  color: 'status.near.main',
-                  '& .MuiChip-icon': { color: 'inherit' },
-                }}
-              />
-            )}
-            {report.totalPendingCents > 0 && (
-              <Chip
-                variant="outlined"
-                icon={<StatusIcon kind="pending" />}
-                label={t('overview.pendingNotCounted', {
-                  amount: formatAmount(report.totalPendingCents),
-                })}
-                sx={{ color: 'status.pending.main', '& .MuiChip-icon': { color: 'inherit' } }}
-              />
-            )}
-          </Stack>
-        )}
-      </Stack>
-    </Card>
+    <Box>
+      <Typography
+        component="p"
+        variant="display"
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          columnGap: '0.25em',
+          fontSize: { xs: '2.75rem', sm: '3.625rem' },
+          color: over ? 'status.over.main' : 'text.primary',
+        }}
+      >
+        <AmountText cents={leftCents === null ? report.totalBookedCents : Math.abs(leftCents)} />
+        <Box component="span" sx={{ typography: 'h1' }}>
+          {leftCents === null
+            ? t('budgets.monthTotal.spent')
+            : over
+              ? t('budgets.over')
+              : t('budgets.left')}
+        </Box>
+      </Typography>
+      <Typography variant="body1" color="textSecondary" sx={{ mt: 1.25, maxWidth: '44rem' }}>
+        {describeMonthTotal(t, report, { limitsLoading })}
+      </Typography>
+      {share !== null && (
+        <Typography variant="body1" color="textSecondary">
+          {pace === undefined
+            ? t('overview.share', { percent })
+            : t('overview.pace', { percent, elapsed: Math.round((pace.day / pace.days) * 100) })}
+        </Typography>
+      )}
+    </Box>
   );
 }

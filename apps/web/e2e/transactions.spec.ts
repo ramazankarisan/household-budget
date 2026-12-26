@@ -49,7 +49,7 @@ test.describe.serial('the transactions list', () => {
   });
 
   test('groups the statement by day, newest first', async ({ page }) => {
-    const days = await page.getByRole('main').getByRole('heading', { level: 3 }).allInnerTexts();
+    const days = await page.getByRole('main').getByRole('heading', { level: 2 }).allInnerTexts();
 
     expect(days.length).toBeGreaterThan(1);
     expect(days[days.length - 1]).toMatch(/2014$/u);

@@ -179,7 +179,8 @@ export function BudgetField({
             ),
         },
       }}
-      sx={{ width: '10rem' }}
+      // Field and message on one plate: on a band's colour an error could not be read.
+      sx={{ width: '10rem', borderRadius: 1, backgroundColor: 'background.default' }}
     />
   );
 }

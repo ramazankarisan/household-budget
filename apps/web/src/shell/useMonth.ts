@@ -21,7 +21,7 @@ function currentMonth(): string {
  * already carries next month's date, so near a month's end the newest month with data is
  * one that has barely a row in it. Only when every month lies ahead is one of those it.
  */
-function newestBegun(available: readonly string[]): string {
+export function newestBegun(available: readonly string[]): string {
   const now = currentMonth();
   return available.find((month) => month <= now) ?? available.at(-1) ?? '';
 }

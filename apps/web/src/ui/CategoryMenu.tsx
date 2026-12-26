@@ -11,7 +11,7 @@ import TextField from '@mui/material/TextField';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CategoryDot } from './CategoryPill';
+import { CategorySwatch } from './CategoryPill';
 import { KeyHint } from './KeyHint';
 
 interface CategoryMenuProps {
@@ -127,7 +127,7 @@ export function CategoryMenu({
             }}
             sx={{ gap: 1.25, borderRadius: 1 }}
           >
-            <CategoryDot colorIndex={category.colorIndex} />
+            <CategorySwatch colorIndex={category.colorIndex} />
             <Box component="span" sx={{ flexGrow: 1 }}>
               {category.name}
             </Box>

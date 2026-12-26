@@ -247,12 +247,13 @@ export interface MonthTotalOptions {
 }
 
 /**
- * The month in one line: `2.385,74 € von 700,00 € · 1.685,74 € über`.
+ * The month's spending in one line: `2.385,74 € von 700,00 € ausgegeben`. What is left of it
+ * is the headline above, so it is not said again here.
  *
- * The headline figure is what is **booked**, across every row including the uncategorized
- * ones, set against the sum of the limits actually set. Pending money is named after it
- * rather than folded in, for the reason the report keeps the two apart: it is a snapshot
- * the next import replaces, and a headline that silently contains it can fall overnight.
+ * The figure is what is **booked**, across every row including the uncategorized ones, set
+ * against the sum of the limits actually set. Pending money is named after it rather than
+ * folded in, for the reason the report keeps the two apart: it is a snapshot the next
+ * import replaces, and a figure that silently contains it can fall overnight.
  *
  * "No budget set" is a different sentence, not the same sentence with a dash in it.
  */
@@ -262,17 +263,19 @@ export function describeMonthTotal(
   { limitsLoading = false }: MonthTotalOptions = {},
 ): string {
   const booked = formatAmount(report.totalBookedCents);
-  const parts = limitsLoading
-    ? [`${booked} ${t('budgets.monthTotal.spent')}`]
-    : report.totalBudgetCents === null
-      ? [`${booked} ${t('budgets.monthTotal.of')} —`, t('budgets.noBudgets')]
+  const spent = t('budgets.monthTotal.spent');
+  const parts =
+    limitsLoading || report.totalBudgetCents === null
+      ? [`${booked} ${spent}`]
       : [
-          `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)}`,
-          describeRemaining(t, report.totalBudgetCents - report.totalBookedCents),
+          `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
         ];
 
+  if (!limitsLoading && report.totalBudgetCents === null) {
+    parts.push(t('budgets.noBudgets'));
+  }
   if (report.totalPendingCents > 0) {
-    parts.push(`${formatAmount(report.totalPendingCents)} ${t('common.pending')}`);
+    parts.push(t('overview.pendingNotCounted', { amount: formatAmount(report.totalPendingCents) }));
   }
   return parts.join(' · ');
 }

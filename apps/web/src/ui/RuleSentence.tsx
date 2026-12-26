@@ -5,16 +5,13 @@ import {
   type RuleField,
   type RuleOperator,
 } from '@household-budget/core';
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
-import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { MONO } from '../theme';
-import { CategoryDot, CategoryPill } from './CategoryPill';
+import { CategorySwatch, CategoryPill } from './CategoryPill';
 import { displayValue } from './displayValue';
 
 /** The part of a rule a sentence says: everything but its place and its switch. */
@@ -31,7 +28,7 @@ interface RuleSentenceProps {
 }
 
 /**
- * A rule the way it reads (plan 08, phase 4): „Wenn Empfänger enthält ‚rewe‘ → Lebensmittel“
+ * A rule the way it reads (plan 08, phase 4): „Wenn Empfänger enthält ‚rewe‘ dann Lebensmittel“
  * rather than five table cells. An IBAN is shown upper-case and without quotes.
  */
 export function RuleSentence({ rule, categories }: RuleSentenceProps) {
@@ -42,34 +39,23 @@ export function RuleSentence({ rule, categories }: RuleSentenceProps) {
   return (
     <Stack
       direction="row"
-      spacing={0.875}
+      spacing={0.625}
       useFlexGap
       sx={{ alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}
     >
-      <Typography component="span" color="text.secondary">
+      <Typography component="span" color="textSecondary">
         {t('rulePreview.ruleIf')}
       </Typography>
-      <Typography component="span" sx={{ fontWeight: 500 }}>
-        {t(`rules.fields.${rule.field}`)}
-      </Typography>
-      <Typography component="span" color="text.secondary">
+      <Typography component="span">{t(`rules.fields.${rule.field}`)}</Typography>
+      <Typography component="span" color="textSecondary">
         {t(`rules.operators.${rule.operator}`)}
       </Typography>
-      <Box
-        component="span"
-        sx={{
-          px: 1,
-          py: 0.25,
-          borderRadius: 1,
-          backgroundColor: 'background.subtle',
-          fontFamily: MONO,
-          fontSize: '0.8125rem',
-          overflowWrap: 'anywhere',
-        }}
-      >
+      <Typography component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
         {iban ? displayValue(rule) : `„${rule.value}“`}
-      </Box>
-      <ArrowForwardRounded aria-hidden fontSize="small" sx={{ color: 'text.disabled' }} />
+      </Typography>
+      <Typography component="span" color="textSecondary">
+        {t('rulePreview.ruleThen')}
+      </Typography>
       {category === undefined ? '—' : <CategoryPill category={category} />}
     </Stack>
   );
@@ -105,7 +91,7 @@ export function RuleSentenceEditor({
       useFlexGap
       sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}
     >
-      <Typography component="span" color="text.secondary" sx={{ lineHeight: '40px' }}>
+      <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
         {t('rulePreview.ruleIf')}
       </Typography>
       <TextField
@@ -163,12 +149,13 @@ export function RuleSentenceEditor({
         slotProps={{
           htmlInput: {
             'aria-label': t('rules.value'),
-            style: { fontFamily: MONO },
           },
         }}
         sx={{ width: 180 }}
       />
-      <ArrowForwardRounded aria-hidden fontSize="small" sx={{ color: 'text.disabled', mt: 1.25 }} />
+      <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
+        {t('rulePreview.ruleThen')}
+      </Typography>
       <TextField
         select
         size="small"
@@ -183,7 +170,7 @@ export function RuleSentenceEditor({
       >
         {categories.map((category) => (
           <MenuItem key={category.id} value={category.id} sx={{ gap: 1 }}>
-            <CategoryDot colorIndex={category.colorIndex} />
+            <CategorySwatch colorIndex={category.colorIndex} />
             {category.name}
           </MenuItem>
         ))}

@@ -180,10 +180,13 @@ describe('OverviewPage', () => {
     await withGiro([{ categoryId: 'cat-wohnen', month: '2025-09', amountCents: 70000 }]);
 
     expect(monthButton()).toHaveTextContent('September 2025');
-    expect(screen.getByText('Ausgegeben im September 2025')).toBeInTheDocument();
+    // The headline: 700,00 € less 2.385,74 €, said as a word and not only in red.
+    expect(
+      plain(screen.getByText('1.685,74 €', { normalizer: plain }).parentElement?.textContent ?? ''),
+    ).toBe('1.685,74 €über');
     expect(plain(rowOf('Wohnen').textContent)).toContain('175,07 € über');
     expect(plain(screen.getByText(/von 700,00 €/).textContent)).toBe(
-      '2.385,74 € von 700,00 € · 1.685,74 € über · 19,00 € vorgemerkt',
+      '2.385,74 € von 700,00 € ausgegeben · 19,00 € vorgemerkt, nicht mitgezählt',
     );
   });
 
@@ -200,7 +203,12 @@ describe('OverviewPage', () => {
     await withGiro();
 
     expect(
-      screen.getByText('19,00 € vorgemerkt, nicht mitgezählt', { normalizer: plain }),
+      screen.getByText(
+        '2.385,74 € ausgegeben · kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt',
+        {
+          normalizer: plain,
+        },
+      ),
     ).toBeInTheDocument();
   });
 
@@ -221,7 +229,7 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     expect(
-      await screen.findByText('1.143,41 € von — · kein Budget gesetzt', { normalizer: plain }),
+      await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain }),
     ).toBeInTheDocument();
     // Once per account, on mount, and never again for a month switch.
     expect(listTransactions).toHaveBeenCalledTimes(ACCOUNTS.length);
@@ -407,7 +415,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € von — · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 
@@ -435,7 +443,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € von — · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 
@@ -464,7 +472,7 @@ describe('OverviewPage, in English', () => {
     expect(await screen.findByRole('heading', { name: 'Budgets by category' })).toBeInTheDocument();
     expect(plain(rowOf('Wohnen').textContent)).toContain('175,07 € over');
     expect(plain(screen.getByText(/of 700,00 €/).textContent)).toBe(
-      '2.385,74 € of 700,00 € · 1.685,74 € over · 19,00 € pending',
+      '2.385,74 € of 700,00 € spent · 19,00 € pending, not counted',
     );
     expect(openMonths('Choose month')).toEqual(['September 2025', 'March 2014']);
   });
