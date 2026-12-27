@@ -33,6 +33,22 @@ function remove(name: string): void {
 }
 
 describe('useFocusAfterRemoval', () => {
+  it('leaves the focus alone when it has moved on since', () => {
+    render(
+      <>
+        <input />
+        <Rows />
+      </>,
+    );
+    const button = screen.getByRole('button', { name: 'b' });
+    screen.getByRole('textbox').focus();
+    // Pressed without the focus, as a row filtered out by typing would go.
+    fireEvent.click(button);
+
+    expect(button).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
   it('moves on to the row that took the place, the last one, then the list', () => {
     render(<Rows />);
 

@@ -18,9 +18,14 @@ export function useFocusAfterRemoval<T extends HTMLElement>(
     if (pressed.current === undefined || pressed.current.button.isConnected) {
       return;
     }
-    const buttons = buttonsIn(list.current, selector);
-    (buttons[Math.min(pressed.current.index, buttons.length - 1)] ?? list.current)?.focus();
+    const { index } = pressed.current;
     pressed.current = undefined;
+    // Gone for another reason, such as a search typed since: the focus is where it belongs.
+    if (document.activeElement !== document.body) {
+      return;
+    }
+    const buttons = buttonsIn(list.current, selector);
+    (buttons[Math.min(index, buttons.length - 1)] ?? list.current)?.focus();
   }, [selector, items]);
 
   const keepFocus = useCallback(

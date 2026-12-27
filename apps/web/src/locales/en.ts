@@ -239,7 +239,7 @@ export const en: Messages<typeof de> = {
     overIn: 'Over budget in {{month}}',
     spentIn: 'Spent in {{month}}',
     noneOver: 'No budget exceeded',
-    unbudgeted: '{{amount}} of it without a budget',
+    unbudgeted: '{{amount}} spent without a budget',
     namedOver: '{{names}} over budget',
     countOver: '{{count}} categories over budget',
     of: 'of',

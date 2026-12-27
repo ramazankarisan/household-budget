@@ -40,6 +40,7 @@ function rule(overrides: Partial<RulePayload> = {}): RulePayload {
 let rules: RulePayload[] = [];
 /** Set to make both list requests fail, which is how the page is reached with nothing. */
 let listFailure: Error | undefined;
+let rowsFailure: Error | undefined;
 /** One account's rows; none by default, so most tests see a household with nothing in it. */
 let ledger: TransactionPayload[] = [];
 const MUELLER: TransactionPayload = {
@@ -87,7 +88,8 @@ vi.mock('../api/client', () => ({
     Promise.resolve(
       ledger.length > 0 ? [{ id: 'acc-1', iban: 'DE89370400440532013000', name: 'Giro' }] : [],
     ),
-  listTransactions: () => Promise.resolve(ledger),
+  listTransactions: () =>
+    rowsFailure === undefined ? Promise.resolve(ledger) : Promise.reject(rowsFailure),
   listCategories: () =>
     listFailure === undefined ? Promise.resolve(categories) : Promise.reject(listFailure),
   listRules: () =>
@@ -110,6 +112,7 @@ beforeEach(() => {
   rules = [];
   ledger = [];
   listFailure = undefined;
+  rowsFailure = undefined;
   created.mockClear();
   applied.mockReset();
   categories = [...initialCategories];
@@ -443,6 +446,16 @@ describe('RulesPage', () => {
         'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (API nicht erreichbar)',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('still shows the rules when only the rows could not be loaded', async () => {
+    ledger = [MUELLER];
+    rowsFailure = new Error('Umsätze fehlen');
+    rules = [rule({ value: 'rewe' })];
+    render(page());
+
+    expect(await screen.findByText(/Umsätze fehlen/)).toBeInTheDocument();
+    expect(await screen.findByText('„rewe“')).toBeInTheDocument();
   });
 
   it('says why an apply did not run', async () => {

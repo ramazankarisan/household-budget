@@ -298,7 +298,7 @@ export const de = {
     /** Which categories are over, below the price. */
     noneOver: 'Kein Budget überschritten',
     /** Over in total, though no single budget is: what has no budget made it so. */
-    unbudgeted: '{{amount}} davon ohne Budget',
+    unbudgeted: '{{amount}} ohne Budget ausgegeben',
     namedOver: '{{names}} über dem Budget',
     countOver: '{{count}} Kategorien über dem Budget',
     of: 'von',

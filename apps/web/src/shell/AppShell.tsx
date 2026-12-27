@@ -14,6 +14,9 @@ import { GUTTER, PAGE_WIDTH } from './layout';
 /** DESIGN.md §3: the pages are in the header from 720 px, in a bar at the bottom below. */
 export const MEDIUM = '(min-width:45em)';
 
+/** The phone's bar, and some air above it. */
+const BAR_CLEARANCE = 'calc(88px + env(safe-area-inset-bottom))';
+
 /**
  * Every page's frame. The two layouts are picked by media query rather than CSS alone so each
  * renders exactly one `nav` landmark — a hidden second one would still be there for a screen
@@ -57,7 +60,8 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
             mx: 'auto',
             px: GUTTER,
             pt: { xs: 2, sm: 3, lg: 4 },
-            pb: 5,
+            // Clear of the bar at the bottom, unless the demo's notice follows and does that.
+            pb: medium || import.meta.env.MODE === 'demo' ? 5 : BAR_CLEARANCE,
             // On a phone what follows the page does not start out above it.
             minHeight: medium ? 0 : 'calc(100dvh - 180px)',
           }}

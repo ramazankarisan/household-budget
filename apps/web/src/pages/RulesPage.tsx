@@ -81,6 +81,8 @@ export function RulesPage() {
     reload();
   }, [reload]);
 
+  const loading = transactions === undefined && loadError === undefined;
+
   const wins = useMemo(() => ruleWins(rules, transactions ?? []), [rules, transactions]);
   const counts = useMemo(() => {
     const byCategory = new Map<string, number>();
@@ -200,10 +202,10 @@ export function RulesPage() {
           <Alert severity="error">{describeFailure(t, apply.cause)}</Alert>
         )}
 
-        {transactions === undefined ? (
+        {loading || (loadError !== undefined && rules.length + categories.length === 0) ? (
           // „Noch keine Regeln“ is only true once they are here; after a failed load the alert
           // has said why they are not.
-          loadError === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
+          loading && <DelayedSkeleton rows={6} label={t('common.loading')} />
         ) : (
           <Box
             sx={{
@@ -219,7 +221,7 @@ export function RulesPage() {
               <RuleComposer
                 categories={categories}
                 rules={rules}
-                transactions={transactions}
+                transactions={transactions ?? []}
                 onCreated={(uncategorized) => {
                   changed();
                   setApply(

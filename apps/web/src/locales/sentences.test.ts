@@ -28,6 +28,7 @@ import {
   describeRuleError,
   describeRuleErrors,
   describeUncategorized,
+  describeVerdict,
 } from './sentences';
 
 const de = i18n.getFixedT('de');
@@ -311,6 +312,37 @@ describe('describeRemaining', () => {
 
   it('shows a dash when there is nothing to compare against', () => {
     expect(describeRemaining(de, null)).toBe('—');
+  });
+});
+
+describe('describeVerdict', () => {
+  const kept = {
+    categoryId: 'wohnen',
+    bookedCents: 50000,
+    pendingCents: 0,
+    budgetCents: 70000,
+    remainingCents: 20000,
+    isOver: false,
+    transactionCount: 1,
+  };
+  const without = {
+    categoryId: 'essen',
+    bookedCents: 100000,
+    pendingCents: 0,
+    budgetCents: null,
+    remainingCents: null,
+    isOver: false,
+    transactionCount: 1,
+  };
+
+  it('names the spending without a budget when that alone pushed the month over', () => {
+    const over = report({ categories: [kept, without], totalBookedCents: 150000 });
+    expect(plain(describeVerdict(de, over, [], 'de'))).toBe('1.000,00 € ohne Budget ausgegeben');
+  });
+
+  it('says no budget is exceeded while the month has money left', () => {
+    const left = report({ categories: [kept], totalBookedCents: 50000 });
+    expect(describeVerdict(de, left, [], 'de')).toBe('Kein Budget überschritten');
   });
 });
 

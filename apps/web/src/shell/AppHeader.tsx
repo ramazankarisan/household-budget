@@ -54,7 +54,8 @@ function HeaderNav() {
                 sx={{
                   display: 'flex',
                   // One row gets tight before it gets roomy; the names matter more.
-                  '@media (min-width: 75em) and (max-width: 84.99em)': { display: 'none' },
+                  '@media (min-width: 45em) and (max-width: 56.24em), (min-width: 75em) and (max-width: 84.99em)':
+                    { display: 'none' },
                 }}
               >
                 {icon}
