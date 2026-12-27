@@ -153,6 +153,7 @@ export const de = {
     noTransactions: 'Noch keine Umsätze',
     noTransactionsHint:
       'Importieren Sie den CSV-Export Ihrer Bank. Bekannte Empfänger sortieren Ihre Regeln danach von selbst ein.',
+    showAll: 'Alle Umsätze zeigen',
     noMatches: 'Keine Umsätze für diese Auswahl.',
     noMatchesFor: 'Keine Umsätze zu „{{term}}“ in dieser Auswahl.',
     uncategorizedCount: '{{uncategorized}} ohne Kategorie',
@@ -162,7 +163,7 @@ export const de = {
      * doing it again next month. `name` is the payee, the rule's keyword.
      */
     always: {
-      saved: 'Kategorie gesetzt.',
+      saved: '{{name}}: {{category}}',
       offer: 'Immer so: Regel für ‚{{name}}‘ anlegen',
       created: 'Regel angelegt.',
     },
@@ -176,8 +177,16 @@ export const de = {
   },
   rules: {
     newRule: 'Neue Regel',
-    orderHint:
-      'Die erste passende Regel gewinnt. Zum Umordnen ziehen, die Pfeile nutzen oder Alt + ↑ / ↓ drücken.',
+    orderHint: 'Die erste passende Regel gewinnt. Zum Umordnen ziehen oder die Pfeile nutzen.',
+    orderKeys: 'Alt + ↑ / ↓ geht auch.',
+    /** Read out while a rule is dragged. */
+    drag: {
+      how: 'Leertaste hebt die Regel an, die Pfeiltasten verschieben sie, Leertaste legt sie ab, Escape bricht ab.',
+      start: 'Regel „{{rule}}“ angehoben, Platz {{position}}.',
+      over: 'Regel „{{rule}}“ über Platz {{position}}.',
+      end: 'Regel „{{rule}}“ abgelegt, Platz {{position}}.',
+      cancel: 'Abgebrochen. Regel „{{rule}}“ bleibt auf Platz {{position}}.',
+    },
     moveUp: 'Nach oben',
     moveDown: 'Nach unten',
     dragHandle: 'Ziehen, um zu verschieben',
@@ -207,6 +216,8 @@ export const de = {
     /** After a rule is added: rules only run on import or on request, so say so and offer it. */
     applyOffer_one: 'Regel angelegt. Sie passt auf {{count}} Umsatz ohne Kategorie.',
     applyOffer_other: 'Regel angelegt. Sie passt auf {{count}} Umsätze ohne Kategorie.',
+    /** After a rule is added that has nothing to sort now. */
+    added: 'Regel angelegt, als Regel {{position}} in der Reihenfolge.',
     applyNow: 'Jetzt anwenden',
     addRule: 'Regel anlegen',
     editRule: 'Regel bearbeiten',
@@ -284,6 +295,8 @@ export const de = {
     spentIn: 'Ausgegeben im {{month}}',
     /** Which categories are over, below the price. */
     noneOver: 'Kein Budget überschritten',
+    /** Over in total, though no single budget is: what has no budget made it so. */
+    unbudgeted: '{{amount}} davon ohne Budget',
     namedOver: '{{names}} über dem Budget',
     countOver: '{{count}} Kategorien über dem Budget',
     of: 'von',
@@ -381,7 +394,8 @@ export const de = {
     /** A coded refusal this UI has no sentence for — the code is still worth quoting. */
     unknownApi: 'Anfrage abgelehnt ({{code}})',
     /** No code at all: the network, or a server error. The detail is the browser's or the server's. */
-    requestFailed: 'Anfrage fehlgeschlagen: {{detail}}',
+    requestFailed:
+      'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. ({{detail}})',
     /** A page threw while rendering; the shell around it still stands. */
     crash: {
       message: 'Diese Seite konnte nicht angezeigt werden. Ihre Daten sind unverändert.',

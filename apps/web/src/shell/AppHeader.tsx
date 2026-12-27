@@ -4,7 +4,9 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 
+import { useHousehold } from '../household/context';
 import { LanguageToggle } from '../pages/LanguageToggle';
 import { ThemeToggle } from '../pages/ThemeToggle';
 import { useImport } from './importContext';
@@ -36,6 +38,11 @@ function HeaderNav() {
                 px: 1.75,
                 borderBlock: '4px solid transparent',
                 borderBottomColor: isActive ? 'text.primary' : 'transparent',
+                // Forced colours paint a transparent border like any other.
+                '@media (forced-colors: active)': {
+                  borderTopColor: 'Canvas',
+                  borderBottomColor: isActive ? 'Highlight' : 'Canvas',
+                },
                 fontWeight: 600,
                 whiteSpace: 'nowrap',
                 color: isActive ? 'text.primary' : 'text.secondary',
@@ -76,6 +83,10 @@ export function AppHeader({
 }) {
   const { t } = useTranslation();
   const { openImport } = useImport();
+  const { transactions } = useHousehold();
+  const { pathname } = useLocation();
+  // Two pages show a month. Its row keeps its place while the rows it comes from load.
+  const monthRow = (pathname === '/' || pathname === '/transactions') && transactions?.length !== 0;
 
   return (
     <Box
@@ -139,7 +150,12 @@ export function AppHeader({
           {t('common.import.open')}
         </Button>
         {/* Below the import on a phone, and after it for the keyboard too. */}
-        {phone && <Box ref={monthSlot} sx={{ gridArea: 'month', minWidth: 0 }} />}
+        {phone && (
+          <Box
+            ref={monthSlot}
+            sx={{ gridArea: 'month', minWidth: 0, minHeight: monthRow ? 44 : 0 }}
+          />
+        )}
       </Box>
     </Box>
   );

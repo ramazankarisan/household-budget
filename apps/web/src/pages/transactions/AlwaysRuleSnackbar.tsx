@@ -40,7 +40,7 @@ interface AlwaysRuleSnackbarProps {
  */
 export function AlwaysRuleSnackbar({ offer, onError }: AlwaysRuleSnackbarProps) {
   const { t } = useTranslation();
-  const { rules, transactions, setRules, reload } = useHousehold();
+  const { rules, transactions, categories, setRules, reload } = useHousehold();
   const [step, setStep] = useState<Step | undefined>({ kind: 'offered' });
 
   function create(): void {
@@ -79,7 +79,10 @@ export function AlwaysRuleSnackbar({ offer, onError }: AlwaysRuleSnackbarProps) 
   let action: { readonly label: string; readonly run: () => void } | undefined;
   switch (step.kind) {
     case 'offered':
-      message = t('transactions.always.saved');
+      message = t('transactions.always.saved', {
+        name: offer.rule.value,
+        category: categories.find((category) => category.id === offer.rule.categoryId)?.name ?? '—',
+      });
       action = { label: t('transactions.always.offer', { name: offer.rule.value }), run: create };
       break;
     case 'created':

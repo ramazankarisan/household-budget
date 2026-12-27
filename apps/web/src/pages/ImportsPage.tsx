@@ -17,6 +17,7 @@ import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { PANEL } from '../ui/panel';
+import { useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 
 const WHEN = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -53,6 +54,8 @@ export function ImportsPage() {
   // The upload a request is in flight for: its button stays disabled until the answer, so
   // a double click sends one removal.
   const [busy, setBusy] = useState<string | undefined>(undefined);
+
+  const [list, keepFocus] = useFocusAfterRemoval<HTMLUListElement>('button', batches);
 
   // Keyed on the household's rows: an import reloads them, and then this list too.
   useEffect(() => {
@@ -129,8 +132,10 @@ export function ImportsPage() {
         ) : (
           <Box
             component="ul"
+            ref={list}
+            tabIndex={-1}
             aria-label={t('imports.listLabel')}
-            sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}
+            sx={{ ...PANEL, outline: 'none', listStyle: 'none', m: 0, py: 0.5 }}
           >
             {batches.map((batch) => (
               <Box
@@ -162,15 +167,28 @@ export function ImportsPage() {
                     {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
                   </Typography>
                 </Box>
-                <Typography color={batch.rowsFailed > 0 ? 'error' : undefined}>
-                  {describeImportCounts(t, batch)}
+                <Typography>
+                  {describeImportCounts(t, { ...batch, rowsFailed: 0 })}
+                  {batch.rowsFailed > 0 && (
+                    <>
+                      {' · '}
+                      <Typography component="span" color="error">
+                        {t('imports.failed', { count: batch.rowsFailed })}
+                      </Typography>
+                    </>
+                  )}
                 </Typography>
                 {removable.has(batch.id) && (
                   <Button
                     size="small"
                     aria-label={t('imports.removeLabel', { file: batch.fileName })}
-                    disabled={busy !== undefined}
-                    onClick={() => {
+                    // Not `disabled`, which would drop the focus.
+                    aria-disabled={busy !== undefined}
+                    onClick={(event) => {
+                      if (busy !== undefined) {
+                        return;
+                      }
+                      keepFocus(event.currentTarget);
                       remove(batch);
                     }}
                     sx={{ justifySelf: { xs: 'start', md: 'end' }, mx: -1.5 }}

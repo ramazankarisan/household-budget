@@ -48,6 +48,10 @@ export function FilterBar({
     },
   });
 
+  // The list shows exactly those rows, and the select beside it says so: only the count is
+  // left to say. The button stays, since the focus is on it.
+  const shown = filters.categoryId === UNCATEGORIZED;
+
   return (
     <Stack
       direction="row"
@@ -149,33 +153,45 @@ export function FilterBar({
       {uncategorized > 0 ? (
         <Button
           size="small"
-          variant="contained"
+          variant={shown ? 'text' : 'contained'}
+          aria-disabled={shown}
           // The count and what clicking does, in that order: `aria-label` replaces the
           // visible label rather than adding to it.
-          aria-label={`${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`}
+          aria-label={
+            shown
+              ? undefined
+              : `${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`
+          }
           onClick={() => {
             onChange({ ...filters, categoryId: UNCATEGORIZED });
           }}
-          sx={{
-            minHeight: 40,
-            color: 'accent.ink',
-            backgroundColor: 'accent.main',
-            '&:hover': { backgroundColor: 'accent.hover' },
-            // On while the list shows exactly those rows.
-            ...(filters.categoryId === UNCATEGORIZED && {
-              boxShadow: 'inset 0 0 0 2px currentColor',
-              '&:hover, &:active': { boxShadow: 'inset 0 0 0 2px currentColor' },
-            }),
-          }}
+          disableRipple={shown}
+          sx={
+            shown
+              ? {
+                  minHeight: 40,
+                  color: 'text.primary',
+                  cursor: 'default',
+                  '&:hover': { backgroundColor: 'transparent' },
+                }
+              : {
+                  minHeight: 40,
+                  color: 'accent.ink',
+                  backgroundColor: 'accent.main',
+                  '&:hover': { backgroundColor: 'accent.hover' },
+                }
+          }
         >
           {describeUncategorized(t, uncategorized)}
         </Button>
       ) : (
         // Plain text at zero: there is nothing left to open, and a control that does nothing
-        // is worse than none.
-        <Typography variant="body2" color="textSecondary">
-          {describeUncategorized(t, 0)}
-        </Typography>
+        // is worse than none. With the filter on, the list's place says it already.
+        !shown && (
+          <Typography variant="body2" color="textSecondary">
+            {describeUncategorized(t, 0)}
+          </Typography>
+        )
       )}
     </Stack>
   );

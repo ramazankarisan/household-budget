@@ -1,7 +1,7 @@
 import { type CategoryPayload, type TransactionPayload } from '@household-budget/core';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatMinus, formatMonth } from '../../format';
@@ -11,6 +11,7 @@ import { CategoryMenu } from '../../ui/CategoryMenu';
 import { CategoryPill } from '../../ui/CategoryPill';
 import { PANEL } from '../../ui/panel';
 import { StatusIcon } from '../../ui/StatusIcon';
+import { useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import { visuallyHidden } from '../../ui/visuallyHidden';
 import { byDay, formatDay, formatShortDay } from './days';
 
@@ -27,6 +28,8 @@ interface LedgerProps {
   /** Creates a category by name and gives it to the row. */
   readonly onCreateCategory: (transactionId: string, name: string) => void;
   readonly savingIds: ReadonlySet<string>;
+  /** Only rows still to sort are listed: every one asks, so none has to shout. */
+  readonly sorting?: boolean;
 }
 
 /**
@@ -51,6 +54,20 @@ const CHOOSE = {
   '&:hover': { backgroundColor: 'accent.hover' },
 } as const;
 
+/** The same step where every row has it open: yellow marks the one that is next. */
+const CHOOSE_NEXT = {
+  color: 'text.primary',
+  backgroundColor: 'transparent',
+  border: '1px solid',
+  borderColor: 'border.strong',
+  borderRadius: 1,
+  'li:hover &, li:focus-within &, &:hover': {
+    color: 'accent.ink',
+    backgroundColor: 'accent.main',
+    borderColor: 'accent.main',
+  },
+} as const;
+
 /**
  * The statement, read the way a statement is (plan 08, phase 5): one group per day, its date
  * said once with what went out that day, and per row the counterparty, what the bank wrote
@@ -66,6 +83,7 @@ export function Ledger({
   onCategoryChange,
   onCreateCategory,
   savingIds,
+  sorting = false,
 }: LedgerProps) {
   const { t, i18n } = useTranslation();
   const locale = toLocale(i18n.resolvedLanguage);
@@ -74,16 +92,10 @@ export function Ledger({
   >(undefined);
   // Picking a category can take its row out of the list, and the focus with it. The next
   // row's button takes over, so sorting goes on from the keyboard.
-  const list = useRef<HTMLDivElement>(null);
-  const picked = useRef<{ readonly button: HTMLElement; readonly index: number }>(undefined);
-  useEffect(() => {
-    if (picked.current === undefined || picked.current.button.isConnected) {
-      return;
-    }
-    const buttons = categoryButtons(list.current);
-    buttons[Math.min(picked.current.index, buttons.length - 1)]?.focus();
-    picked.current = undefined;
-  }, [transactions]);
+  const [list, keepFocus] = useFocusAfterRemoval<HTMLDivElement>(
+    'button[aria-haspopup="menu"]',
+    transactions,
+  );
   const categoryOf = new Map(categories.map((category) => [category.id, category]));
 
   const days = byDay(transactions);
@@ -264,11 +276,10 @@ export function Ledger({
                             disabled={savingIds.has(row.id)}
                             onClick={(event) => {
                               const button = event.currentTarget;
-                              const index = categoryButtons(list.current).indexOf(button);
-                              picked.current = { button, index };
+                              keepFocus(button);
                               setMenu({ anchor: button, row });
                             }}
-                            sx={category === undefined ? CHOOSE : {}}
+                            sx={category === undefined ? (sorting ? CHOOSE_NEXT : CHOOSE) : {}}
                           />
                         )}
                         {locked && (
@@ -316,11 +327,6 @@ export function Ledger({
       />
     </Box>
   );
-}
-
-/** Every row's category button, top to bottom. */
-function categoryButtons(list: HTMLElement | null): readonly HTMLElement[] {
-  return [...(list?.querySelectorAll<HTMLElement>('button[aria-haspopup="menu"]') ?? [])];
 }
 
 /**

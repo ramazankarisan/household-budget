@@ -49,6 +49,8 @@ export function PriceTag({ cents, word, size, columns = false }: PriceTagProps) 
           whiteSpace: 'nowrap',
           // A label's price is set tight; there is no column of digits here to keep in line.
           fontVariantNumeric: 'proportional-nums',
+          // Forced colours put a ground behind every line of text; this one's covers the heading.
+          '@media (forced-colors: active)': { forcedColorAdjust: 'none', color: 'CanvasText' },
         }}
       >
         <span>{price.euros}</span>

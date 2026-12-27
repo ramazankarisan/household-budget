@@ -47,9 +47,9 @@ function draftOf(cents: number | null): string {
  * then validated by `parseBudgetInput`, the function the API runs on the same value.
  *
  * Nothing is written until a number is entered and committed. An emptied field clears a
- * limit that was set and does nothing for one that was not. The parent keys this by the
- * stored value, so a successful write — or a failed one the parent chose to discard —
- * remounts it with the stored number rather than the typed one.
+ * limit that was set and does nothing for one that was not. While its write is in flight the
+ * field is read-only rather than disabled, which would drop the focus. A refused write the
+ * parent discards remounts it with the stored number rather than the typed one.
  */
 export function BudgetField({
   budgetCents,
@@ -69,11 +69,7 @@ export function BudgetField({
   >(undefined);
   const input = useRef<HTMLInputElement>(null);
 
-  /**
-   * What the typed text amounts to, without acting on it. Split from {@link commit} so
-   * Enter can refuse a value and keep the caret where it is, and otherwise leave the write
-   * to the blur it triggers — committing on both would write the same cell twice.
-   */
+  /** What the typed text amounts to, without acting on it. */
   function evaluate():
     | { readonly kind: 'clear' }
     | { readonly kind: 'save'; readonly amountCents: number }
@@ -96,6 +92,10 @@ export function BudgetField({
   }
 
   function commit(): void {
+    // The write in flight has this text already; nothing can be typed until it is answered.
+    if (disabled) {
+      return;
+    }
     const outcome = evaluate();
 
     switch (outcome.kind) {
@@ -123,7 +123,6 @@ export function BudgetField({
       size="small"
       value={draft}
       placeholder={t('budgets.setBudget')}
-      disabled={disabled}
       error={error !== undefined}
       helperText={error?.refusal === undefined ? undefined : describeBudgetError(t, error.refusal)}
       inputRef={input}
@@ -136,13 +135,8 @@ export function BudgetField({
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
           event.preventDefault();
-          const outcome = evaluate();
-          if (outcome.kind === 'refused') {
-            setError({ refusal: outcome.refusal });
-          } else {
-            // The blur commits. Committing here as well would write the cell twice.
-            input.current?.blur();
-          }
+          // The caret stays. The blur that follows finds nothing new to write.
+          commit();
         } else if (event.key === 'Escape') {
           setDraft(draftOf(budgetCents));
           setError(undefined);
@@ -152,6 +146,7 @@ export function BudgetField({
         htmlInput: {
           'aria-label': `${t('budgets.columns.budget')} ${categoryName}`,
           inputMode: 'decimal',
+          readOnly: disabled,
           style: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
         },
         input: {
@@ -161,16 +156,24 @@ export function BudgetField({
                 <IconButton
                   size="small"
                   aria-label={`${t('budgets.clearBudget')}: ${categoryName}`}
-                  disabled={disabled}
+                  aria-disabled={disabled}
                   // Keeps focus in the input: a blur would commit whatever is typed
                   // before the clear it is about to be replaced by.
                   onMouseDown={(event) => {
                     event.preventDefault();
                   }}
-                  onClick={() => {
+                  onClick={(event) => {
+                    if (disabled) {
+                      return;
+                    }
                     setDraft('');
                     setError(undefined);
                     onClear();
+                    // This button goes with the limit. From the keyboard the field takes over;
+                    // after a tap it would only bring the phone's keyboard up.
+                    if (event.detail === 0) {
+                      input.current?.focus();
+                    }
                   }}
                 >
                   <StatusIcon kind="clear" />

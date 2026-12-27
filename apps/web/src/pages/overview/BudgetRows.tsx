@@ -9,7 +9,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -100,6 +100,9 @@ const FIGURES = {
   textAlign: { md: 'right' },
 } as const;
 
+/** Without a single limit the amounts are the answer, not what stands behind it. */
+const SPENT = { color: 'text.primary', fontWeight: 600 } as const;
+
 /** A long name takes a second line; past that its title says the rest. */
 const TWO_LINES = {
   display: '-webkit-box',
@@ -140,8 +143,17 @@ export function BudgetRows({
   const { t } = useTranslation();
   const byId = new Map(categories.map((category) => [category.id, category]));
 
+  // The order the rows had when editing began. A changed limit re-sorts them only afterwards:
+  // a row that moved now would put another category's field under the pointer.
+  const [held, setHeld] = useState<ReadonlyMap<string | null, number> | undefined>(undefined);
+
   const pace = paceOf(report.month);
-  const rows = ordered(report.categories);
+  const sorted = ordered(report.categories);
+  const place = (entry: CategoryReport) => held?.get(entry.categoryId) ?? sorted.length;
+  const rows =
+    editing && held !== undefined ? [...sorted].sort((a, b) => place(a) - place(b)) : sorted;
+  const noLimits =
+    !limitsLoading && !editing && report.categories.every((entry) => entry.budgetCents === null);
   const limitAt = limitPosition(rows);
   // The mark for today is named once, on the first bar it stands on.
   const firstBar = rows.find((entry) => entry.budgetCents !== null)?.categoryId;
@@ -165,7 +177,10 @@ export function BudgetRows({
           size="small"
           variant={editing ? 'contained' : 'outlined'}
           startIcon={editing ? undefined : <EditRounded />}
-          onClick={onToggleEditing}
+          onClick={() => {
+            setHeld(new Map(rows.map((entry, index) => [entry.categoryId, index])));
+            onToggleEditing();
+          }}
           disabled={limitsLoading}
           aria-label={editing ? undefined : t('overview.edit')}
         >
@@ -199,7 +214,7 @@ export function BudgetRows({
                 <Typography sx={{ gridArea: 'name', fontWeight: 700 }}>
                   {t('common.uncategorized')}
                 </Typography>
-                <Box sx={FIGURES}>
+                <Box sx={[FIGURES, noLimits && SPENT]}>
                   <AmountText cents={entry.bookedCents} />
                   {entry.pendingCents > 0 && <PendingAmount cents={entry.pendingCents} />}
                 </Box>
@@ -250,7 +265,7 @@ export function BudgetRows({
                 </Typography>
               </Box>
 
-              <Box sx={FIGURES}>
+              <Box sx={[FIGURES, noLimits && SPENT]}>
                 <Box
                   sx={{
                     display: { xs: editing ? 'flex' : 'block', md: 'flex' },
@@ -271,9 +286,10 @@ export function BudgetRows({
                     <Pending label={t('budgets.loadingLimits')} />
                   ) : editing ? (
                     <BudgetField
-                      // Remounted when the stored number changes or a refused write is
-                      // discarded, so the field shows what is stored rather than what was typed.
-                      key={`${report.month}:${String(entry.budgetCents)}:${String(revisions.get(categoryId) ?? 0)}`}
+                      // Remounted when a refused write is discarded, so the field shows what is
+                      // stored rather than what was typed. Not on a saved one: the field already
+                      // shows it, and the focus in it would be lost.
+                      key={`${report.month}:${String(revisions.get(categoryId) ?? 0)}`}
                       budgetCents={entry.budgetCents}
                       categoryName={name}
                       month={report.month}
@@ -306,7 +322,7 @@ export function BudgetRows({
               >
                 {limitsLoading ? (
                   <Pending label={t('budgets.loadingLimits')} />
-                ) : remainingCents === null ? (
+                ) : noLimits ? null : remainingCents === null ? (
                   <Typography component="span" color="textSecondary" sx={{ gridColumn: '1 / -1' }}>
                     {t('overview.noBudget')}
                   </Typography>

@@ -43,7 +43,8 @@ export function SortCallout({
               backgroundColor: 'accent.main',
               '&:hover': { backgroundColor: 'accent.hover' },
             }
-          : { mr: -1.5 }
+          : // Its text stands on the page's edge, not its hover ground.
+            { ml: { xs: -1.5, sm: 0 }, mr: { xs: 0, sm: -1.5 } }
       }
     >
       {inMonth > 0
@@ -122,11 +123,12 @@ export function TopSpends({
                 <Typography
                   variant="caption"
                   component="div"
-                  noWrap
                   sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}
                 >
                   {category !== undefined && <CategorySwatch colorIndex={category.colorIndex} />}
-                  {category?.name ?? t('common.uncategorized')}
+                  <Box component="span" sx={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>
+                    {category?.name ?? t('common.uncategorized')}
+                  </Box>
                 </Typography>
               </Box>
               <AmountText cents={row.amountCents} sx={{ fontWeight: 600 }} />

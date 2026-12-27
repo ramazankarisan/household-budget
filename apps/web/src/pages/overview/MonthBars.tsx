@@ -48,6 +48,8 @@ export function MonthBars() {
   const average = Math.round(sum / Math.max(1, spending.length));
   const highest = Math.max(1, ...totals.map((total) => total.bookedCents));
 
+  const longest = Math.max(...totals.map((total) => formatEuros(total.bookedCents).length));
+
   const heightOf = (cents: number) => Math.round((cents / highest) * BAR_HEIGHT);
 
   function hrefTo(month: string): { readonly pathname: string; readonly search: string } {
@@ -98,8 +100,8 @@ export function MonthBars() {
                 display: 'grid',
                 gap: 0.5,
                 typography: 'caption',
-                // Six share the width: past that the figures cannot grow.
-                fontSize: 'min(0.875rem, 4.2vw)',
+                // Six share the width: past that the figures cannot grow, the longer the less.
+                fontSize: `min(0.875rem, ${String(Math.min(4.2, 25 / longest))}vw)`,
                 minWidth: 0,
                 fontWeight: current ? 700 : 400,
                 color: current ? 'text.primary' : 'text.secondary',
@@ -123,6 +125,10 @@ export function MonthBars() {
                   height: heightOf(bookedCents),
                   borderRadius: '2px 2px 0 0',
                   backgroundColor: current ? 'text.primary' : 'bar.past',
+                  '@media (forced-colors: active)': {
+                    forcedColorAdjust: 'none',
+                    backgroundColor: current ? 'Highlight' : 'CanvasText',
+                  },
                 }}
               />
               <span>{formatShortMonth(month, locale)}</span>

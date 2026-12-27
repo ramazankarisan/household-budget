@@ -426,9 +426,11 @@ describe('describeFailure', () => {
 
   it('frames an uncoded failure rather than showing it bare', () => {
     expect(describeFailure(de, new Error('/rules failed: 500 Internal Server Error'))).toBe(
-      'Anfrage fehlgeschlagen: /rules failed: 500 Internal Server Error',
+      'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (/rules failed: 500 Internal Server Error)',
     );
-    expect(describeFailure(en, 'offline')).toBe('Request failed: offline');
+    expect(describeFailure(en, 'offline')).toBe(
+      'That did not work. Is the app still running? Then reload the page. (offline)',
+    );
   });
 });
 

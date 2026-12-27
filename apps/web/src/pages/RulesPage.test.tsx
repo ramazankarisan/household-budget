@@ -439,7 +439,9 @@ describe('RulesPage', () => {
     render(page());
 
     expect(
-      await screen.findByText('Anfrage fehlgeschlagen: API nicht erreichbar'),
+      await screen.findByText(
+        'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (API nicht erreichbar)',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -450,7 +452,9 @@ describe('RulesPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Regeln anwenden' }));
 
     expect(
-      await screen.findByText('Anfrage fehlgeschlagen: Regeln konnten nicht angewendet werden'),
+      await screen.findByText(
+        'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (Regeln konnten nicht angewendet werden)',
+      ),
     ).toBeInTheDocument();
     // The button has to come back, or the page is stuck on one failed attempt.
     expect(screen.getByRole('button', { name: 'Regeln anwenden' })).toBeEnabled();

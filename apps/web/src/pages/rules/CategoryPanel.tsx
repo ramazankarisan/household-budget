@@ -24,6 +24,7 @@ import {
 import { CategorySwatch } from '../../ui/CategoryPill';
 import { categoryColor } from '../../ui/categoryColor';
 import { PANEL } from '../../ui/panel';
+import { useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 
 /** A sentence still to be worded, in whatever language is current when it renders. */
 export type Describe = (t: TFunction) => string;
@@ -60,6 +61,7 @@ export function CategoryPanel({
   const [recolouring, setRecolouring] = useState<
     { readonly anchor: HTMLElement; readonly category: CategoryPayload } | undefined
   >(undefined);
+  const [list, keepFocus] = useFocusAfterRemoval<HTMLElement>('[data-row-delete]', categories);
   const nextColor = categories.length % CATEGORY_COLOR_COUNT;
 
   function add(): void {
@@ -111,7 +113,13 @@ export function CategoryPanel({
   }
 
   return (
-    <Box component="section" aria-label={t('rules.categoriesTitle')}>
+    <Box
+      component="section"
+      ref={list}
+      tabIndex={-1}
+      aria-label={t('rules.categoriesTitle')}
+      sx={{ outline: 'none' }}
+    >
       <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
         {t('rules.categoriesTitle')}
       </Typography>
@@ -165,7 +173,9 @@ export function CategoryPanel({
                   <IconButton
                     size="small"
                     aria-label={`${t('rules.deleteCategory')}: ${category.name}`}
-                    onClick={() => {
+                    data-row-delete
+                    onClick={(event) => {
+                      keepFocus(event.currentTarget);
                       remove(category);
                     }}
                   >
@@ -200,11 +210,14 @@ export function CategoryPanel({
               setName(event.target.value);
             }}
           />
-          <ColorPicker
-            label={t('rules.colorLabel')}
-            value={color ?? nextColor}
-            onChange={setColor}
-          />
+          {/* Eight colours are a lot to look at for a category nobody is adding. */}
+          {name !== '' && (
+            <ColorPicker
+              label={t('rules.colorLabel')}
+              value={color ?? nextColor}
+              onChange={setColor}
+            />
+          )}
           <Button type="submit" variant="outlined" sx={{ alignSelf: 'flex-start' }}>
             {t('rules.addCategory')}
           </Button>
@@ -261,9 +274,19 @@ function Swatch({
         height: 22,
         borderRadius: '4px',
         backgroundColor: categoryColor(theme, colorIndex),
-        boxShadow: chosen
-          ? `0 0 0 2px ${theme.palette.background.paper}, 0 0 0 4px ${theme.palette.text.primary}`
-          : 'none',
+        // Some of the eight are light, and here nothing but the colour is there to see.
+        outline: '1px solid',
+        outlineColor: 'border.strong',
+        outlineOffset: '-1px',
+        ...(chosen && {
+          outline: '2px solid',
+          outlineColor: 'text.primary',
+          outlineOffset: '2px',
+        }),
+        '@media (forced-colors: active)': {
+          forcedColorAdjust: 'none',
+          ...(chosen && { outlineColor: 'Highlight' }),
+        },
       })}
     />
   );

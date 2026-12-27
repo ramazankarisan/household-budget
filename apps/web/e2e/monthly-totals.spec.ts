@@ -57,7 +57,10 @@ test.describe.serial('monthly totals', () => {
   test('March 2014 holds only the stray row', async ({ page }) => {
     await chooseMonth(page, 'März 2014');
 
-    await expect(page.getByText(/€ ausgegeben/u)).toHaveText(/^1\.143,41\s€ /u);
+    // No budget that month, so the tag's price is the spending itself.
+    await expect(page.getByRole('region', { name: 'Ausgegeben im März' })).toContainText(
+      /1\.143,41\s€/u,
+    );
   });
 });
 

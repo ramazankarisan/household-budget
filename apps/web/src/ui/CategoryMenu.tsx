@@ -116,7 +116,13 @@ export function CategoryMenu({
         aria-label={t('categoryMenu.choose')}
         dense
         onKeyDown={onListKey}
-        sx={{ maxHeight: 320, overflowY: 'auto', mt: 0.5 }}
+        sx={{
+          maxHeight: 320,
+          overflowY: 'auto',
+          mt: 0.5,
+          // The numbers pick only once the list has the focus; in the search they are text.
+          '&:not(:focus-within) kbd': { visibility: 'hidden' },
+        }}
       >
         {shown.map((category, index) => (
           <MenuItem

@@ -44,7 +44,7 @@ const INK = '#16181B';
 
 const light: PaletteOptions = {
   mode: 'light',
-  primary: { main: INK, soft: '#DFE3E6', contrastText: '#FFFFFF' },
+  primary: { main: INK, dark: '#363C42', soft: '#DFE3E6', contrastText: '#FFFFFF' },
   info: { main: INK },
   error: { main: '#C2102F', soft: '#FBE6E9' },
   warning: { main: '#6B5600', soft: '#FFF4B0' },
@@ -59,13 +59,13 @@ const light: PaletteOptions = {
     over: { main: '#C2102F', soft: '#FBE6E9', field: '#C2102F', ink: '#FFFFFF' },
     pending: { main: '#596067', soft: '#DFE3E6' },
   },
-  bar: { track: '#CCD2D7', past: '#9AA1A7', hover: '#6E767D' },
+  bar: { track: '#CCD2D7', past: '#7A8288', hover: '#5D656C' },
   category: CATEGORY,
 };
 
 const dark: PaletteOptions = {
   mode: 'dark',
-  primary: { main: '#F3F4F5', soft: '#454D54', contrastText: INK },
+  primary: { main: '#F3F4F5', dark: '#D5D9DC', soft: '#454D54', contrastText: INK },
   info: { main: '#F3F4F5' },
   error: { main: '#FF8390', soft: '#4A262C' },
   warning: { main: '#F2CF00', soft: '#3F3A16' },
@@ -131,6 +131,8 @@ export const theme = createTheme({
         },
         // Nothing may come to rest under the header or the phone's bar when it takes focus.
         html: { scrollPaddingTop: 84, scrollPaddingBottom: 84 },
+        // The ledger's column heads stay in view with the header.
+        '@media (min-width: 75em)': { html: { scrollPaddingTop: 128 } },
         '@media (prefers-reduced-motion: reduce)': {
           '*, *::before, *::after': {
             transitionDuration: '0.01ms !important',
@@ -144,7 +146,12 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { padding: '8px 16px', '@media (pointer: coarse)': { minHeight: 44 } },
+        root: {
+          padding: '8px 16px',
+          '@media (pointer: coarse)': { minHeight: 44 },
+          // A ground is all that makes these a button, and forced colours take it away.
+          '@media (forced-colors: active)': { border: '1px solid ButtonText' },
+        },
         sizeSmall: { minHeight: 36, padding: '6px 12px', fontSize: '1rem' },
         outlined: ({ theme }) => ({
           borderColor: theme.palette.border.strong,
@@ -267,7 +274,13 @@ export const theme = createTheme({
       },
     },
     MuiMenuItem: {
-      styleOverrides: { root: { '@media (pointer: coarse)': { minHeight: 44 } } },
+      styleOverrides: {
+        root: {
+          '@media (pointer: coarse)': { minHeight: 44 },
+          // Inside, or the scrolling list cuts it off.
+          '&.Mui-focusVisible': { outlineOffset: -2 },
+        },
+      },
     },
     MuiInputBase: {
       styleOverrides: {

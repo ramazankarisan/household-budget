@@ -203,12 +203,9 @@ describe('OverviewPage', () => {
     await withGiro();
 
     expect(
-      screen.getByText(
-        '2.385,74 € ausgegeben · kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt',
-        {
-          normalizer: plain,
-        },
-      ),
+      screen.getByText('kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt', {
+        normalizer: plain,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -229,7 +226,7 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     expect(
-      await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain }),
+      await screen.findByText('kein Budget gesetzt', { normalizer: plain }),
     ).toBeInTheDocument();
     // Once per account, on mount, and never again for a month switch.
     expect(listTransactions).toHaveBeenCalledTimes(ACCOUNTS.length);
@@ -314,7 +311,7 @@ describe('OverviewPage', () => {
     const field = screen.getByRole('textbox', { name: 'Budget Wohnen' });
     fireEvent.change(field, { target: { value: '700' } });
     fireEvent.blur(field);
-    expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toHaveAttribute('readonly');
 
     // September's PUT is still unanswered when the user moves on.
     chooseMonth('März 2014');
@@ -324,8 +321,27 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     await waitFor(() => {
-      expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toBeEnabled();
+      expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).not.toHaveAttribute(
+        'readonly',
+      );
     });
+  });
+
+  it('leaves every row in its place while the budgets are edited', async () => {
+    await withGiro([{ categoryId: 'cat-wohnen', month: '2025-09', amountCents: 70000 }], {
+      editing: true,
+    });
+    const fields = () =>
+      screen.getAllByRole('textbox').map((field) => field.getAttribute('aria-label'));
+    const before = fields();
+    expect(before[0]).toBe('Budget Wohnen');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Budget entfernen: Wohnen' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Budget entfernen: Wohnen' })).toBeNull();
+    });
+    expect(fields()).toEqual(before);
   });
 
   it('resets only the field whose write was refused, not the one being typed in', async () => {
@@ -412,7 +428,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 
@@ -440,7 +456,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 

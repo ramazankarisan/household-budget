@@ -283,6 +283,8 @@ export interface MonthTotalOptions {
    * that rather than "kein Budget gesetzt", which would be a claim.
    */
   readonly limitsLoading?: boolean;
+  /** The spending already stands above as the price, and is not said twice. */
+  readonly priced?: boolean;
 }
 
 /**
@@ -299,13 +301,15 @@ export interface MonthTotalOptions {
 export function describeMonthTotal(
   t: TFunction,
   report: MonthlyReport,
-  { limitsLoading = false }: MonthTotalOptions = {},
+  { limitsLoading = false, priced = false }: MonthTotalOptions = {},
 ): string {
   const booked = formatAmount(report.totalBookedCents);
   const spent = t('budgets.monthTotal.spent');
   const parts =
     limitsLoading || report.totalBudgetCents === null
-      ? [`${booked} ${spent}`]
+      ? priced
+        ? []
+        : [`${booked} ${spent}`]
       : [
           `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
         ];
@@ -337,7 +341,15 @@ export function describeVerdict(
     .filter((entry) => entry.isOver)
     .sort((a, b) => (a.remainingCents ?? 0) - (b.remainingCents ?? 0));
   if (over.length === 0) {
-    return t('overview.noneOver');
+    // Over in total while every category keeps its limit: the rest has none, and says so.
+    const unbudgeted = report.categories
+      .filter((entry) => entry.budgetCents === null)
+      .reduce((sum, entry) => sum + entry.bookedCents, 0);
+    const totalOver =
+      report.totalBudgetCents !== null && report.totalBookedCents > report.totalBudgetCents;
+    return totalOver && unbudgeted > 0
+      ? t('overview.unbudgeted', { amount: formatAmount(unbudgeted) })
+      : t('overview.noneOver');
   }
   if (over.length > NAMED_OVER) {
     return t('overview.countOver', { count: over.length });

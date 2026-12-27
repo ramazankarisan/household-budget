@@ -23,6 +23,15 @@ function share(cents: number, limit: number): number {
   return Math.min(Math.max(cents, 0) / limit, 1) * 100;
 }
 
+/**
+ * Forced colours take every ground away, and a bar is nothing else. These come back in the
+ * system's own colours; the figures beside the bar say the same in words.
+ */
+const forced = (color: string) =>
+  ({
+    '@media (forced-colors: active)': { forcedColorAdjust: 'none', backgroundColor: color },
+  }) as const;
+
 const percent = (value: number): string => `${String(value)}%`;
 
 /**
@@ -57,6 +66,11 @@ export function BudgetBar({ entry, label, limitAt = 100, elapsed, today }: Budge
           borderRadius: '2px',
           overflow: 'hidden',
           backgroundColor: 'bar.track',
+          // Where the limit ends has to be seen on the panel's ground.
+          outline: '1px solid',
+          outlineColor: 'border.strong',
+          outlineOffset: '-1px',
+          '@media (forced-colors: active)': { border: '1px solid CanvasText', outline: 'none' },
         }}
       >
         <Box
@@ -65,6 +79,7 @@ export function BudgetBar({ entry, label, limitAt = 100, elapsed, today }: Budge
             inset: 0,
             width: percent(booked),
             backgroundColor: 'text.primary',
+            ...forced('CanvasText'),
           }}
         />
         {spent > booked && (
@@ -76,6 +91,11 @@ export function BudgetBar({ entry, label, limitAt = 100, elapsed, today }: Budge
               left: percent(booked),
               width: percent(spent - booked),
               background: `repeating-linear-gradient(135deg, ${theme.palette.text.primary} 0 2px, transparent 2px 5px)`,
+              '@media (forced-colors: active)': {
+                forcedColorAdjust: 'none',
+                background:
+                  'repeating-linear-gradient(135deg, CanvasText 0 2px, transparent 2px 5px)',
+              },
             })}
           />
         )}
@@ -92,6 +112,7 @@ export function BudgetBar({ entry, label, limitAt = 100, elapsed, today }: Budge
             width: `calc(${percent(over)} - 2px)`,
             borderRadius: '2px',
             backgroundColor: 'status.over.main',
+            ...forced('Highlight'),
             // Torn off rather than ended: there is more than the row can show.
             ...(used > SHOWN_AT_MOST && {
               clipPath: 'polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%)',
@@ -109,6 +130,7 @@ export function BudgetBar({ entry, label, limitAt = 100, elapsed, today }: Budge
             width: 2,
             ml: '-1px',
             backgroundColor: 'text.primary',
+            ...forced('CanvasText'),
             // Cut free of the bar it crosses, which is the same ink.
             boxShadow: (theme) => `0 0 0 1.5px ${theme.palette.background.paper}`,
           }}

@@ -226,7 +226,9 @@ describe('TransactionsPage, the ledger', () => {
     writes[0]?.reject(new Error('Kategorie nicht gefunden'));
 
     expect(
-      await screen.findByText('Anfrage fehlgeschlagen: Kategorie nicht gefunden'),
+      await screen.findByText(
+        'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (Kategorie nicht gefunden)',
+      ),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Kategorie wählen' })).not.toHaveAttribute(
@@ -262,7 +264,7 @@ describe('TransactionsPage, „Immer so“', () => {
     await withRows([REWE, REWE_AGAIN]);
     await pickWohnen();
 
-    expect(await screen.findByText('Kategorie gesetzt.')).toBeInTheDocument();
+    expect(await screen.findByText('REWE Markt: Wohnen')).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: 'Immer so: Regel für ‚REWE Markt‘ anlegen' }),
     );
@@ -316,7 +318,7 @@ describe('TransactionsPage, „Immer so“', () => {
     await pickWohnen();
 
     expect(await screen.findByRole('img', { name: /^von Hand gesetzt/ })).toBeInTheDocument();
-    expect(screen.queryByText('Kategorie gesetzt.')).toBeNull();
+    expect(screen.queryByText('REWE Markt: Wohnen')).toBeNull();
   });
 
   it('offers nothing when the write is refused', async () => {
@@ -332,7 +334,7 @@ describe('TransactionsPage, „Immer so“', () => {
     });
 
     expect(await screen.findByText(/Kategorie nicht gefunden/)).toBeInTheDocument();
-    expect(screen.queryByText('Kategorie gesetzt.')).toBeNull();
+    expect(screen.queryByText('REWE Markt: Wohnen')).toBeNull();
   });
 });
 
@@ -405,7 +407,7 @@ describe('TransactionsPage, narrowing', () => {
     await waitFor(() => {
       expect(rowOf('Müller GmbH')).toBeNull();
     });
-    expect(screen.getByText('Alle kategorisiert')).toBeInTheDocument();
+    expect(screen.getByText('Alles kategorisiert')).toBeInTheDocument();
   });
 
   it('shows every account by default, and narrows to one', async () => {
@@ -655,7 +657,7 @@ describe('ImportsPage', () => {
     fireEvent.click(button);
 
     expect(undoImport).toHaveBeenCalledTimes(1);
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     await act(async () => {
       answer({ ...BATCHES[0], undoneAt: '2025-09-21T10:00:00.000Z' } as ImportBatchPayload);
       await Promise.resolve();

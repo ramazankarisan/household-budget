@@ -1,9 +1,11 @@
 import {
+  type Announcements,
   closestCenter,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
@@ -40,6 +42,7 @@ import { describeRuleErrors } from '../../locales/sentences';
 import { displayValue } from '../../ui/displayValue';
 import { type RuleCondition, RuleSentence, RuleSentenceEditor } from '../../ui/RuleSentence';
 import { PANEL } from '../../ui/panel';
+import { useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import { ruleErrorsOf } from './ruleErrors';
 
 interface RuleListProps {
@@ -73,6 +76,7 @@ export function RuleList({
   const [editing, setEditing] = useState<string | undefined>(undefined);
   // The rule whose edit just ended: its pencil takes the focus the form had.
   const [edited, setEdited] = useState<string | undefined>(undefined);
+  const [list, keepFocus] = useFocusAfterRemoval<HTMLElement>('[data-row-delete]', rules);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -84,6 +88,23 @@ export function RuleList({
     }
     onMove(arrayMove([...rules], from, to));
   }
+
+  // dnd-kit's own sentences are English and name the rules by id.
+  const said = (id: UniqueIdentifier) => {
+    const index = rules.findIndex((rule) => rule.id === id);
+    const rule = rules[index];
+    return { rule: rule === undefined ? '' : displayValue(rule), position: index + 1 };
+  };
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => t('rules.drag.start', said(active.id)),
+    onDragOver: ({ active, over }) =>
+      over === null
+        ? undefined
+        : t('rules.drag.over', { ...said(active.id), position: said(over.id).position }),
+    onDragEnd: ({ active, over }) =>
+      t('rules.drag.end', { ...said(active.id), position: said(over?.id ?? active.id).position }),
+    onDragCancel: ({ active }) => t('rules.drag.cancel', said(active.id)),
+  };
 
   function onDragEnd(event: DragEndEvent): void {
     const { active, over } = event;
@@ -97,13 +118,22 @@ export function RuleList({
   }
 
   return (
-    <Box component="section" aria-label={t('rules.rulesTitle')}>
+    <Box
+      component="section"
+      ref={list}
+      tabIndex={-1}
+      aria-label={t('rules.rulesTitle')}
+      sx={{ outline: 'none' }}
+    >
       <Stack spacing={0.25} sx={{ pb: 1.5 }}>
         <Typography variant="h2" component="h2">
           {t('rules.orderTitle')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
-          {t('rules.orderHint')}
+          {t('rules.orderHint')} {/* No keyboard to press it on. */}
+          <Box component="span" sx={{ '@media (hover: none)': { display: 'none' } }}>
+            {t('rules.orderKeys')}
+          </Box>
         </Typography>
       </Stack>
       {rules.length === 0 ? (
@@ -111,7 +141,15 @@ export function RuleList({
           {t('rules.noRules')}
         </Typography>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: { draggable: t('rules.drag.how') },
+          }}
+        >
           <SortableContext
             items={rules.map((rule) => rule.id)}
             strategy={verticalListSortingStrategy}
@@ -145,7 +183,8 @@ export function RuleList({
                   onMove={(delta) => {
                     move(index, index + delta);
                   }}
-                  onDelete={() => {
+                  onDelete={(button) => {
+                    keepFocus(button);
                     onDelete(rule);
                   }}
                   onChanged={onChanged}
@@ -171,7 +210,7 @@ interface SortableRuleProps {
   readonly onEdit: () => void;
   readonly onEditDone: (saved: boolean) => void;
   readonly onMove: (delta: -1 | 1) => void;
-  readonly onDelete: () => void;
+  readonly onDelete: (button: HTMLElement) => void;
   readonly onChanged: () => void;
   readonly onError: (cause: unknown) => void;
 }
@@ -240,7 +279,8 @@ function SortableRule({
           '.rule-count': { gridArea: '1 / 1' },
           '&:hover, &:focus-within': {
             '.rule-moves': { opacity: 1 },
-            '.rule-count': { opacity: 0 },
+            // It lies over the arrows, and would take their clicks.
+            '.rule-count': { opacity: 0, pointerEvents: 'none' },
           },
         },
         flexWrap: { xs: 'wrap', md: 'nowrap' },
@@ -352,7 +392,10 @@ function SortableRule({
           <IconButton
             size="small"
             aria-label={`${t('rules.deleteRule')}: ${shown}`}
-            onClick={onDelete}
+            data-row-delete
+            onClick={(event) => {
+              onDelete(event.currentTarget);
+            }}
           >
             <DeleteOutlineRounded fontSize="small" />
           </IconButton>

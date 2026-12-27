@@ -107,12 +107,13 @@ export const en: Messages<typeof de> = {
     noTransactions: 'No transactions yet',
     noTransactionsHint:
       'Import the CSV export from your bank. Your rules then sort the payees they know.',
+    showAll: 'Show all transactions',
     noMatches: 'No transactions match this selection.',
     noMatchesFor: 'No transactions for “{{term}}” in this selection.',
     uncategorizedCount: '{{uncategorized}} uncategorized',
     allCategorized: 'All categorized',
     always: {
-      saved: 'Category set.',
+      saved: '{{name}}: {{category}}',
       offer: 'Always like this: add a rule for ‘{{name}}’',
       created: 'Rule added.',
     },
@@ -126,8 +127,15 @@ export const en: Messages<typeof de> = {
   },
   rules: {
     newRule: 'New rule',
-    orderHint:
-      'The first matching rule wins. To reorder, drag, use the arrows or press Alt + ↑ / ↓.',
+    orderHint: 'The first matching rule wins. To reorder, drag or use the arrows.',
+    orderKeys: 'Alt + ↑ / ↓ works too.',
+    drag: {
+      how: 'Space lifts the rule, the arrow keys move it, space drops it, escape cancels.',
+      start: 'Rule “{{rule}}” lifted, position {{position}}.',
+      over: 'Rule “{{rule}}” over position {{position}}.',
+      end: 'Rule “{{rule}}” dropped, position {{position}}.',
+      cancel: 'Cancelled. Rule “{{rule}}” stays at position {{position}}.',
+    },
     moveUp: 'Move up',
     moveDown: 'Move down',
     dragHandle: 'Drag to move',
@@ -156,6 +164,7 @@ export const en: Messages<typeof de> = {
     applying: 'Applying…',
     applyOffer_one: 'Rule added. It matches {{count}} uncategorized transaction.',
     applyOffer_other: 'Rule added. It matches {{count}} uncategorized transactions.',
+    added: 'Rule added, as rule {{position}} in the order.',
     applyNow: 'Apply now',
     addRule: 'Add rule',
     editRule: 'Edit rule',
@@ -229,6 +238,7 @@ export const en: Messages<typeof de> = {
     overIn: 'Over budget in {{month}}',
     spentIn: 'Spent in {{month}}',
     noneOver: 'No budget exceeded',
+    unbudgeted: '{{amount}} of it without a budget',
     namedOver: '{{names}} over budget',
     countOver: '{{count}} categories over budget',
     of: 'of',
@@ -315,7 +325,8 @@ export const en: Messages<typeof de> = {
       IBAN_INVALID: 'This IBAN is not valid — please check it against a bank statement.',
     },
     unknownApi: 'request refused ({{code}})',
-    requestFailed: 'Request failed: {{detail}}',
+    requestFailed:
+      'That did not work. Is the app still running? Then reload the page. ({{detail}})',
     crash: {
       message: 'This page could not be shown. Your data is unchanged.',
       retry: 'Try again',

@@ -44,6 +44,7 @@ export function CategorySwatch({
         borderRadius: '2px',
         flexShrink: 0,
         backgroundColor: categoryColor(theme, colorIndex),
+        forcedColorAdjust: 'none',
       })}
     />
   );

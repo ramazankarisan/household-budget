@@ -24,6 +24,7 @@ const BAR_ITEM = {
   boxSizing: 'border-box',
   minWidth: 0,
   borderTop: '3px solid transparent',
+  '@media (forced-colors: active)': { borderTopColor: 'Canvas' },
   typography: 'caption',
   // Five names share a phone's width: past that they cannot grow.
   fontSize: 'min(0.875rem, 4.2vw)',
@@ -49,6 +50,9 @@ function BarItem({
             ...BAR_ITEM,
             color: isActive ? 'text.primary' : 'text.secondary',
             borderTopColor: isActive ? 'text.primary' : 'transparent',
+            ...(isActive && {
+              '@media (forced-colors: active)': { borderTopColor: 'Highlight' },
+            }),
           }}
         >
           <Box component="span" sx={{ position: 'relative', display: 'flex' }}>

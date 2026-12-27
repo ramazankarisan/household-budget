@@ -18,7 +18,8 @@ interface HeroProps {
 
 /**
  * The month's price tag (DESIGN.md §1): what is left of the budget, or what was spent where
- * nothing is budgeted. Yellow while there is something left, red once there is not. The lines
+ * nothing is budgeted. Yellow while there is something left, red once there is not, plain paper
+ * where there is no budget to measure against. The lines
  * below it say how the number came about.
  *
  * Booked only, exactly as `describeMonthTotal` measures it (plan 08, decision 6):
@@ -37,6 +38,8 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
   const share = limit === null || limit === 0 ? null : report.totalBookedCents / limit;
   const percent = share === null ? 0 : Math.round(share * 100);
   const month = formatMonthName(report.month, locale);
+  // Yellow means money left. A month without budgets has no such answer, only a sum.
+  const plain = !limitsLoading && limit === null;
 
   return (
     <Box
@@ -47,8 +50,9 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
         // Until the condensed numerals have loaded, wider ones stand in for them.
         overflow: 'clip',
         borderRadius: '8px',
-        color: over ? 'status.over.ink' : 'accent.ink',
-        backgroundColor: over ? 'status.over.field' : 'accent.main',
+        color: plain ? 'text.primary' : over ? 'status.over.ink' : 'accent.ink',
+        backgroundColor: plain ? 'background.paper' : over ? 'status.over.field' : 'accent.main',
+        '@media (forced-colors: active)': { border: '1px solid CanvasText' },
       }}
     >
       <Box sx={{ px: { xs: 2.5, sm: 3.25 }, py: { xs: 2, sm: 2.75 } }}>
@@ -66,6 +70,8 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
             size={`min(12.25rem, calc((100cqi - 3.5rem) / ${priceParts(shownCents).widthEm.toFixed(2)}))`}
           />
         </Box>
+        {/* The two lines the limits will bring, so the tag does not grow under the reader. */}
+        {limitsLoading && <Box aria-hidden sx={{ height: '2.9em' }} />}
         {limit !== null && (
           <Typography
             sx={[
@@ -94,7 +100,7 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
               : t('overview.pace', { percent, elapsed: Math.round((pace.day / pace.days) * 100) })}
           </Typography>
         )}
-        <Typography>{describeMonthTotal(t, report, { limitsLoading })}</Typography>
+        <Typography>{describeMonthTotal(t, report, { limitsLoading, priced: plain })}</Typography>
       </Box>
     </Box>
   );

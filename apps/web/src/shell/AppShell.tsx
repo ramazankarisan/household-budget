@@ -55,6 +55,8 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
             px: GUTTER,
             pt: { xs: 2, sm: 3, lg: 4 },
             pb: 5,
+            // On a phone what follows the page does not start out above it.
+            minHeight: medium ? 0 : 'calc(100dvh - 180px)',
           }}
         >
           <HeaderSlotContext value={monthSlot}>{children}</HeaderSlotContext>

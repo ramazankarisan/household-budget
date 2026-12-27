@@ -13,6 +13,7 @@ import { useHousehold } from '../household/context';
 import { describeApplySummary, describeFailure, describeRuleDeleted } from '../locales/sentences';
 import { ruleWins } from '../ruleStats';
 import { TopBar } from '../shell/TopBar';
+import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { displayValue } from '../ui/displayValue';
 import { CategoryPanel, type Describe } from './rules/CategoryPanel';
 import { RuleComposer } from './rules/RuleComposer';
@@ -22,6 +23,8 @@ type ApplyState =
   | { readonly status: 'idle' }
   // A rule was just added that would sort rows still without a category: offer the run.
   | { readonly status: 'offered'; readonly uncategorized: number }
+  // A rule was added and has nothing to sort: said, since it stands at the list's far end.
+  | { readonly status: 'added'; readonly position: number }
   | { readonly status: 'applying' }
   | { readonly status: 'done'; readonly summary: ApplySummary }
   | { readonly status: 'error'; readonly cause: unknown };
@@ -176,6 +179,9 @@ export function RulesPage() {
             </Stack>
           </Alert>
         )}
+        {apply.status === 'added' && (
+          <Alert severity="info">{t('rules.added', { position: apply.position })}</Alert>
+        )}
         {apply.status === 'done' && (
           <Alert severity={apply.summary.assigned + apply.summary.cleared > 0 ? 'success' : 'info'}>
             {describeApplySummary(t, apply.summary)}
@@ -185,47 +191,55 @@ export function RulesPage() {
           <Alert severity="error">{describeFailure(t, apply.cause)}</Alert>
         )}
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr)',
-            // Beside each other only where a rule still fits its line.
-            '@media (min-width: 79em)': { gridTemplateColumns: 'minmax(0, 1fr) 20.5rem' },
-            gap: { xs: 4, lg: 4 },
-            alignItems: 'start',
-          }}
-        >
-          <Stack spacing={4} sx={{ minWidth: 0 }}>
-            <RuleComposer
+        {transactions === undefined ? (
+          // „Noch keine Regeln“ is only true once they are here; after a failed load the alert
+          // has said why they are not.
+          loadError === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              // Beside each other only where a rule still fits its line.
+              '@media (min-width: 79em)': { gridTemplateColumns: 'minmax(0, 1fr) 20.5rem' },
+              gap: { xs: 4, lg: 4 },
+              alignItems: 'start',
+            }}
+          >
+            <Stack spacing={4} sx={{ minWidth: 0 }}>
+              <RuleComposer
+                categories={categories}
+                rules={rules}
+                transactions={transactions}
+                onCreated={(uncategorized) => {
+                  changed();
+                  setApply(
+                    uncategorized > 0
+                      ? { status: 'offered', uncategorized }
+                      : { status: 'added', position: rules.length + 1 },
+                  );
+                }}
+                onError={fail}
+              />
+              <RuleList
+                rules={rules}
+                categories={categories}
+                wins={wins}
+                onMove={move}
+                onChanged={changed}
+                onDelete={remove}
+                onError={fail}
+              />
+            </Stack>
+            <CategoryPanel
               categories={categories}
-              rules={rules}
-              transactions={transactions ?? []}
-              onCreated={(uncategorized) => {
-                changed();
-                if (uncategorized > 0) {
-                  setApply({ status: 'offered', uncategorized });
-                }
-              }}
-              onError={fail}
-            />
-            <RuleList
-              rules={rules}
-              categories={categories}
-              wins={wins}
-              onMove={move}
+              counts={counts}
               onChanged={changed}
-              onDelete={remove}
               onError={fail}
+              onUndoable={offerUndo}
             />
-          </Stack>
-          <CategoryPanel
-            categories={categories}
-            counts={counts}
-            onChanged={changed}
-            onError={fail}
-            onUndoable={offerUndo}
-          />
-        </Box>
+          </Box>
+        )}
       </Stack>
 
       {undoable !== undefined && (

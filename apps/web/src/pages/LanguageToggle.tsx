@@ -41,6 +41,12 @@ export function LanguageToggle() {
             '&.Mui-selected, &.Mui-selected:hover': {
               color: 'text.primary',
               backgroundColor: 'primary.soft',
+              // Marked like the page shown: by a line, not by a shade of grey alone.
+              boxShadow: 'inset 0 -2px 0 currentColor',
+              '@media (forced-colors: active)': {
+                outline: '2px solid Highlight',
+                outlineOffset: -2,
+              },
             },
           }}
         >
