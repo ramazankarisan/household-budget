@@ -13,8 +13,6 @@ interface StatusColor {
 
 interface StatusPalette {
   readonly income: StatusColor;
-  readonly ok: StatusColor;
-  readonly near: StatusColor;
   readonly over: StatusColor;
   readonly pending: StatusColor;
 }
@@ -26,16 +24,36 @@ interface BorderPalette {
   readonly strong: string;
 }
 
+/** The plum panel that holds navigation and months: DESIGN.md §2.1. */
+interface PanelPalette {
+  readonly main: string;
+  readonly text: string;
+  readonly muted: string;
+  readonly bar: string;
+  readonly track: string;
+}
+
+/** What is printed on a category's colour: DESIGN.md §2.2. */
+interface StockPalette {
+  readonly ink: string;
+  readonly over: string;
+  readonly onOver: string;
+}
+
 declare module '@mui/material/styles' {
   interface Palette {
     status: StatusPalette;
     border: BorderPalette;
+    panel: PanelPalette;
+    stock: StockPalette;
     /** DESIGN.md §2.2, eight entries, indexed by `CategoryPayload.colorIndex`. */
     category: readonly string[];
   }
   interface PaletteOptions {
     status?: StatusPalette;
     border?: BorderPalette;
+    panel?: PanelPalette;
+    stock?: StockPalette;
     category?: readonly string[];
   }
   interface PaletteColor {

@@ -1,10 +1,8 @@
 import { CATEGORY_COLOR_COUNT, type CategoryPayload } from '@household-budget/core';
-import AddRounded from '@mui/icons-material/AddRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
-import Card from '@mui/material/Card';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 import Stack from '@mui/material/Stack';
@@ -53,7 +51,9 @@ export function CategoryPanel({
   // `undefined` = the colour the server would pick next; shown as chosen, sent only if changed.
   const [color, setColor] = useState<number | undefined>(undefined);
   // The counts of the last refused delete; worded at render.
-  const [refusal, setRefusal] = useState<CategoryUse | undefined>(undefined);
+  const [refusal, setRefusal] = useState<
+    { readonly id: string; readonly use: CategoryUse } | undefined
+  >(undefined);
   const [recolouring, setRecolouring] = useState<
     { readonly anchor: HTMLElement; readonly category: CategoryPayload } | undefined
   >(undefined);
@@ -97,84 +97,82 @@ export function CategoryPanel({
       })
       .catch((cause: unknown) => {
         if (cause instanceof ApiError && cause.code === 'CATEGORY_IN_USE') {
-          setRefusal(categoryUseOf(cause.details));
+          setRefusal({ id: category.id, use: categoryUseOf(cause.details) });
           return;
         }
-        // The counts on screen belong to the last refused category, and the warning does
-        // not name it: left up next to this error, they would read as this one's.
+        // The counts on screen belong to the last refused category, and would
+        // stay up beside an error about another one.
         setRefusal(undefined);
         onError(cause);
       });
   }
 
   return (
-    <Card component="section" aria-label={t('rules.categoriesTitle')}>
-      <Typography variant="h2" component="h2" sx={{ px: 2.5, pt: 2, pb: 1.5 }}>
+    <Box component="section" aria-label={t('rules.categoriesTitle')}>
+      <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
         {t('rules.categoriesTitle')}
       </Typography>
 
       {categories.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pb: 2 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ pb: 2 }}>
           {t('rules.noCategories')}
         </Typography>
       ) : (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
           {categories.map((category) => (
-            <Stack
+            <Box
               component="li"
               key={category.id}
-              direction="row"
-              spacing={1.25}
-              sx={{
-                alignItems: 'center',
-                minHeight: 44,
-                px: 2,
-                borderTop: '1px solid',
-                borderColor: 'divider',
-              }}
+              sx={{ borderTop: '1px solid', borderColor: 'divider' }}
             >
-              <ButtonBase
-                aria-label={`${t('rules.changeColor')}: ${category.name}`}
-                onClick={(event) => {
-                  setRecolouring({ anchor: event.currentTarget, category });
-                }}
-                sx={(theme) => ({
-                  width: 14,
-                  height: 14,
-                  borderRadius: '50%',
-                  backgroundColor: categoryColor(theme, category.colorIndex),
-                })}
-              />
-              <Typography variant="body1" sx={{ fontWeight: 500, flexGrow: 1, minWidth: 0 }} noWrap>
-                {category.name}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {t('rules.rowCount', { count: counts.get(category.id) ?? 0 })}
-              </Typography>
-              <IconButton
-                size="small"
-                aria-label={`${t('rules.deleteCategory')}: ${category.name}`}
-                onClick={() => {
-                  remove(category);
-                }}
-              >
-                <StatusIcon kind="clear" />
-              </IconButton>
-            </Stack>
+              <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minHeight: 44 }}>
+                <ButtonBase
+                  aria-label={`${t('rules.changeColor')}: ${category.name}`}
+                  onClick={(event) => {
+                    setRecolouring({ anchor: event.currentTarget, category });
+                  }}
+                  sx={(theme) => ({
+                    width: 28,
+                    height: 28,
+                    flexShrink: 0,
+                    borderRadius: 0.5,
+                    backgroundColor: categoryColor(theme, category.colorIndex),
+                  })}
+                />
+                <Typography
+                  variant="body1"
+                  sx={{ fontWeight: 600, flexGrow: 1, minWidth: 0 }}
+                  noWrap
+                >
+                  {category.name}
+                </Typography>
+                <Typography variant="caption" color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
+                  {t('rules.rowCount', { count: counts.get(category.id) ?? 0 })}
+                </Typography>
+                <IconButton
+                  size="small"
+                  aria-label={`${t('rules.deleteCategory')}: ${category.name}`}
+                  onClick={() => {
+                    remove(category);
+                  }}
+                >
+                  <StatusIcon kind="clear" />
+                </IconButton>
+              </Stack>
+              {refusal?.id === category.id && (
+                <Alert severity="warning" sx={{ mb: 1.5 }}>
+                  {describeCategoryInUse(t, refusal.use)}
+                </Alert>
+              )}
+            </Box>
           ))}
         </Box>
-      )}
-
-      {refusal !== undefined && (
-        <Alert severity="warning" sx={{ mx: 2, mt: 1.5 }}>
-          {describeCategoryInUse(t, refusal)}
-        </Alert>
       )}
 
       <Stack
         component="form"
         spacing={1.25}
-        sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider', mt: 1.5 }}
+        sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
         onSubmit={(event) => {
           event.preventDefault();
           add();
@@ -189,12 +187,7 @@ export function CategoryPanel({
           }}
         />
         <ColorPicker label={t('rules.colorLabel')} value={color ?? nextColor} onChange={setColor} />
-        <Button
-          type="submit"
-          variant="outlined"
-          startIcon={<AddRounded />}
-          sx={{ alignSelf: 'flex-start' }}
-        >
+        <Button type="submit" variant="outlined" sx={{ alignSelf: 'flex-start' }}>
           {t('rules.addCategory')}
         </Button>
       </Stack>
@@ -220,7 +213,7 @@ export function CategoryPanel({
           />
         )}
       </Popover>
-    </Card>
+    </Box>
   );
 }
 
@@ -247,9 +240,9 @@ function ColorPicker({
             onChange(index);
           }}
           sx={(theme) => ({
-            width: 24,
-            height: 24,
-            borderRadius: '50%',
+            width: 28,
+            height: 28,
+            borderRadius: 0.5,
             backgroundColor: categoryColor(theme, index),
             boxShadow:
               index === value

@@ -22,6 +22,7 @@ export function ThemeToggle() {
 
   return (
     <IconButton
+      color="inherit"
       aria-label={dark ? t('common.theme.toLight') : t('common.theme.toDark')}
       onClick={() => {
         setMode(dark ? 'light' : 'dark');

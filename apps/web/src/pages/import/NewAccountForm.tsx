@@ -34,7 +34,7 @@ export function NewAccountForm({ onCreate, onError }: NewAccountFormProps) {
       <Typography variant="h2" component="h3">
         {t('common.account.create')}
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {t('common.account.createHint')}
       </Typography>
       <TextField

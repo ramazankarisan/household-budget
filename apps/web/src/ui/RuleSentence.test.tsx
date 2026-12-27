@@ -19,7 +19,7 @@ describe('RuleSentence', () => {
       />,
     );
 
-    expect(document.body).toHaveTextContent(/Wenn\s*Empfänger\s*enthält\s*„rewe“\s*Wohnen/u);
+    expect(document.body).toHaveTextContent(/Wenn\s*Empfänger\s*enthält\s*„rewe“\s*dann\s*Wohnen/u);
   });
 
   it('shows an IBAN the way an IBAN is read, without quotes', () => {

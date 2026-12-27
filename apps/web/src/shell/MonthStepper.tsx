@@ -1,5 +1,6 @@
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -48,11 +49,7 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
         display: 'inline-flex',
         alignItems: 'center',
         height: 40,
-        px: 0.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        backgroundColor: 'background.paper',
+        ml: -0.75,
       }}
     >
       <IconButton
@@ -77,7 +74,12 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
         onClick={(event) => {
           setAnchor(event.currentTarget);
         }}
-        sx={{ minWidth: 132, fontWeight: 600 }}
+        endIcon={<ExpandMoreRounded />}
+        sx={{
+          minWidth: 148,
+          typography: 'body1',
+          '&&': { fontWeight: 600, textDecoration: 'none' },
+        }}
       >
         {label}
       </Button>

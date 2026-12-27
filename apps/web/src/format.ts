@@ -67,3 +67,17 @@ export function formatMonth(month: string, locale: Locale = 'de'): string {
   }
   return MONTH[locale].format(new Date(year, monthNumber - 1, 1));
 }
+
+const SHORT_MONTH: Record<Locale, Intl.DateTimeFormat> = {
+  de: new Intl.DateTimeFormat('de-DE', { month: 'short' }),
+  en: new Intl.DateTimeFormat('en-GB', { month: 'short' }),
+};
+
+/** `'2025-09'` to `Sep`, for a bar's foot, where the year is said by its neighbours. */
+export function formatShortMonth(month: string, locale: Locale = 'de'): string {
+  if (!MONTH_KEY.test(month)) {
+    return month;
+  }
+  const [year, monthNumber] = month.split('-').map(Number);
+  return SHORT_MONTH[locale].format(new Date(year ?? 1970, (monthNumber ?? 1) - 1, 1));
+}

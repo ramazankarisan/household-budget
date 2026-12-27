@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatAmount, formatBookingDate, formatMonth } from './format';
+import { formatAmount, formatBookingDate, formatMonth, formatShortMonth } from './format';
 
 /** de-DE puts U+00A0 between the amount and the €. Compare without fighting it. */
 const plain = (text: string): string => text.replaceAll('\u00a0', ' ');
@@ -78,5 +78,16 @@ describe('formatMonth', () => {
     expect(formatMonth('2025-00')).toBe('2025-00');
     expect(formatMonth('2025-13')).toBe('2025-13');
     expect(formatMonth('2025-9')).toBe('2025-9');
+  });
+});
+
+describe('formatShortMonth', () => {
+  it('names the month alone, in each language', () => {
+    expect(formatShortMonth('2025-10')).toBe('Okt');
+    expect(formatShortMonth('2025-10', 'en')).toBe('Oct');
+  });
+
+  it('passes anything that is not a month straight through', () => {
+    expect(formatShortMonth('2025-13')).toBe('2025-13');
   });
 });

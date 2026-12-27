@@ -25,7 +25,21 @@ export function LanguageToggle() {
       }}
     >
       {LOCALES.map((locale) => (
-        <ToggleButton key={locale} value={locale} sx={{ px: 1.25, py: 0.25 }}>
+        <ToggleButton
+          key={locale}
+          value={locale}
+          sx={{
+            px: 1.25,
+            py: 0.25,
+            // On the plum panel and in the phone's sheet alike: the ink of wherever it stands.
+            color: 'inherit',
+            borderColor: 'currentColor',
+            '&.Mui-selected, &.Mui-selected:hover': {
+              color: 'inherit',
+              backgroundColor: 'color-mix(in srgb, currentColor 18%, transparent)',
+            },
+          }}
+        >
           {t(`common.language.${locale}`)}
         </ToggleButton>
       ))}

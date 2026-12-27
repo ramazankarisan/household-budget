@@ -24,10 +24,10 @@ interface CategoryPillProps {
   readonly sx?: SxProps<Theme>;
 }
 
-/** The colour dot of a category. Always rendered beside the name, never alone. */
-export function CategoryDot({
+/** A chip of a category's stock. Always rendered beside the name, never alone. */
+export function CategorySwatch({
   colorIndex,
-  size = 8,
+  size = 14,
 }: {
   readonly colorIndex: number;
   readonly size?: number;
@@ -39,7 +39,7 @@ export function CategoryDot({
       sx={(theme) => ({
         width: size,
         height: size,
-        borderRadius: '50%',
+        borderRadius: 0.5,
         flexShrink: 0,
         backgroundColor: categoryColor(theme, colorIndex),
       })}
@@ -48,8 +48,8 @@ export function CategoryDot({
 }
 
 /**
- * A category as the eye finds it: dot + name (DESIGN.md §2.2 — a colour never appears
- * without its name). Clickable variant is a real `button`.
+ * A category as a label cut from its own stock: the name, printed on the colour (DESIGN.md
+ * §2.2 — a colour never appears without its name). Clickable variant is a real `button`.
  */
 export function CategoryPill({
   category,
@@ -60,40 +60,42 @@ export function CategoryPill({
   sx,
 }: CategoryPillProps) {
   const { t } = useTranslation();
-  const name = category?.name ?? t('common.uncategorized');
   const content: ReactNode = (
     <>
-      {category === null ? null : <CategoryDot colorIndex={category.colorIndex} />}
       <Box
         component="span"
         sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}
       >
-        {name}
+        {category?.name ?? t('common.uncategorized')}
       </Box>
-      {onClick === undefined ? null : (
-        <ExpandMoreRounded aria-hidden sx={{ fontSize: '1.1em', color: 'text.secondary' }} />
-      )}
+      {onClick === undefined ? null : <ExpandMoreRounded aria-hidden sx={{ fontSize: '1.2em' }} />}
     </>
   );
 
-  const base: SxProps<Theme> = {
+  const base: SxProps<Theme> = (theme) => ({
+    ...theme.typography.body2,
     display: 'inline-flex',
     alignItems: 'center',
-    gap: 0.75,
+    justifyContent: 'space-between',
+    gap: 0.5,
     maxWidth: '100%',
-    height: 26,
-    px: 1.25,
-    borderRadius: 999,
-    typography: 'caption',
-    fontWeight: 500,
+    minHeight: 28,
+    px: 1,
+    borderRadius: 0.5,
+    fontWeight: 600,
+    textAlign: 'left',
     whiteSpace: 'nowrap',
-    border: '1px solid',
-    borderColor: 'divider',
-    borderStyle: category === null ? 'dashed' : 'solid',
     ...(category === null
-      ? { borderColor: 'border.strong', color: 'text.secondary' }
-      : { color: 'text.primary', backgroundColor: 'background.paper' }),
-  };
+      ? {
+          border: '1px dashed',
+          borderColor: 'border.strong',
+          color: 'text.primary',
+        }
+      : {
+          color: 'stock.ink',
+          backgroundColor: categoryColor(theme, category.colorIndex),
+        }),
+  });
 
   if (onClick === undefined) {
     return (
@@ -112,7 +114,7 @@ export function CategoryPill({
       aria-haspopup="menu"
       sx={[
         base,
-        { '&:hover': { backgroundColor: 'background.subtle' } },
+        { '&:hover': { textDecoration: 'underline', textUnderlineOffset: '0.2em' } },
         disabled ? { opacity: 0.6 } : {},
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

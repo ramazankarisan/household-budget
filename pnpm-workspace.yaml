@@ -38,9 +38,14 @@ minimumReleaseAgeExclude:
 # app; remove it once Prisma ships the patched version. docs/plans/09.
 auditConfig:
   ignoreGhsas:
-    # mysql2, via the prisma CLI. Credentials leak over a MySQL auth downgrade; this app
-    # talks to SQLite only and never opens a MySQL connection.
-    - GHSA-3f6p-5ww8-9rcr
     # deepmerge-ts, via @prisma/config. Stack exhaustion on recursive object graphs; the
     # only input it merges is our own prisma.config.ts.
     - GHSA-ggr8-5vv4-36mx
+
+# Patched versions for packages their parents pin exactly, so an update cannot reach them.
+# Remove each once the parent (Nest for es-toolkit and multer, Prisma for the others) ships it.
+overrides:
+  effect@3.20.0: 3.22.1
+  es-toolkit@1.51.0: 1.53.1
+  multer@2.4.0: 2.5.0
+  mysql2@3.15.3: 3.25.0

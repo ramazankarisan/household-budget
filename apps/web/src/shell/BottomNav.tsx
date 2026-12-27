@@ -1,4 +1,3 @@
-import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Drawer from '@mui/material/Drawer';
@@ -11,6 +10,7 @@ import { LanguageToggle } from '../pages/LanguageToggle';
 import { ThemeToggle } from '../pages/ThemeToggle';
 import { NavItemLink } from './NavItemLink';
 import { type NavItem, useNavItems } from './navItems';
+import { PANEL } from './panel';
 
 /** How many nav items fit on the bar before the rest go into „Mehr“. */
 const ON_BAR = 4;
@@ -24,22 +24,22 @@ function BarItem({
 }) {
   return (
     <NavItemLink item={item} {...(onNavigate === undefined ? {} : { onNavigate })}>
-      {({ isActive, label, icon }) => (
+      {({ isActive, label, count }) => (
         <Box
           sx={{
             display: 'flex',
-            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 0.25,
+            gap: 0.5,
             height: 56,
             typography: 'caption',
-            fontWeight: 500,
-            color: isActive ? 'primary.main' : 'text.secondary',
+            fontWeight: isActive ? 700 : 500,
+            color: isActive ? 'panel.text' : 'panel.muted',
+            boxShadow: isActive ? 'inset 0 3px 0 currentColor' : 'none',
           }}
         >
-          {icon}
           <span>{label}</span>
+          {count > 0 && <span aria-hidden>{count}</span>}
         </Box>
       )}
     </NavItemLink>
@@ -62,19 +62,21 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
       <Box
         component="nav"
         aria-label={t('common.navLabel')}
-        sx={{
-          position: 'fixed',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: (theme) => theme.zIndex.appBar,
-          display: 'grid',
-          gridTemplateColumns: `repeat(${String(onBar.length + 1)}, minmax(0, 1fr))`,
-          pb: 'env(safe-area-inset-bottom)',
-          backgroundColor: 'background.paper',
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
+        sx={[
+          PANEL,
+          {
+            position: 'fixed',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: (theme) => theme.zIndex.appBar,
+            display: 'grid',
+            // By their words, and the spare room shared: „Transactions 5“ needs more than „More“.
+            gridAutoFlow: 'column',
+            gridAutoColumns: 'auto',
+            pb: 'env(safe-area-inset-bottom)',
+          },
+        ]}
       >
         {onBar.map((item) => (
           <BarItem key={item.to} item={item} />
@@ -86,15 +88,12 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
             setOpen(true);
           }}
           sx={{
-            flexDirection: 'column',
-            gap: 0.25,
             height: 56,
             typography: 'caption',
             fontWeight: 500,
-            color: 'text.secondary',
+            color: 'panel.muted',
           }}
         >
-          <MoreHorizRounded fontSize="small" />
           <span>{t('common.nav.more')}</span>
         </ButtonBase>
       </Box>
@@ -104,7 +103,7 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
         onClose={() => {
           setOpen(false);
         }}
-        slotProps={{ paper: { sx: { borderRadius: '10px 10px 0 0', p: 2 } } }}
+        slotProps={{ paper: { sx: { borderRadius: '8px 8px 0 0', p: 2.5 } } }}
       >
         <Stack spacing={2} aria-label={t('common.nav.more')}>
           <Typography variant="h2" component="h2">

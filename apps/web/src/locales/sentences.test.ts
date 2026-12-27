@@ -315,18 +315,14 @@ describe('describeRemaining', () => {
 });
 
 describe('describeMonthTotal', () => {
-  it('sets what was booked against what was budgeted, and says how far over', () => {
-    expect(plain(describeMonthTotal(de, report()))).toBe(
-      '2.385,74 € von 700,00 € · 1.685,74 € über',
-    );
-    expect(plain(describeMonthTotal(en, report()))).toBe(
-      '2.385,74 € of 700,00 € · 1.685,74 € over',
-    );
+  it('sets what was booked against what was budgeted', () => {
+    expect(plain(describeMonthTotal(de, report()))).toBe('2.385,74 € von 700,00 € ausgegeben');
+    expect(plain(describeMonthTotal(en, report()))).toBe('2.385,74 € of 700,00 € spent');
   });
 
   it('names pending money after the headline rather than inside it', () => {
     expect(plain(describeMonthTotal(de, report({ totalPendingCents: 1900 })))).toBe(
-      '2.385,74 € von 700,00 € · 1.685,74 € über · 19,00 € vorgemerkt',
+      '2.385,74 € von 700,00 € ausgegeben · 19,00 € vorgemerkt, nicht mitgezählt',
     );
   });
 
@@ -345,13 +341,13 @@ describe('describeMonthTotal', () => {
           loading,
         ),
       ),
-    ).toBe('2.413,64 € spent · 19,00 € pending');
+    ).toBe('2.413,64 € spent · 19,00 € pending, not counted');
   });
 
   it('says no budget is set rather than comparing against zero', () => {
     expect(
       plain(describeMonthTotal(de, report({ totalBookedCents: 114341, totalBudgetCents: null }))),
-    ).toBe('1.143,41 € von — · kein Budget gesetzt');
+    ).toBe('1.143,41 € ausgegeben · kein Budget gesetzt');
   });
 
   it('never prints undefined in either language', () => {

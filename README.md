@@ -23,7 +23,7 @@ nothing is uploaded anywhere.
    never asked. Overlapping exports import only what is new, even two identical coffees on the
    same day. A bad row is reported by line number while the rest imports, and every upload can
    be undone.
-2. **Categorize.** Rules read as sentences: _Wenn Empfänger enthält „Bäckerei“ → Lebensmittel_.
+2. **Categorize.** Rules read as sentences: _Wenn Empfänger enthält „Bäckerei“ dann Lebensmittel_.
    The first matching rule wins. It finds `BAECKEREI SCHMIDT` too, and a live preview counts what
    a rule will reach before you save it. A category you set by hand is never overwritten.
 3. **Report.** For each month: spending per category against its limit, the pace against the

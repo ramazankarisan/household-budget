@@ -5,7 +5,7 @@ import {
   type TransactionPayload,
 } from '@household-budget/core';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { Link, MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -170,7 +170,7 @@ describe('TransactionsPage, the ledger', () => {
       row('c', 'Arbeitgeber', { bookingDate: '2025-09-15', amountCents: 324000 }),
     ]);
 
-    const days = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const days = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(days).toEqual(['Donnerstag, 18. September 2025', 'Montag, 15. September 2025']);
     expect(
       screen.getByRole('region', { name: 'Donnerstag, 18. September 2025' }),
@@ -274,7 +274,7 @@ describe('TransactionsPage, „Immer so“', () => {
     // The other REWE row is still without a category: the run would sort it.
     expect(
       await screen.findByText(
-        'Regel angelegt — sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
+        'Regel angelegt. Sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
       ),
     ).toBeInTheDocument();
 
@@ -432,6 +432,29 @@ describe('TransactionsPage, narrowing', () => {
     });
     expect(rowOf('Müller GmbH')).toBeNull();
     expect(rowOf('Giro-Zeile')).toBeNull();
+  });
+
+  it('follows the account in the URL, which the month bars read too', async () => {
+    accounts = [GIRO, TAGESGELD];
+    stored = { 'acc-1': [SEPTEMBER], 'acc-2': [row('t-9', 'Stadtwerke')] };
+    render(
+      <MemoryRouter initialEntries={['/transactions?a=acc-2']}>
+        <Link to="/transactions?a=acc-1">Giro</Link>
+        <HouseholdProvider>
+          <TransactionsPage />
+        </HouseholdProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => {
+      expect(rowOf('Stadtwerke')).not.toBeNull();
+    });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Giro' }));
+
+    await waitFor(() => {
+      expect(rowOf('Müller GmbH')).not.toBeNull();
+    });
+    expect(rowOf('Stadtwerke')).toBeNull();
   });
 });
 

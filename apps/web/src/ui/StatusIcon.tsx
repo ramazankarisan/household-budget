@@ -1,17 +1,13 @@
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import LockRounded from '@mui/icons-material/LockRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
-import SouthWestRounded from '@mui/icons-material/SouthWestRounded';
-import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
 import { type SxProps, type Theme } from '@mui/material/styles';
 
-type StatusKind = 'pending' | 'locked' | 'over' | 'income' | 'clear';
+type StatusKind = 'pending' | 'locked' | 'clear';
 
 const ICONS = {
   pending: ScheduleRounded,
   locked: LockRounded,
-  over: WarningAmberRounded,
-  income: SouthWestRounded,
   clear: CloseRounded,
 } as const;
 

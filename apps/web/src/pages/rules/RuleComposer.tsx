@@ -5,9 +5,8 @@ import {
   type RulePayload,
   type TransactionPayload,
 } from '@household-budget/core';
-import AddRounded from '@mui/icons-material/AddRounded';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
@@ -81,11 +80,10 @@ export function RuleComposer({
   }
 
   return (
-    <Card component="section" aria-label={t('rules.newRule')}>
+    <Box component="section" aria-label={t('rules.newRule')}>
       <Stack
         component="form"
         spacing={1.75}
-        sx={{ p: { xs: 2, md: 2.5 } }}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -95,7 +93,7 @@ export function RuleComposer({
           {t('rules.newRule')}
         </Typography>
         {categories.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('rules.noCategories')}
           </Typography>
         ) : (
@@ -107,7 +105,7 @@ export function RuleComposer({
               marks={describeRuleErrors(t, errors)}
             />
             {/* Counts for an empty keyword are noise: "trifft 0" before anything is typed. */}
-            <Typography variant="body2" color="text.secondary" role="status">
+            <Typography variant="body2" color="textSecondary" role="status">
               {current.value.trim() === ''
                 ? t('rules.previewHint')
                 : `${describeRulePreview(t, preview)} · ${t('rules.willBeRule', { position: rules.length + 1 })}`}
@@ -117,13 +115,12 @@ export function RuleComposer({
         <Button
           type="submit"
           variant="contained"
-          startIcon={<AddRounded />}
           disabled={categories.length === 0}
           sx={{ alignSelf: 'flex-start' }}
         >
           {t('rules.addRule')}
         </Button>
       </Stack>
-    </Card>
+    </Box>
   );
 }

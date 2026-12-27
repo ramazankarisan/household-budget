@@ -3,7 +3,6 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -93,9 +92,9 @@ export function ImportPanel({ accountId, onImported, initialFile }: ImportPanelP
         onClick={() => inputRef.current?.click()}
         sx={{
           border: '1px dashed',
-          borderColor: dragging ? 'primary.main' : 'divider',
+          borderColor: dragging ? 'primary.main' : 'border.strong',
           backgroundColor: dragging ? 'action.hover' : 'transparent',
-          borderRadius: 2,
+          borderRadius: 1,
           p: 4,
           textAlign: 'center',
           cursor: uploading ? 'progress' : 'pointer',
@@ -109,7 +108,7 @@ export function ImportPanel({ accountId, onImported, initialFile }: ImportPanelP
           </Stack>
         ) : (
           <Stack spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Typography color="text.secondary">{t('common.import.dropHint')}</Typography>
+            <Typography color="textSecondary">{t('common.import.dropHint')}</Typography>
             {/* The zone itself only takes a mouse; this is the way in for a keyboard. */}
             <Button
               variant="outlined"
@@ -160,21 +159,12 @@ export function ImportResult({ summary }: { readonly summary: ImportSummary }) {
   return (
     <Stack spacing={1}>
       <Alert severity={summary.failedCount > 0 ? 'warning' : 'success'}>
-        <Stack
-          direction="row"
-          spacing={1}
-          useFlexGap
-          sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-        >
-          <Typography variant="body2">{describeImportSummary(t, summary)}</Typography>
-          <Chip
-            label={t(`common.import.dialect.${summary.dialect}`)}
-            size="small"
-            variant="outlined"
-          />
-          {/* A surprise encoding here means the bank changed its export format. */}
-          <Chip label={summary.encoding} size="small" variant="outlined" />
-        </Stack>
+        {describeImportSummary(t, summary)}
+        {/* A surprise encoding here means the bank changed its export format. */}
+        <Typography variant="body2" color="textSecondary">
+          <span>{t(`common.import.dialect.${summary.dialect}`)}</span>,{' '}
+          <span>{summary.encoding}</span>
+        </Typography>
       </Alert>
 
       {summary.duplicateOfBatchId !== undefined && (

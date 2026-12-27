@@ -1,14 +1,12 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
 import { useTranslation } from 'react-i18next';
 
 import { ThemeToggle } from '../pages/ThemeToggle';
 import { NavItemLink } from './NavItemLink';
 import { useNavItems } from './navItems';
-import { Brand } from './Sidebar';
+import { PAGE_TAB_RING, PANEL } from './panel';
 
-/** 720–1023 px: the sidebar's nav as a 64 px column of icons, each named by a tooltip. */
+/** 720–1023 px: the sidebar's nav as a 96 px column, an icon over each name. */
 export function NavRail() {
   const { t } = useTranslation();
   const items = useNavItems();
@@ -17,53 +15,53 @@ export function NavRail() {
     <Box
       component="nav"
       aria-label={t('common.navLabel')}
-      sx={{
-        width: 64,
-        flexShrink: 0,
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 0.5,
-        py: 2.5,
-        backgroundColor: 'background.paper',
-        borderRight: '1px solid',
-        borderColor: 'divider',
-      }}
+      sx={[
+        PANEL,
+        PAGE_TAB_RING,
+        {
+          width: 96,
+          flexShrink: 0,
+          boxSizing: 'border-box',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: 0.5,
+          py: 2,
+        },
+      ]}
     >
-      <Box sx={{ pb: 2.5 }}>
-        <Brand compact />
-      </Box>
       {items.map((item) => (
         <NavItemLink key={item.to} item={item}>
           {({ isActive, label, icon }) => (
-            <Tooltip title={label} placement="right">
-              <Box
-                aria-label={label}
-                sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: isActive ? 'primary.main' : 'text.secondary',
-                  backgroundColor: isActive ? 'primary.soft' : 'transparent',
-                  '&:hover': { backgroundColor: isActive ? 'primary.soft' : 'background.subtle' },
-                }}
-              >
-                {icon}
-              </Box>
-            </Tooltip>
+            <Box
+              sx={{
+                width: 88,
+                height: 60,
+                borderRadius: '8px 0 0 8px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                typography: 'caption',
+                fontWeight: isActive ? 700 : 500,
+                color: isActive ? 'text.primary' : 'panel.muted',
+                backgroundColor: isActive ? 'background.default' : 'transparent',
+                '&:hover': isActive ? {} : { color: 'panel.text' },
+              }}
+            >
+              {icon}
+              <span>{label}</span>
+            </Box>
           )}
         </NavItemLink>
       ))}
       <Box sx={{ flexGrow: 1 }} />
-      <Stack sx={{ alignItems: 'center' }}>
+      <Box sx={{ alignSelf: 'center' }}>
         <ThemeToggle />
-      </Stack>
+      </Box>
     </Box>
   );
 }

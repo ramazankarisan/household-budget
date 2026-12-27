@@ -1,10 +1,7 @@
 import { type ImportBatchPayload } from '@household-budget/core';
-import UploadFileRounded from '@mui/icons-material/UploadFileRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Chip from '@mui/material/Chip';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -127,69 +124,68 @@ export function ImportsPage() {
             }
           />
         ) : (
-          <Card>
-            <Box
-              component="ul"
-              aria-label={t('imports.listLabel')}
-              sx={{ listStyle: 'none', m: 0, p: 0 }}
-            >
-              {batches.map((batch, index) => (
-                <Stack
-                  component="li"
-                  key={batch.id}
-                  direction="row"
-                  spacing={2}
-                  sx={{
-                    alignItems: 'center',
-                    px: { xs: 2, md: 3 },
-                    py: 1.5,
-                    borderTop: index === 0 ? 'none' : '1px solid',
-                    borderColor: 'divider',
-                    opacity: batch.undoneAt === null ? 1 : 0.6,
-                  }}
-                >
-                  <UploadFileRounded aria-hidden sx={{ color: 'text.secondary' }} />
-                  <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <Typography variant="body1" sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>
-                      {batch.fileName}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" component="div">
-                      {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)}
-                      {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('imports.counts', {
-                        imported: batch.rowsImported,
-                        skipped: batch.rowsSkipped,
-                        restored: batch.rowsRestored,
-                        failed: batch.rowsFailed,
-                      })}
-                    </Typography>
-                  </Box>
-                  <Chip
+          <Box
+            component="ul"
+            aria-label={t('imports.listLabel')}
+            sx={{ listStyle: 'none', m: 0, p: 0 }}
+          >
+            {batches.map((batch) => (
+              <Box
+                component="li"
+                key={batch.id}
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    md: 'minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) 5.5rem',
+                  },
+                  columnGap: 3,
+                  rowGap: 0.5,
+                  alignItems: 'baseline',
+                  py: 2,
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                  // Dimmed by colour, not opacity, so it can still be read.
+                  color: batch.undoneAt === null ? 'text.primary' : 'text.secondary',
+                }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+                    {batch.fileName}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary" component="div">
+                    {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)}
+                    {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
+                  </Typography>
+                </Box>
+                <Typography>
+                  {t('imports.counts', {
+                    imported: batch.rowsImported,
+                    skipped: batch.rowsSkipped,
+                    restored: batch.rowsRestored,
+                    failed: batch.rowsFailed,
+                  })}
+                </Typography>
+                {/* A surprise encoding here means the bank changed its export format. */}
+                <Typography variant="body2" color="textSecondary">
+                  {t(`common.import.dialect.${batch.dialect}`)}, {batch.encoding}
+                </Typography>
+                {removable.has(batch.id) && (
+                  <Button
                     size="small"
-                    variant="outlined"
-                    label={t(`common.import.dialect.${batch.dialect}`)}
-                  />
-                  {/* A surprise encoding here means the bank changed its export format. */}
-                  <Chip size="small" variant="outlined" label={batch.encoding} />
-                  {removable.has(batch.id) && (
-                    <Button
-                      size="small"
-                      aria-label={t('imports.removeLabel', { file: batch.fileName })}
-                      disabled={busy !== undefined}
-                      onClick={() => {
-                        remove(batch);
-                      }}
-                      sx={{ color: 'status.over.main', flexShrink: 0 }}
-                    >
-                      {t('imports.remove')}
-                    </Button>
-                  )}
-                </Stack>
-              ))}
-            </Box>
-          </Card>
+                    aria-label={t('imports.removeLabel', { file: batch.fileName })}
+                    disabled={busy !== undefined}
+                    onClick={() => {
+                      remove(batch);
+                    }}
+                    sx={{ justifySelf: { xs: 'start', md: 'end' } }}
+                  >
+                    {t('imports.remove')}
+                  </Button>
+                )}
+              </Box>
+            ))}
+          </Box>
         )}
       </Stack>
       {undoable !== undefined && (

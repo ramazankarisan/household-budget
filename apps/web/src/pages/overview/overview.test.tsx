@@ -4,8 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { BudgetBar } from '../../ui/BudgetBar';
-import { SortCallout } from './SideCards';
-import { TrendChart } from './TrendChart';
+import { SortCallout } from './SideNotes';
 
 function entry(overrides: Partial<CategoryReport>): CategoryReport {
   const bookedCents = overrides.bookedCents ?? 0;
@@ -64,33 +63,6 @@ describe('BudgetBar', () => {
     );
 
     expect(container).toBeEmptyDOMElement();
-  });
-});
-
-describe('TrendChart', () => {
-  const totals = [
-    { month: '2025-04', bookedCents: 205000, limitCents: null },
-    { month: '2025-05', bookedCents: 0, limitCents: null },
-    { month: '2025-09', bookedCents: 193802, limitCents: 213000 },
-  ];
-
-  it('is a captioned figure with the average of the months that have spending', () => {
-    render(<TrendChart totals={totals} limitCents={213000} width={400} />);
-
-    const figure = screen.getByRole('figure', { name: 'Verlauf' });
-    expect(figure).toHaveTextContent('Verlauf');
-    // (2.050,00 + 1.938,02) / 2 — the empty May is a gap, not a zero to average in.
-    expect(figure.textContent.replaceAll('\u00a0', ' ')).toContain('Ø 1.994,01 €');
-  });
-
-  it('draws the limit line only when there is a limit', () => {
-    const { container, rerender } = render(
-      <TrendChart totals={totals} limitCents={213000} width={400} />,
-    );
-    expect(container.querySelector('.MuiChartsReferenceLine-root')).not.toBeNull();
-
-    rerender(<TrendChart totals={totals} limitCents={null} width={400} />);
-    expect(container.querySelector('.MuiChartsReferenceLine-root')).toBeNull();
   });
 });
 

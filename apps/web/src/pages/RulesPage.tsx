@@ -184,12 +184,12 @@ export function RulesPage() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' },
-            gap: 2.5,
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 290px' },
+            gap: { xs: 5, lg: 5 },
             alignItems: 'start',
           }}
         >
-          <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+          <Stack spacing={5} sx={{ minWidth: 0 }}>
             <RuleComposer
               categories={categories}
               rules={rules}
