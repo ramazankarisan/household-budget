@@ -1,67 +1,101 @@
-import { type MonthlyReport } from '@household-budget/core';
+import { type CategoryPayload, type MonthlyReport } from '@household-budget/core';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { describeMonthTotal } from '../../locales/sentences';
+import { formatMonthName } from '../../format';
+import { toLocale } from '../../locales/messages';
+import { describeMonthTotal, describeVerdict } from '../../locales/sentences';
 import { paceOf } from '../../trend';
-import { AmountText } from '../../ui/AmountText';
+import { priceParts } from '../../ui/priceParts';
+import { PriceTag } from '../../ui/PriceTag';
 
 interface HeroProps {
   readonly report: MonthlyReport;
+  readonly categories: readonly CategoryPayload[];
   readonly limitsLoading: boolean;
 }
 
 /**
- * The answer first (DESIGN.md §1): what is left of the month's budget, or what was spent
- * where nothing is budgeted. The sentence below it says how the number came about.
+ * The month's price tag (DESIGN.md §1): what is left of the budget, or what was spent where
+ * nothing is budgeted. Yellow while there is something left, red once there is not. The lines
+ * below it say how the number came about.
  *
  * Booked only, exactly as `describeMonthTotal` measures it (plan 08, decision 6):
  * vorgemerkt is said beside the number, never inside it. The next import replaces it
  * wholesale, and a headline that silently includes it can fall with no explanation.
  */
-export function Hero({ report, limitsLoading }: HeroProps) {
-  const { t } = useTranslation();
+export function Hero({ report, categories, limitsLoading }: HeroProps) {
+  const { t, i18n } = useTranslation();
+  const locale = toLocale(i18n.resolvedLanguage);
   const limit = limitsLoading ? null : report.totalBudgetCents;
   const leftCents = limit === null ? null : limit - report.totalBookedCents;
   const over = leftCents !== null && leftCents < 0;
+  const someOver = !limitsLoading && report.categories.some((entry) => entry.isOver);
+  const shownCents = leftCents ?? report.totalBookedCents;
   const pace = paceOf(report.month);
   const share = limit === null || limit === 0 ? null : report.totalBookedCents / limit;
   const percent = share === null ? 0 : Math.round(share * 100);
+  const month = formatMonthName(report.month, locale);
 
   return (
-    <Box>
-      <Typography
-        component="p"
-        variant="display"
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'baseline',
-          columnGap: '0.25em',
-          fontSize: { xs: '2.75rem', sm: '3.625rem' },
-          color: over ? 'status.over.main' : 'text.primary',
-        }}
-      >
-        <AmountText cents={leftCents === null ? report.totalBookedCents : Math.abs(leftCents)} />
-        <Box component="span" sx={{ typography: 'h1' }}>
+    <Box
+      component="section"
+      aria-labelledby="month-answer"
+      sx={{
+        containerType: 'inline-size',
+        // Until the condensed numerals have loaded, wider ones stand in for them.
+        overflow: 'clip',
+        borderRadius: '8px',
+        color: over ? 'status.over.ink' : 'accent.ink',
+        backgroundColor: over ? 'status.over.field' : 'accent.main',
+      }}
+    >
+      <Box sx={{ px: { xs: 2.5, sm: 3.25 }, py: { xs: 2, sm: 2.75 } }}>
+        <Typography variant="h2" id="month-answer" sx={{ fontSize: '1.375rem' }}>
           {leftCents === null
-            ? t('budgets.monthTotal.spent')
+            ? t('overview.spentIn', { month })
             : over
-              ? t('budgets.over')
-              : t('budgets.left')}
-        </Box>
-      </Typography>
-      <Typography variant="body1" color="textSecondary" sx={{ mt: 1.25, maxWidth: '44rem' }}>
-        {describeMonthTotal(t, report, { limitsLoading })}
-      </Typography>
-      {share !== null && (
-        <Typography variant="body1" color="textSecondary">
-          {pace === undefined
-            ? t('overview.share', { percent })
-            : t('overview.pace', { percent, elapsed: Math.round((pace.day / pace.days) * 100) })}
+              ? t('overview.overIn', { month })
+              : t('overview.leftIn', { month })}
         </Typography>
-      )}
+        <Box sx={{ mt: { xs: 2, sm: 2.25 }, mb: { xs: 1.5, sm: 2.5 } }}>
+          <PriceTag
+            cents={shownCents}
+            // As large as the tag allows; a price with more digits is set smaller, never cut.
+            size={`min(12.25rem, calc((100cqi - 3.5rem) / ${priceParts(shownCents).widthEm.toFixed(2)}))`}
+          />
+        </Box>
+        {limit !== null && (
+          <Typography
+            sx={[
+              { fontWeight: 700 },
+              // Money left, but not everywhere: said in the colour the rows say it in.
+              someOver &&
+                !over && {
+                  width: 'fit-content',
+                  mb: 0.75,
+                  mx: -1,
+                  px: 1,
+                  py: 0.25,
+                  borderRadius: '4px',
+                  color: 'status.over.ink',
+                  backgroundColor: 'status.over.field',
+                },
+            ]}
+          >
+            {describeVerdict(t, report, categories, locale)}
+          </Typography>
+        )}
+        {share !== null && (
+          <Typography>
+            {pace === undefined
+              ? t('overview.share', { percent })
+              : t('overview.pace', { percent, elapsed: Math.round((pace.day / pace.days) * 100) })}
+          </Typography>
+        )}
+        <Typography>{describeMonthTotal(t, report, { limitsLoading })}</Typography>
+      </Box>
     </Box>
   );
 }

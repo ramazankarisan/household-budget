@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AppShell, MEDIUM, WIDE } from './AppShell';
+import { AppShell, MEDIUM } from './AppShell';
 import { MonthStepper } from './MonthStepper';
 import { ALL_MONTHS, useMonth } from './useMonth';
 import { shortcutKeyOf, useShortcuts } from './useShortcuts';
@@ -161,8 +161,7 @@ describe('AppShell', () => {
   /** A window of `width` px, as far as `useMediaQuery` can tell. */
   function atWidth(width: number): void {
     window.matchMedia = ((query: string) => ({
-      matches:
-        (query === WIDE && width >= 1024) || (query === MEDIUM && width >= 720) ? true : false,
+      matches: query === MEDIUM && width >= 720,
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -183,12 +182,13 @@ describe('AppShell', () => {
     );
   }
 
-  it('has a sidebar with the name and the nav on a wide window', () => {
+  it('has the pages in its header on a wide window', () => {
     atWidth(1440);
     renderShell();
 
-    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
-    expect(nav).toHaveTextContent('Haushaltsbuch');
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(screen.getByRole('banner')).toHaveTextContent('Haushaltsbuch');
+    expect(screen.getByRole('banner')).toContainElement(screen.getByRole('navigation'));
     expect(screen.getByRole('link', { name: 'Regeln' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('main')).toHaveTextContent('content');
   });
@@ -209,15 +209,6 @@ describe('AppShell', () => {
       'href',
       '/transactions?m=2025-09',
     );
-  });
-
-  it('is a rail of named icons on a medium window', () => {
-    atWidth(900);
-    renderShell();
-
-    expect(screen.getAllByRole('navigation')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Überblick' })).toBeInTheDocument();
-    expect(screen.queryByText('Haushaltsbuch')).toBeNull();
   });
 
   it('is a bar at the bottom with the rest behind „Mehr“ on a phone', () => {

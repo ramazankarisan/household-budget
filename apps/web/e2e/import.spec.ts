@@ -35,7 +35,7 @@ test.describe.serial('CSV import', () => {
     const amount = await ledgerRow(page, 'Müller GmbH')
       .getByText(/832,90/)
       .textContent();
-    expect(plain(amount ?? '')).toBe('-832,90 €');
+    expect(plain(amount ?? '')).toBe('−832,90 €');
 
     // The pending row is shown and labelled, not hidden.
     await expect(page.getByRole('main').getByText('vorgemerkt', { exact: true })).toBeVisible();

@@ -11,9 +11,15 @@ interface StatusColor {
   readonly soft: string;
 }
 
+interface OverColor extends StatusColor {
+  /** The month's tag once the budget is spent, and what is printed on it. */
+  readonly field: string;
+  readonly ink: string;
+}
+
 interface StatusPalette {
   readonly income: StatusColor;
-  readonly over: StatusColor;
+  readonly over: OverColor;
   readonly pending: StatusColor;
 }
 
@@ -24,36 +30,34 @@ interface BorderPalette {
   readonly strong: string;
 }
 
-/** The plum panel that holds navigation and months: DESIGN.md §2.1. */
-interface PanelPalette {
+/** The label yellow: "look here", and nothing else (DESIGN.md §2.1). */
+interface AccentPalette {
   readonly main: string;
-  readonly text: string;
-  readonly muted: string;
-  readonly bar: string;
-  readonly track: string;
+  readonly hover: string;
+  readonly ink: string;
 }
 
-/** What is printed on a category's colour: DESIGN.md §2.2. */
-interface StockPalette {
-  readonly ink: string;
-  readonly over: string;
-  readonly onOver: string;
+/** What a bar is drawn on, and a bar that is not the one being read. */
+interface BarPalette {
+  readonly track: string;
+  readonly past: string;
+  readonly hover: string;
 }
 
 declare module '@mui/material/styles' {
   interface Palette {
     status: StatusPalette;
     border: BorderPalette;
-    panel: PanelPalette;
-    stock: StockPalette;
+    accent: AccentPalette;
+    bar: BarPalette;
     /** DESIGN.md §2.2, eight entries, indexed by `CategoryPayload.colorIndex`. */
     category: readonly string[];
   }
   interface PaletteOptions {
     status?: StatusPalette;
     border?: BorderPalette;
-    panel?: PanelPalette;
-    stock?: StockPalette;
+    accent?: AccentPalette;
+    bar?: BarPalette;
     category?: readonly string[];
   }
   interface PaletteColor {
@@ -66,15 +70,15 @@ declare module '@mui/material/styles' {
     subtle: string;
   }
   interface TypographyVariants {
-    display: React.CSSProperties;
+    price: React.CSSProperties;
   }
   interface TypographyVariantsOptions {
-    display?: React.CSSProperties;
+    price?: React.CSSProperties;
   }
 }
 
 declare module '@mui/material/Typography' {
   interface TypographyPropsVariantOverrides {
-    display: true;
+    price: true;
   }
 }

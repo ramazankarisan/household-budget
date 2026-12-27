@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { listImports, restoreImport, undoImport } from '../api/client';
 import { useHousehold } from '../household/context';
 import { describeFailure } from '../locales/sentences';
+import { AccountsList } from '../shell/AccountsList';
 import { useImport } from '../shell/importContext';
 import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
@@ -187,6 +188,7 @@ export function ImportsPage() {
             ))}
           </Box>
         )}
+        <AccountsList />
       </Stack>
       {undoable !== undefined && (
         <Snackbar

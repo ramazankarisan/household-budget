@@ -3,20 +3,23 @@ import {
   type CategoryReport,
   type MonthlyReport,
 } from '@household-budget/core';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import EditRounded from '@mui/icons-material/EditRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { formatAmount } from '../../format';
-import { describeBudgetBar, describeRemaining } from '../../locales/sentences';
-import { BLEED, GUTTER } from '../../shell/layout';
-import { budgetTone, paceOf } from '../../trend';
+import { describeBudgetBar } from '../../locales/sentences';
+import { budgetTone, limitPosition, paceOf } from '../../trend';
 import { AmountText } from '../../ui/AmountText';
 import { BudgetBar } from '../../ui/BudgetBar';
-import { categoryColor } from '../../ui/categoryColor';
+import { CategorySwatch } from '../../ui/CategoryPill';
+import { PriceTag } from '../../ui/PriceTag';
 import { BudgetField } from '../BudgetField';
 
 interface BudgetRowsProps {
@@ -36,6 +39,8 @@ interface BudgetRowsProps {
   readonly onClear: (categoryId: string) => void;
   /** Where the „Ohne Kategorie“ row leads. */
   readonly uncategorizedHref: string;
+  /** What still needs sorting, beside the heading. */
+  readonly callout?: ReactNode;
 }
 
 /**
@@ -52,18 +57,51 @@ function ordered(entries: readonly CategoryReport[]): readonly CategoryReport[] 
   return [...[...categorized].sort((a, b) => use(b) - use(a)), ...bucket];
 }
 
-/** The columns every row shares, band or plain. A band is the row plus its colour. */
+/**
+ * One row of the panel. From 900 px the rows share the list's own columns, so prices, bars and
+ * figures line up whatever the names are; below that name and price stand over the bar.
+ */
 const ROW = {
-  position: 'relative',
   display: 'grid',
-  gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: '190px minmax(0, 1fr) auto' },
-  gridTemplateAreas: { xs: '"name status" "amount status"', md: '"name amount status"' },
+  gridColumn: '1 / -1',
+  gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: 'subgrid' },
+  gridTemplateAreas: {
+    xs: '"name price" "amount price" "bar bar"',
+    md: '"name price price bar amount"',
+  },
   alignItems: 'center',
-  alignContent: 'center',
-  columnGap: 2.5,
-  minHeight: { xs: 66, md: 62 },
-  px: GUTTER,
-  py: 1,
+  columnGap: { xs: 2, md: 3 },
+  rowGap: { xs: 0.25, md: 0 },
+  minHeight: { md: 68 },
+  py: { xs: 2, md: 1 },
+  boxSizing: 'border-box',
+  'li + &': { borderTop: '1px solid', borderColor: 'divider' },
+} as const;
+
+/** On a phone the limit's field needs the row's full width. */
+const EDITED = {
+  gridTemplateAreas: {
+    xs: '"name price" "amount amount" "bar bar"',
+    md: '"name price price bar amount"',
+  },
+} as const;
+
+/** A row with no price on it needs no price's height. */
+const QUIET = { minHeight: { md: 52 }, py: { xs: 1.5, md: 1 } } as const;
+
+const FIGURES = {
+  gridArea: 'amount',
+  color: 'text.secondary',
+  textAlign: { md: 'right' },
+} as const;
+
+/** A long name takes a second line; past that its title says the rest. */
+const TWO_LINES = {
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+  overflowWrap: 'anywhere',
 } as const;
 
 /** `…` where a number depends on limits not loaded yet — never `0,00 €`, never a blank. */
@@ -76,9 +114,9 @@ function Pending({ label }: { readonly label: string }) {
 }
 
 /**
- * One month, one band per category (DESIGN.md §5): its colour fills as the limit is spent,
- * and on it stand the name, what was booked, and what is left — or, in edit mode, the limit as a field (the `BudgetField` the table used, with the
- * same parser and the same write guards in the page).
+ * One month, one label per category (DESIGN.md §5): what is left of its limit as a price, how
+ * far the limit is spent as a bar, and the two figures behind both. In edit mode the limit
+ * among them is a field, written by the page.
  */
 export function BudgetRows({
   report,
@@ -91,50 +129,69 @@ export function BudgetRows({
   onSave,
   onClear,
   uncategorizedHref,
+  callout,
 }: BudgetRowsProps) {
   const { t } = useTranslation();
   const byId = new Map(categories.map((category) => [category.id, category]));
 
   const pace = paceOf(report.month);
-  const today = pace === undefined ? null : `${String((pace.day / pace.days) * 100)}%`;
-  const banded = !limitsLoading && report.categories.some((entry) => entry.budgetCents !== null);
+  const rows = ordered(report.categories);
+  const limitAt = limitPosition(rows);
+  // The mark for today is named once, on the first bar it stands on.
+  const firstBar = rows.find((entry) => entry.budgetCents !== null)?.categoryId;
   const pending = report.categories.some(
     (entry) => entry.budgetCents !== null && entry.pendingCents > 0,
   );
 
   return (
-    <Box>
+    <Box component="section" aria-label={t('overview.byCategory')}>
       <Stack
         direction="row"
-        spacing={2}
-        sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 1 }}
+        useFlexGap
+        sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1.5, minHeight: 40, mb: 2 }}
       >
-        <Typography variant="h2" component="h2">
+        <Typography variant="h2" sx={{ mr: 'auto' }}>
           {t('overview.byCategory')}
         </Typography>
+        <Box sx={{ order: { xs: 1, sm: 0 } }}>{callout}</Box>
         <Button
           size="small"
+          variant={editing ? 'contained' : 'outlined'}
+          startIcon={editing ? undefined : <EditRounded />}
           onClick={onToggleEditing}
           disabled={limitsLoading}
-          sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+          aria-label={editing ? undefined : t('overview.edit')}
         >
-          {editing ? t('overview.done') : t('overview.edit')}
+          {editing ? t('overview.done') : t('overview.editShort')}
         </Button>
       </Stack>
 
       <Box
         component="ul"
         aria-label={t('overview.byCategory')}
-        sx={{ listStyle: 'none', m: 0, mx: BLEED, p: 0, display: 'grid', gap: '3px' }}
+        sx={{
+          listStyle: 'none',
+          m: 0,
+          px: { xs: 2, sm: 3 },
+          py: 0.5,
+          borderRadius: '8px',
+          backgroundColor: 'background.paper',
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr) auto',
+            md: 'minmax(6.5rem, max-content) auto auto minmax(6rem, 1fr) auto',
+          },
+          columnGap: { xs: 2, md: 3 },
+        }}
       >
-        {ordered(report.categories).map((entry) => {
+        {rows.map((entry) => {
           if (entry.categoryId === null) {
             return (
-              <Box component="li" key="uncategorized" sx={ROW}>
-                <Typography variant="h6" component="span" sx={{ gridArea: 'name' }}>
+              <Box component="li" key="uncategorized" sx={[ROW, QUIET]}>
+                <Typography sx={{ gridArea: 'name', fontWeight: 700 }}>
                   {t('common.uncategorized')}
                 </Typography>
-                <Box sx={{ gridArea: 'amount' }}>
+                <Box sx={FIGURES}>
                   <AmountText cents={entry.bookedCents} />
                   {entry.pendingCents > 0 && <PendingAmount cents={entry.pendingCents} />}
                 </Box>
@@ -143,7 +200,8 @@ export function BudgetRows({
                   component={Link}
                   to={uncategorizedHref}
                   title={t('budgets.showUncategorized')}
-                  sx={{ gridArea: 'status', justifySelf: 'end' }}
+                  endIcon={<ChevronRightRounded />}
+                  sx={{ gridArea: 'price', justifySelf: 'start', ml: { md: -1.5 } }}
                 >
                   {t('overview.showUncategorized')}
                 </Button>
@@ -151,172 +209,147 @@ export function BudgetRows({
             );
           }
 
-          const category = byId.get(entry.categoryId);
-          const name = category?.name ?? entry.categoryId;
-          const colorIndex = category?.colorIndex ?? 0;
+          const categoryId = entry.categoryId;
+          const category = byId.get(categoryId);
+          const name = category?.name ?? categoryId;
           const over = budgetTone(entry) === 'over';
-          // Nothing is a band until its limit is known: the colour's extent means the limit.
-          const limited = !limitsLoading && entry.budgetCents !== null;
+          // Nothing is a price until its limit is known: what is left depends on it.
+          const remainingCents = limitsLoading ? null : entry.remainingCents;
 
           return (
             <Box
               component="li"
-              key={entry.categoryId}
+              key={categoryId}
               sx={[
                 ROW,
-                limited &&
-                  ((theme) => ({
-                    color: 'stock.ink',
-                    // The dark scheme keeps the unspent part light enough for the same ink.
-                    backgroundColor: `color-mix(in srgb, ${categoryColor(theme, colorIndex)} ${theme.palette.mode === 'dark' ? '75%' : '34%'}, ${theme.palette.background.default})`,
-                  })),
+                editing && EDITED,
+                remainingCents === null && !limitsLoading && !editing && QUIET,
               ]}
             >
-              {limited && (
-                <>
-                  <BudgetBar
-                    entry={entry}
-                    colorIndex={colorIndex}
-                    label={describeBudgetBar(t, name, entry)}
-                  />
-                  {today !== null && (
+              <Box
+                sx={{
+                  gridArea: 'name',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  minWidth: 0,
+                  maxWidth: { md: '12rem' },
+                }}
+              >
+                <CategorySwatch colorIndex={category?.colorIndex ?? 0} />
+                <Typography component="span" title={name} sx={{ fontWeight: 700, ...TWO_LINES }}>
+                  {name}
+                </Typography>
+              </Box>
+
+              <Box sx={FIGURES}>
+                <Box
+                  sx={{
+                    display: { xs: editing ? 'flex' : 'block', md: 'flex' },
+                    justifyContent: { md: 'flex-end' },
+                    alignItems: 'center',
+                    gap: { xs: 0.5, md: 0 },
+                  }}
+                >
+                  <AmountText cents={entry.bookedCents} />
+                  {(limitsLoading || editing || entry.budgetCents !== null) && (
                     <Box
-                      aria-hidden
-                      sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        // On the month's last day it stops at the edge, not a pixel past it.
-                        left: `min(calc(${today} - 1px), calc(100% - 2px))`,
-                        right: 'auto',
-                        width: 2,
-                        // Two ticks, never a line through the words between them. A phone's
-                        // band holds two lines of words, and has room for the lower one only.
-                        '&::before, &::after': {
-                          content: '""',
-                          position: 'absolute',
-                          width: '100%',
-                          height: 10,
-                          backgroundColor: 'stock.ink',
-                        },
-                        '&::before': { top: 0, display: { xs: 'none', md: 'block' } },
-                        '&::after': { bottom: 0 },
+                      component="span"
+                      sx={{ whiteSpace: { md: 'pre' } }}
+                    >{` ${t('overview.of')} `}</Box>
+                  )}
+                  {limitsLoading ? (
+                    <Pending label={t('budgets.loadingLimits')} />
+                  ) : editing ? (
+                    <BudgetField
+                      // Remounted when the stored number changes or a refused write is
+                      // discarded, so the field shows what is stored rather than what was typed.
+                      key={`${report.month}:${String(entry.budgetCents)}:${String(revisions.get(categoryId) ?? 0)}`}
+                      budgetCents={entry.budgetCents}
+                      categoryName={name}
+                      month={report.month}
+                      categoryId={categoryId}
+                      disabled={savingIds.has(categoryId)}
+                      onSave={(amountCents) => {
+                        onSave(categoryId, amountCents);
+                      }}
+                      onClear={() => {
+                        onClear(categoryId);
                       }}
                     />
+                  ) : (
+                    entry.budgetCents !== null && <AmountText cents={entry.budgetCents} />
                   )}
-                </>
-              )}
-              <Typography
-                variant="h6"
-                component="span"
-                noWrap
-                title={name}
-                sx={{ gridArea: 'name', position: 'relative' }}
-              >
-                {name}
-              </Typography>
-
-              <Box sx={{ gridArea: 'amount', position: 'relative' }}>
-                <AmountText cents={entry.bookedCents} />
-                {limitsLoading ? (
-                  <>
-                    {' / '}
-                    <Pending label={t('budgets.loadingLimits')} />
-                  </>
-                ) : (
-                  entry.budgetCents !== null && (
-                    <>
-                      {' / '}
-                      <AmountText cents={entry.budgetCents} />
-                    </>
-                  )
-                )}
+                </Box>
                 {entry.pendingCents > 0 && <PendingAmount cents={entry.pendingCents} />}
               </Box>
 
-              <Box sx={{ gridArea: 'status', position: 'relative', textAlign: 'right' }}>
+              <Box
+                sx={{
+                  gridArea: 'price',
+                  textAlign: { xs: 'right', md: 'left' },
+                  display: { md: 'grid' },
+                  gridTemplateColumns: 'subgrid',
+                  columnGap: { md: 1 },
+                  color: over && !limitsLoading ? 'status.over.main' : 'text.primary',
+                }}
+              >
                 {limitsLoading ? (
                   <Pending label={t('budgets.loadingLimits')} />
-                ) : editing ? (
-                  <BudgetField
-                    // Remounted when the stored number changes or a refused write is
-                    // discarded, so the field shows what is stored rather than what was typed.
-                    key={`${report.month}:${String(entry.budgetCents)}:${String(revisions.get(entry.categoryId) ?? 0)}`}
-                    budgetCents={entry.budgetCents}
-                    categoryName={name}
-                    month={report.month}
-                    categoryId={entry.categoryId}
-                    disabled={savingIds.has(entry.categoryId)}
-                    onSave={(amountCents) => {
-                      if (entry.categoryId !== null) {
-                        onSave(entry.categoryId, amountCents);
-                      }
-                    }}
-                    onClear={() => {
-                      if (entry.categoryId !== null) {
-                        onClear(entry.categoryId);
-                      }
-                    }}
-                  />
-                ) : limited ? (
-                  <Typography
-                    component="span"
-                    variant="h6"
-                    sx={[
-                      { whiteSpace: 'nowrap' },
-                      over && {
-                        display: 'inline-block',
-                        px: 1,
-                        mr: -1,
-                        borderRadius: 0.5,
-                        backgroundColor: 'stock.over',
-                        color: 'stock.onOver',
-                      },
-                    ]}
-                  >
-                    {describeRemaining(t, entry.remainingCents)}
-                  </Typography>
-                ) : (
-                  <Typography component="span" color="textSecondary">
+                ) : remainingCents === null ? (
+                  <Typography component="span" color="textSecondary" sx={{ gridColumn: '1 / -1' }}>
                     {t('overview.noBudget')}
                   </Typography>
+                ) : (
+                  <PriceTag
+                    cents={remainingCents}
+                    word={remainingCents < 0 ? t('budgets.over') : t('budgets.left')}
+                    size={{ xs: 'clamp(2.5rem, 13vw, 3.25rem)', md: '3.375rem' }}
+                    columns
+                  />
                 )}
               </Box>
+
+              {!limitsLoading && entry.budgetCents !== null && (
+                <Box
+                  sx={{
+                    gridArea: 'bar',
+                    mt: { xs: pace !== undefined && categoryId === firstBar ? 3.5 : 1.5, md: 0 },
+                  }}
+                >
+                  <BudgetBar
+                    entry={entry}
+                    label={describeBudgetBar(t, name, entry)}
+                    limitAt={limitAt}
+                    elapsed={pace === undefined ? undefined : pace.day / pace.days}
+                    today={categoryId === firstBar ? t('overview.today') : undefined}
+                  />
+                </Box>
+              )}
             </Box>
           );
         })}
       </Box>
 
-      {banded && (
-        <Stack
-          direction="row"
-          useFlexGap
-          sx={{
-            flexWrap: 'wrap',
-            columnGap: 3,
-            mt: 1.25,
-            typography: 'caption',
-            color: 'text.secondary',
-          }}
+      {pending && !limitsLoading && (
+        <Typography
+          variant="caption"
+          component="p"
+          color="textSecondary"
+          sx={{ mt: 1.25, px: { xs: 2, sm: 3 } }}
         >
-          <span>{t('overview.keyWidth')}</span>
-          {pace !== undefined && (
-            <span>{t('overview.keyToday', { day: pace.day, days: pace.days })}</span>
-          )}
-          {pending && <span>{t('overview.keyPending')}</span>}
-        </Stack>
+          {t('overview.keyPending')}
+        </Typography>
       )}
     </Box>
   );
 }
 
-/**
- * Under the booked amount, never added to it. A line of its own, so the figures stay clear of
- * an overspend's dark block at any width.
- */
+/** Under the booked amount, never added to it. */
 function PendingAmount({ cents }: { readonly cents: number }) {
   const { t } = useTranslation();
   return (
-    <Box sx={{ typography: 'body2', whiteSpace: 'nowrap' }}>
+    <Box sx={{ typography: 'caption', whiteSpace: 'nowrap' }}>
       {`+ ${formatAmount(cents)} ${t('common.pending')}`}
     </Box>
   );

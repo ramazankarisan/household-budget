@@ -39,6 +39,6 @@ test('imports a Deutsche Bank export into its own account', async ({ page }) => 
   const amount = await ledgerRow(page, 'Müller GmbH')
     .getByText(/832,90/u)
     .textContent();
-  expect(plain(amount ?? '')).toBe('-832,90 €');
+  expect(plain(amount ?? '')).toBe('−832,90 €');
   await expect(ledgerRow(page, 'REWE Markt GmbH')).toHaveCount(2);
 });

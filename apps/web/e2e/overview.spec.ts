@@ -2,12 +2,12 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { ledgerRow, pickCategory, withFixture, withWohnen } from './support';
 
-/** The number on the „Ohne Kategorie“ card, for the shown month; 0 once that month is done. */
+/** The number on the „ohne Kategorie“ button, for the shown month; 0 once that month is done. */
 async function toSort(page: Page): Promise<number> {
-  const card = page.getByRole('link', { name: /Ohne Kategorie: \d+|: alles kategorisiert/u });
+  const card = page.getByRole('link', { name: /ohne Kategorie/u });
   await expect(card).toBeVisible();
   const text = await card.innerText();
-  return Number(/Ohne Kategorie: (\d+)/u.exec(text)?.[1] ?? '0');
+  return Number(/^(\d+) Ums(?:atz|ätze) ohne/u.exec(text)?.[1] ?? '0');
 }
 
 test('a category set on the list is on Überblick without a reload', async ({ page }) => {
@@ -16,7 +16,7 @@ test('a category set on the list is on Überblick without a reload', async ({ pa
   await page.getByRole('link', { name: 'Überblick' }).click();
   const before = await toSort(page);
 
-  await page.getByRole('link', { name: 'Umsätze' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
   const row = ledgerRow(page, 'Hausverwaltung Süd GmbH');
   await pickCategory(page, row, 'Wohnen');
   await expect(row.getByLabel('von Hand gesetzt — Regeln ändern das nicht')).toBeVisible();
@@ -26,7 +26,7 @@ test('a category set on the list is on Überblick without a reload', async ({ pa
   expect(await toSort(page)).toBe(before - 1);
 
   // Put the row back as the other specs expect it: no category, no lock.
-  await page.getByRole('link', { name: 'Umsätze' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
   await pickCategory(page, row, 'Kategorie entfernen');
   await expect(row.getByLabel('von Hand gesetzt — Regeln ändern das nicht')).toHaveCount(0);
 });

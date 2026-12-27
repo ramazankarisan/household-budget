@@ -155,7 +155,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
   await page.getByRole('region', { name: 'Neue Regel' }).getByLabel('Suchbegriff').fill('');
 
   await page.getByRole('navigation').getByRole('link', { name: 'Überblick' }).click();
-  await expect(page.getByRole('figure', { name: 'Verlauf' })).toBeVisible();
+  await expect(page.getByRole('figure', { name: 'Letzte sechs Monate' })).toBeVisible();
   await frame(page, frames, framesDir);
   await page.screenshot({ path: resolve(IMAGES, 'overview.png') });
 
@@ -175,7 +175,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
   // 4. The same month in dark, in English, and on a phone.
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await expect(page.getByRole('figure', { name: 'Verlauf' })).toBeVisible();
+  await expect(page.getByRole('figure', { name: 'Letzte sechs Monate' })).toBeVisible();
   await page.screenshot({ path: resolve(IMAGES, 'overview-dark.png') });
   await frame(page, frames, framesDir);
   await page.emulateMedia({ colorScheme: 'light' });

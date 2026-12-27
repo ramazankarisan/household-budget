@@ -5,7 +5,6 @@ import { ImportsPage } from './pages/ImportsPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { RulesPage } from './pages/RulesPage';
 import { TransactionsPage } from './pages/TransactionsPage';
-import { AccountsList } from './shell/AccountsList';
 import { AppShell } from './shell/AppShell';
 import { CATEGORY_PARAM } from './shell/useMonth';
 import { PageErrorBoundary } from './ui/ErrorBoundary';
@@ -37,7 +36,7 @@ export function App() {
     // `/` in the real app; the hosted demo is served under `/household-budget/` (plan 12).
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <HouseholdProvider>
-        <AppShell sidebarExtra={<AccountsList />}>
+        <AppShell>
           <PageErrorBoundary>
             <Routes>
               <Route path="/" element={<OverviewPage />} />

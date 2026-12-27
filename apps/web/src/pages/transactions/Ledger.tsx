@@ -88,7 +88,8 @@ export function Ledger({
                 px: GUTTER,
                 backgroundColor: 'background.default',
                 position: 'sticky',
-                top: 0,
+                // Below the header where that stays in view.
+                top: { xs: 0, lg: 68 },
                 zIndex: 1,
               }}
             >

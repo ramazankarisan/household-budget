@@ -31,7 +31,7 @@ describe('AmountText', () => {
   it('writes money out as the statement does', () => {
     render(<AmountText cents={-83290} tone="auto" />);
 
-    expect(plain(screen.getByText(/832,90/).textContent)).toBe('-832,90 €');
+    expect(plain(screen.getByText(/832,90/).textContent)).toBe('−832,90 €');
   });
 
   it('marks money in with a plus, and only when asked to', () => {

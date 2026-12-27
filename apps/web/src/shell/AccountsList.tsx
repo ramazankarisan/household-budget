@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -16,31 +17,43 @@ export function AccountsList() {
   }
 
   return (
-    <Stack spacing={0.5}>
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>
-        {t('common.accounts.title')}
-      </Typography>
-      {accounts.map((account) => (
-        <Stack key={account.id} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Typography
-            variant="body2"
-            sx={{ flexGrow: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-          >
-            {account.name}
-          </Typography>
-          <Typography variant="body2">…{account.iban.slice(-4)}</Typography>
-        </Stack>
-      ))}
-      <Button
-        size="small"
-        color="inherit"
-        onClick={() => {
-          openImport({ newAccount: true });
-        }}
-        sx={{ alignSelf: 'flex-start' }}
+    <Box component="section" aria-label={t('common.accounts.title')} sx={{ maxWidth: '34rem' }}>
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1 }}
       >
-        {t('common.accounts.add')}
-      </Button>
-    </Stack>
+        <Typography variant="h2">{t('common.accounts.title')}</Typography>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => {
+            openImport({ newAccount: true });
+          }}
+        >
+          {t('common.accounts.add')}
+        </Button>
+      </Stack>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {accounts.map((account) => (
+          <Box
+            component="li"
+            key={account.id}
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: 2,
+              py: 1.25,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <Typography noWrap title={account.name} sx={{ fontWeight: 600 }}>
+              {account.name}
+            </Typography>
+            <Typography color="textSecondary">…{account.iban.slice(-4)}</Typography>
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
 }

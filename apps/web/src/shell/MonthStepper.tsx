@@ -46,10 +46,11 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
   return (
     <Box
       sx={{
-        display: 'inline-flex',
+        display: 'flex',
         alignItems: 'center',
-        height: 40,
-        ml: -0.75,
+        // Across a phone's width; as wide as its words anywhere else.
+        justifyContent: 'space-between',
+        minHeight: 44,
       }}
     >
       <IconButton
@@ -76,9 +77,9 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
         }}
         endIcon={<ExpandMoreRounded />}
         sx={{
-          minWidth: 148,
-          typography: 'body1',
-          '&&': { fontWeight: 600, textDecoration: 'none' },
+          // The longest month's width, so the arrows stay where they were clicked.
+          minWidth: '10.5rem',
+          px: 1,
         }}
       >
         {label}

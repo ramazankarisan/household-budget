@@ -181,9 +181,9 @@ describe('OverviewPage', () => {
 
     expect(monthButton()).toHaveTextContent('September 2025');
     // The headline: 700,00 € less 2.385,74 €, said as a word and not only in red.
-    expect(
-      plain(screen.getByText('1.685,74 €', { normalizer: plain }).parentElement?.textContent ?? ''),
-    ).toBe('1.685,74 €über');
+    const answer = screen.getByRole('region', { name: 'Über dem Budget im September' });
+    expect(within(answer).getByText('1.685,74 €', { normalizer: plain })).toBeInTheDocument();
+    expect(answer).toHaveTextContent('Wohnen über dem Budget');
     expect(plain(rowOf('Wohnen').textContent)).toContain('175,07 € über');
     expect(plain(screen.getByText(/von 700,00 €/).textContent)).toBe(
       '2.385,74 € von 700,00 € ausgegeben · 19,00 € vorgemerkt, nicht mitgezählt',
@@ -364,8 +364,7 @@ describe('OverviewPage', () => {
     // the vorgemerkt row cannot be sorted yet and is not counted.
     await withGiro();
 
-    const callout = screen.getByRole('link', { name: /Ohne Kategorie: 2/ });
-    expect(callout).toHaveTextContent('im September 2025 · 3 insgesamt');
+    const callout = screen.getByRole('link', { name: '2 Umsätze ohne Kategorie' });
     expect(callout).toHaveAttribute('href', '/transactions?m=2025-09&c=uncategorized');
   });
 

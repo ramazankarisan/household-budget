@@ -1,11 +1,12 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { useImport } from './importContext';
+import { type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+import { visuallyHidden } from '../ui/visuallyHidden';
+import { useHeaderSlot } from './headerSlot';
 import { MonthStepper } from './MonthStepper';
 import { type MonthState } from './useMonth';
 import { useShortcuts } from './useShortcuts';
@@ -13,7 +14,7 @@ import { useShortcuts } from './useShortcuts';
 interface TopBarProps {
   /** The page's one `h1`. */
   readonly title: string;
-  /** Set where the page's own answer is the headline: the title steps back to a label. */
+  /** Set where the page's own answer is the headline: the title is only read out. */
   readonly quiet?: boolean;
   /** Present on pages that show a month; drives the stepper and `[` / `]`. */
   readonly month?:
@@ -23,21 +24,16 @@ interface TopBarProps {
         readonly allowAll: boolean;
       }
     | undefined;
-  /** The page's own actions, right of the stepper. */
+  /** The page's own actions, right of the title. */
   readonly actions?: ReactNode;
 }
 
-/** On a phone the title and the import button share the first row; the rest goes below. */
-const SECOND_ROW = { order: { xs: 1, sm: 0 }, width: { xs: '100%', sm: 'auto' } } as const;
-
 /**
- * The top of every page: title on the left, the month and the page's actions on the right.
- * Rendered by the page — only the page knows its title, its months and its actions — so
- * every page's header is the same component and the same place.
+ * The top of every page: its title and its actions, and the month it shows, which stands in
+ * the app's header. Rendered by the page, since only the page knows the three.
  */
 export function TopBar({ title, quiet = false, month, actions }: TopBarProps) {
-  const { t } = useTranslation();
-  const { openImport } = useImport();
+  const slot = useHeaderSlot();
   useShortcuts(
     {
       '[': () => month?.state.step(-1),
@@ -46,39 +42,34 @@ export function TopBar({ title, quiet = false, month, actions }: TopBarProps) {
     month !== undefined,
   );
 
+  const stepper =
+    month === undefined ? null : (
+      <MonthStepper
+        month={month.state.month}
+        available={month.available}
+        allowAll={month.allowAll}
+        onChange={month.state.setMonth}
+      />
+    );
+
   return (
-    <Stack
-      component="header"
-      direction="row"
-      spacing={2}
-      useFlexGap
-      sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
-    >
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography variant={quiet ? 'h2' : 'h1'} component="h1">
+    <>
+      {slot === null || stepper === null ? stepper : createPortal(stepper, slot)}
+      {quiet ? (
+        <Box component="h1" sx={visuallyHidden}>
           {title}
-        </Typography>
-      </Box>
-      {month === undefined ? null : (
-        <Box sx={SECOND_ROW}>
-          <MonthStepper
-            month={month.state.month}
-            available={month.available}
-            allowAll={month.allowAll}
-            onChange={month.state.setMonth}
-          />
         </Box>
+      ) : (
+        <Stack
+          direction="row"
+          spacing={2}
+          useFlexGap
+          sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
+        >
+          <Typography variant="h1">{title}</Typography>
+          {actions}
+        </Stack>
       )}
-      {actions === undefined ? null : <Box sx={SECOND_ROW}>{actions}</Box>}
-      <Button
-        // One filled button a page: where the page brings its own actions, this steps back.
-        variant={actions === undefined ? 'contained' : 'outlined'}
-        onClick={() => {
-          openImport();
-        }}
-      >
-        {t('common.import.open')}
-      </Button>
-    </Stack>
+    </>
   );
 }

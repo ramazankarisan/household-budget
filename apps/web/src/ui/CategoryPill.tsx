@@ -24,10 +24,10 @@ interface CategoryPillProps {
   readonly sx?: SxProps<Theme>;
 }
 
-/** A chip of a category's stock. Always rendered beside the name, never alone. */
+/** A category's colour. Always rendered beside the name, never alone. */
 export function CategorySwatch({
   colorIndex,
-  size = 14,
+  size = 10,
 }: {
   readonly colorIndex: number;
   readonly size?: number;
@@ -39,7 +39,7 @@ export function CategorySwatch({
       sx={(theme) => ({
         width: size,
         height: size,
-        borderRadius: 0.5,
+        borderRadius: '2px',
         flexShrink: 0,
         backgroundColor: categoryColor(theme, colorIndex),
       })}
@@ -48,8 +48,8 @@ export function CategorySwatch({
 }
 
 /**
- * A category as a label cut from its own stock: the name, printed on the colour (DESIGN.md
- * §2.2 — a colour never appears without its name). Clickable variant is a real `button`.
+ * A category as its colour and its name (DESIGN.md §2.2 — a colour never appears without its
+ * name). Clickable variant is a real `button`.
  */
 export function CategoryPill({
   category,
@@ -62,9 +62,16 @@ export function CategoryPill({
   const { t } = useTranslation();
   const content: ReactNode = (
     <>
+      {category !== null && <CategorySwatch colorIndex={category.colorIndex} />}
       <Box
         component="span"
-        sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}
+        sx={{
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          minWidth: 0,
+          mr: 'auto',
+        }}
       >
         {category?.name ?? t('common.uncategorized')}
       </Box>
@@ -73,16 +80,16 @@ export function CategoryPill({
   );
 
   const base: SxProps<Theme> = (theme) => ({
-    ...theme.typography.body2,
+    ...theme.typography.body1,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 0.5,
+    gap: 1,
     maxWidth: '100%',
     minHeight: 28,
     px: 1,
     borderRadius: 0.5,
-    fontWeight: 600,
+    fontWeight: category === null ? 700 : 400,
     textAlign: 'left',
     whiteSpace: 'nowrap',
     ...(category === null
@@ -91,10 +98,7 @@ export function CategoryPill({
           borderColor: 'border.strong',
           color: 'text.primary',
         }
-      : {
-          color: 'stock.ink',
-          backgroundColor: categoryColor(theme, category.colorIndex),
-        }),
+      : {}),
   });
 
   if (onClick === undefined) {
@@ -114,7 +118,7 @@ export function CategoryPill({
       aria-haspopup="menu"
       sx={[
         base,
-        { '&:hover': { textDecoration: 'underline', textUnderlineOffset: '0.2em' } },
+        { '&:hover': { backgroundColor: 'primary.soft' } },
         disabled ? { opacity: 0.6 } : {},
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

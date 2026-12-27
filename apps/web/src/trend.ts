@@ -34,7 +34,7 @@ export interface MonthTotal {
 
 /**
  * Each month's booked spending, through the same `monthlyReport` the month itself is read
- * with, so the panel's bars and the hero can never disagree about a month.
+ * with, so the month bars and the hero can never disagree about a month.
  */
 export function monthTotals(
   transactions: readonly TransactionPayload[],
@@ -84,4 +84,25 @@ export function paceOf(
   // Day 0 of the next month is the last day of this one.
   const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
   return { day: today.getDate(), days };
+}
+
+/** An overspend is drawn to scale up to twice the limit; past that its end is cut open. */
+export const SHOWN_AT_MOST = 2;
+
+/**
+ * Where the limit stands on every bar of a list, in percent of its length. The same place in
+ * every row, so the rows compare: the end, unless one of them is over and needs the room.
+ */
+export function limitPosition(entries: readonly CategoryReport[]): number {
+  const furthest = Math.max(1, ...entries.map(usedShare));
+  return 100 / Math.min(furthest, SHOWN_AT_MOST);
+}
+
+/** Booked and vorgemerkt against the limit: 1.13 is 13 % over. */
+export function usedShare({ bookedCents, pendingCents, budgetCents }: CategoryReport): number {
+  const cents = Math.max(bookedCents + pendingCents, 0);
+  if (budgetCents === null || cents === 0) {
+    return 0;
+  }
+  return budgetCents === 0 ? Number.POSITIVE_INFINITY : cents / budgetCents;
 }

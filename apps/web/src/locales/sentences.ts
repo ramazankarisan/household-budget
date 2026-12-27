@@ -2,6 +2,7 @@ import {
   type ApplySummary,
   type ImportSummary,
   type BudgetInputError,
+  type CategoryPayload,
   type MonthlyReport,
   type RowError,
   type RuleInputError,
@@ -11,6 +12,7 @@ import { type TFunction } from 'i18next';
 import { ApiError } from '../api/client';
 import { formatAmount } from '../format';
 import { de } from './de';
+import { type Locale } from './messages';
 
 /*
  * Sentences that combine values with words. Functions rather than fragments a page
@@ -278,6 +280,35 @@ export function describeMonthTotal(
     parts.push(t('overview.pendingNotCounted', { amount: formatAmount(report.totalPendingCents) }));
   }
   return parts.join(' · ');
+}
+
+/** Names go in the sentence up to here; past it, how many there are says more. */
+const NAMED_OVER = 2;
+
+/**
+ * Which categories are over their limit: „Lebensmittel und Gesundheit über dem Budget“. The
+ * month can have money left while one of them is over, so the headline alone would mislead.
+ */
+export function describeVerdict(
+  t: TFunction,
+  report: MonthlyReport,
+  categories: readonly CategoryPayload[],
+  locale: Locale,
+): string {
+  // Furthest over first, as a reader would say it.
+  const over = report.categories
+    .filter((entry) => entry.isOver)
+    .sort((a, b) => (a.remainingCents ?? 0) - (b.remainingCents ?? 0));
+  if (over.length === 0) {
+    return t('overview.noneOver');
+  }
+  if (over.length > NAMED_OVER) {
+    return t('overview.countOver', { count: over.length });
+  }
+  const names = over.map(
+    (entry) => categories.find((category) => category.id === entry.categoryId)?.name ?? '—',
+  );
+  return t('overview.namedOver', { names: new Intl.ListFormat(locale).format(names) });
 }
 
 export function describeBudgetError(t: TFunction, error: BudgetInputError): string {

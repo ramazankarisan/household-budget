@@ -55,10 +55,12 @@ test.describe.serial('monthly budgets', () => {
     expect(plain(await uncategorized.innerText())).toContain('19,00 €');
     await expect(uncategorized.getByRole('textbox')).toHaveCount(0);
 
-    await expect(page.getByText(/von 700,00/)).toHaveText(/^2\.385,74\s€ von 700,00\s€ ausgegeben/);
+    await expect(page.getByText(/von 700,00\s€ ausgegeben/u)).toHaveText(
+      /^2\.385,74\s€ von 700,00\s€ ausgegeben/,
+    );
 
-    // The panel's bars read the same months.
-    await expect(page.getByRole('figure', { name: 'Verlauf' })).toBeVisible();
+    // The bars below read the same months.
+    await expect(page.getByRole('figure', { name: 'Letzte sechs Monate' })).toBeVisible();
 
     // The limit is stored, not only drawn: a reload reads it back from the API.
     await page.reload();

@@ -29,14 +29,18 @@ export function LanguageToggle() {
           key={locale}
           value={locale}
           sx={{
-            px: 1.25,
-            py: 0.25,
-            // On the plum panel and in the phone's sheet alike: the ink of wherever it stands.
-            color: 'inherit',
-            borderColor: 'currentColor',
+            minWidth: 40,
+            minHeight: 36,
+            px: 1,
+            py: 0,
+            border: 0,
+            fontSize: '1rem',
+            fontWeight: 600,
+            color: 'text.secondary',
+            '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 },
             '&.Mui-selected, &.Mui-selected:hover': {
-              color: 'inherit',
-              backgroundColor: 'color-mix(in srgb, currentColor 18%, transparent)',
+              color: 'text.primary',
+              backgroundColor: 'primary.soft',
             },
           }}
         >
