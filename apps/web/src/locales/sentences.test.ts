@@ -327,7 +327,7 @@ describe('describeMonthTotal', () => {
   });
 
   it('states only what was spent while the limits are still loading', () => {
-    // The rows are in memory, the limits are not: saying "kein Budget gesetzt" here would
+    // The rows are in memory, the limits are not: saying "Kein Budget gesetzt" here would
     // be a claim about data that has not arrived (dogfood ISSUE-009).
     const loading = { limitsLoading: true };
     expect(plain(describeMonthTotal(de, report({ totalBookedCents: 241364 }), loading))).toBe(
@@ -347,7 +347,7 @@ describe('describeMonthTotal', () => {
   it('says no budget is set rather than comparing against zero', () => {
     expect(
       plain(describeMonthTotal(de, report({ totalBookedCents: 114341, totalBudgetCents: null }))),
-    ).toBe('1.143,41 € ausgegeben · kein Budget gesetzt');
+    ).toBe('Kein Budget gesetzt');
   });
 
   it('never prints undefined in either language', () => {

@@ -245,7 +245,9 @@ export function OverviewPage() {
             </Button>
           }
         />
-      ) : transactions === undefined ? (
+      ) : transactions === undefined ||
+        (limitsLoading && budgets.size === 0 && error === undefined) ? (
+        // The rows stand by how much of each limit is used, so the first ones wait for the limits.
         // After a failed load nothing is on its way; the alert has said so.
         loadError === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
       ) : (

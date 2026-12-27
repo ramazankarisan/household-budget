@@ -44,6 +44,8 @@ const INK = '#16181B';
 
 const light: PaletteOptions = {
   mode: 'light',
+  // MUI's own 4 % is not to be seen on the grey page.
+  action: { hoverOpacity: 0.1, hover: 'rgba(22, 24, 27, 0.08)' },
   primary: { main: INK, dark: '#363C42', soft: '#DFE3E6', contrastText: '#FFFFFF' },
   info: { main: INK },
   error: { main: '#C2102F', soft: '#FBE6E9' },
@@ -132,6 +134,10 @@ export const theme = createTheme({
         // Nothing may come to rest under the header or the phone's bar when it takes focus.
         html: { scrollPaddingTop: 84, scrollPaddingBottom: 84 },
         // The ledger's column heads stay in view with the header.
+        // A phone's snackbar covers what stands above the bar.
+        '@media (max-width: 44.99em)': {
+          'html:has(.MuiSnackbar-root)': { scrollPaddingBottom: 180 },
+        },
         '@media (min-width: 75em)': { html: { scrollPaddingTop: 128 } },
         '@media (prefers-reduced-motion: reduce)': {
           '*, *::before, *::after': {
@@ -256,6 +262,7 @@ export const theme = createTheme({
             backgroundColor: theme.palette.background.subtle,
             border: `1px solid ${theme.palette.border.strong}`,
           }),
+          '@media (forced-colors: active)': { border: '1px solid CanvasText' },
         }),
       },
     },

@@ -165,12 +165,12 @@ async function withGiro(
     expect(budgetLoads.has('2025-09')).toBe(true);
   });
   budgetLoads.get('2025-09')?.(budgets);
-  await screen.findByRole('button', { name: 'Budgets bearbeiten' });
+  await screen.findByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ });
   await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Budgets bearbeiten' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ })).toBeEnabled();
   });
   if (editing) {
-    fireEvent.click(screen.getByRole('button', { name: 'Budgets bearbeiten' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ }));
     await screen.findByRole('textbox', { name: 'Budget Wohnen' });
   }
 }
@@ -203,7 +203,7 @@ describe('OverviewPage', () => {
     await withGiro();
 
     expect(
-      screen.getByText('kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt', {
+      screen.getByText('Kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt', {
         normalizer: plain,
       }),
     ).toBeInTheDocument();
@@ -226,7 +226,7 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     expect(
-      await screen.findByText('kein Budget gesetzt', { normalizer: plain }),
+      await screen.findByText('Kein Budget gesetzt', { normalizer: plain }),
     ).toBeInTheDocument();
     // Once per account, on mount, and never again for a month switch.
     expect(listTransactions).toHaveBeenCalledTimes(ACCOUNTS.length);
@@ -428,7 +428,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('Kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 
@@ -456,7 +456,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('Kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 

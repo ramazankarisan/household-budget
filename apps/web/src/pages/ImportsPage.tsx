@@ -16,6 +16,7 @@ import { useImport } from '../shell/importContext';
 import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
+import { focusPage } from '../ui/keepFocus';
 import { PANEL } from '../ui/panel';
 import { useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 
@@ -135,7 +136,7 @@ export function ImportsPage() {
             ref={list}
             tabIndex={-1}
             aria-label={t('imports.listLabel')}
-            sx={{ ...PANEL, outline: 'none', listStyle: 'none', m: 0, py: 0.5 }}
+            sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}
           >
             {batches.map((batch) => (
               <Box
@@ -164,7 +165,6 @@ export function ImportsPage() {
                     {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)} ·{' '}
                     {/* A surprise encoding here means the bank changed its export format. */}
                     {t(`common.import.dialect.${batch.dialect}`)} ({batch.encoding})
-                    {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
                   </Typography>
                 </Box>
                 <Typography>
@@ -178,6 +178,11 @@ export function ImportsPage() {
                     </>
                   )}
                 </Typography>
+                {batch.undoneAt !== null && (
+                  <Typography sx={{ fontWeight: 600, textAlign: { md: 'right' } }}>
+                    {t('imports.removedMark')}
+                  </Typography>
+                )}
                 {removable.has(batch.id) && (
                   <Button
                     size="small"
@@ -220,6 +225,7 @@ export function ImportsPage() {
               size="small"
               onClick={() => {
                 setUndoable(undefined);
+                focusPage();
                 restore(undoable.batch);
               }}
             >

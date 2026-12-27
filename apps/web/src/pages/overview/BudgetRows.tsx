@@ -44,17 +44,17 @@ interface BudgetRowsProps {
 }
 
 /**
- * Categories most used first; the ones without a limit after them, in the order they
- * came; the uncategorized bucket always last. Used = booked + vorgemerkt against the limit.
+ * Categories most used first; the ones without a limit after them, largest first; the uncategorized bucket always last. Used = booked + vorgemerkt against the limit.
  */
 function ordered(entries: readonly CategoryReport[]): readonly CategoryReport[] {
   const use = (entry: CategoryReport) =>
     entry.budgetCents === null || entry.budgetCents === 0
       ? -1
       : (entry.bookedCents + entry.pendingCents) / entry.budgetCents;
+  const spent = (entry: CategoryReport) => entry.bookedCents + entry.pendingCents;
   const categorized = entries.filter((entry) => entry.categoryId !== null);
   const bucket = entries.filter((entry) => entry.categoryId === null);
-  return [...[...categorized].sort((a, b) => use(b) - use(a)), ...bucket];
+  return [...[...categorized].sort((a, b) => use(b) - use(a) || spent(b) - spent(a)), ...bucket];
 }
 
 /** A phone with its text enlarged: one thing under the other. */
@@ -152,6 +152,15 @@ export function BudgetRows({
   const place = (entry: CategoryReport) => held?.get(entry.categoryId) ?? sorted.length;
   const rows =
     editing && held !== undefined ? [...sorted].sort((a, b) => place(a) - place(b)) : sorted;
+  // Income has no spending to measure: without a limit it would read „0,00 €“ beside a salary.
+  const shown = rows.filter(
+    (entry) =>
+      editing ||
+      limitsLoading ||
+      entry.budgetCents !== null ||
+      entry.bookedCents !== 0 ||
+      entry.pendingCents !== 0,
+  );
   const noLimits =
     !limitsLoading && !editing && report.categories.every((entry) => entry.budgetCents === null);
   const limitAt = limitPosition(rows);
@@ -160,8 +169,6 @@ export function BudgetRows({
   const pending = report.categories.some(
     (entry) => entry.budgetCents !== null && entry.pendingCents > 0,
   );
-
-  const someOver = report.categories.some((entry) => entry.isOver);
 
   return (
     <Box component="section" aria-label={t('overview.byCategory')}>
@@ -182,9 +189,11 @@ export function BudgetRows({
             onToggleEditing();
           }}
           disabled={limitsLoading}
-          aria-label={editing ? undefined : t('overview.edit')}
+          aria-label={editing || noLimits ? undefined : t('overview.edit')}
         >
-          {editing ? t('overview.done') : t('overview.editShort')}
+          {editing
+            ? t('overview.done')
+            : t(noLimits ? 'overview.setBudgets' : 'overview.editShort')}
         </Button>
         <Box sx={{ ml: { sm: 'auto' } }}>{callout}</Box>
       </Stack>
@@ -207,7 +216,7 @@ export function BudgetRows({
           columnGap: { xs: 2, md: 3 },
         }}
       >
-        {rows.map((entry) => {
+        {shown.map((entry) => {
           if (entry.categoryId === null) {
             return (
               <Box component="li" key="uncategorized" sx={[ROW, QUIET]}>
@@ -360,16 +369,14 @@ export function BudgetRows({
         })}
       </Box>
 
-      {(pending || someOver) && !limitsLoading && (
+      {pending && !limitsLoading && (
         <Typography
           variant="caption"
           component="p"
           color="textSecondary"
           sx={{ mt: 1.25, px: { xs: 2, sm: 3 } }}
         >
-          {[someOver && t('overview.keyOver'), pending && t('overview.keyPending')]
-            .filter(Boolean)
-            .join(' · ')}
+          {t('overview.keyPending')}
         </Typography>
       )}
     </Box>

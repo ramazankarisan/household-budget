@@ -23,7 +23,7 @@ import {
 } from '../../locales/sentences';
 import { CategorySwatch } from '../../ui/CategoryPill';
 import { categoryColor } from '../../ui/categoryColor';
-import { PANEL } from '../../ui/panel';
+import { LIST_FOCUS, PANEL } from '../../ui/panel';
 import { useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 
 /** A sentence still to be worded, in whatever language is current when it renders. */
@@ -118,7 +118,7 @@ export function CategoryPanel({
       ref={list}
       tabIndex={-1}
       aria-label={t('rules.categoriesTitle')}
-      sx={{ outline: 'none' }}
+      sx={LIST_FOCUS}
     >
       <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
         {t('rules.categoriesTitle')}
@@ -236,6 +236,7 @@ export function CategoryPanel({
         {recolouring !== undefined && (
           <ColorPicker
             label={`${t('rules.changeColor')}: ${recolouring.category.name}`}
+            focused
             value={recolouring.category.colorIndex}
             onChange={(colorIndex) => {
               const { category } = recolouring;
@@ -296,9 +297,12 @@ function Swatch({
 function ColorPicker({
   label,
   value,
+  focused = false,
   onChange,
 }: {
   readonly label: string;
+  /** Opened on request: the chosen colour takes the focus. */
+  readonly focused?: boolean;
   readonly value: number;
   readonly onChange: (colorIndex: number) => void;
 }) {
@@ -309,6 +313,17 @@ function ColorPicker({
       useFlexGap
       role="radiogroup"
       aria-label={label}
+      // One stop for the Tab key; the arrows go from colour to colour, and pick nothing yet.
+      onKeyDown={(event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (step === undefined) {
+          return;
+        }
+        event.preventDefault();
+        const colors = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+        const from = colors.findIndex((color) => color === document.activeElement);
+        colors[(from + step + colors.length) % colors.length]?.focus();
+      }}
       sx={{ flexWrap: 'wrap', mx: '-7px' }}
     >
       {Array.from({ length: CATEGORY_COLOR_COUNT }, (_, index) => (
@@ -316,6 +331,9 @@ function ColorPicker({
           key={index}
           role="radio"
           aria-checked={index === value}
+          tabIndex={index === value ? 0 : -1}
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- only in the popover the user just opened to pick a colour.
+          autoFocus={focused && index === value}
           aria-label={t('rules.colorN', { n: index + 1 })}
           onClick={() => {
             onChange(index);

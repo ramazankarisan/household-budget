@@ -38,7 +38,7 @@ test.describe.serial('monthly budgets', () => {
     const wohnen = rows.filter({ hasText: 'Wohnen' });
     await expect(wohnen).toContainText('875,07');
 
-    await page.getByRole('button', { name: 'Budgets bearbeiten' }).click();
+    await page.getByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ }).click();
     const field = page.getByRole('textbox', { name: 'Budget Wohnen' });
     await field.fill('700');
     await field.press('Enter');

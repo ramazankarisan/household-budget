@@ -176,6 +176,8 @@ export function FilterBar({
                 }
               : {
                   minHeight: 40,
+                  // On a phone it ends where the search does.
+                  flexGrow: { xs: 1, sm: 0 },
                   color: 'accent.ink',
                   backgroundColor: 'accent.main',
                   '&:hover': { backgroundColor: 'accent.hover' },

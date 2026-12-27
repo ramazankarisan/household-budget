@@ -14,6 +14,7 @@ import { describeApplySummary, describeFailure, describeRuleDeleted } from '../l
 import { ruleWins } from '../ruleStats';
 import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
+import { focusPage } from '../ui/keepFocus';
 import { displayValue } from '../ui/displayValue';
 import { CategoryPanel, type Describe } from './rules/CategoryPanel';
 import { RuleComposer } from './rules/RuleComposer';
@@ -59,6 +60,7 @@ export function RulesPage() {
   const [undoable, setUndoable] = useState<Undoable | undefined>(undefined);
   const undoSeq = useRef(0);
   const moveSeq = useRef(0);
+  const applyButton = useRef<HTMLButtonElement>(null);
   const offerUndo = useCallback((describe: Describe, restore: () => Promise<unknown>) => {
     undoSeq.current += 1;
     setUndoable({ key: undoSeq.current, describe, restore });
@@ -91,6 +93,11 @@ export function RulesPage() {
   }, [transactions]);
 
   function runRules(): void {
+    if (apply.status === 'applying') {
+      return;
+    }
+    // „Jetzt anwenden“ goes with its offer; the button that does the same is still here.
+    applyButton.current?.focus({ preventScroll: true });
     setApply({ status: 'applying' });
     applyRules()
       .then((summary) => {
@@ -153,7 +160,9 @@ export function RulesPage() {
             <Button
               variant="outlined"
               onClick={runRules}
-              disabled={apply.status === 'applying'}
+              ref={applyButton}
+              // Not `disabled`, which would drop the focus.
+              aria-disabled={apply.status === 'applying'}
               startIcon={apply.status === 'applying' ? <CircularProgress size={16} /> : undefined}
             >
               {apply.status === 'applying' ? t('rules.applying') : t('rules.applyRules')}
@@ -261,6 +270,7 @@ export function RulesPage() {
               onClick={() => {
                 const { restore } = undoable;
                 setUndoable(undefined);
+                focusPage();
                 // A refusal (name taken again, category gone) lands in the page's alert.
                 restore().then(changed).catch(fail);
               }}

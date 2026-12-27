@@ -48,8 +48,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         {import.meta.env.MODE === 'demo' && medium && <DemoBanner />}
         <Box
           component="main"
+          // Takes the focus where a control went with nothing to follow it (`focusPage`).
+          tabIndex={-1}
           sx={{
             boxSizing: 'border-box',
+            outline: 'none',
             maxWidth: PAGE_WIDTH,
             mx: 'auto',
             px: GUTTER,

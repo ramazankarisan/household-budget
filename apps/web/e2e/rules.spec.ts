@@ -78,9 +78,7 @@ test.describe.serial('categorization rules', () => {
     if ((await keyword.count()) === 0) {
       await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
       await pickCategory(page, ledgerRow(page, 'Sparkasse Musterstadt'), 'Wohnen');
-      await page
-        .getByRole('button', { name: 'Immer so: Regel für ‚Sparkasse Musterstadt‘ anlegen' })
-        .click();
+      await page.getByRole('button', { name: 'Immer so: Regel anlegen' }).click();
       await expect(page.getByText('Regel angelegt.')).toBeVisible();
       await page.getByRole('navigation').getByRole('link', { name: 'Regeln' }).click();
     }

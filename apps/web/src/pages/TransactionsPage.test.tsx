@@ -264,10 +264,8 @@ describe('TransactionsPage, „Immer so“', () => {
     await withRows([REWE, REWE_AGAIN]);
     await pickWohnen();
 
-    expect(await screen.findByText('REWE Markt: Wohnen')).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Immer so: Regel für ‚REWE Markt‘ anlegen' }),
-    );
+    expect(await screen.findByText('REWE Markt ist jetzt Wohnen.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Immer so: Regel anlegen' }));
 
     await waitFor(() => {
       expect(createRule).toHaveBeenCalledTimes(1);
@@ -294,9 +292,7 @@ describe('TransactionsPage, „Immer so“', () => {
     await withRows([REWE]);
     await pickWohnen();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Immer so: Regel für ‚REWE Markt‘ anlegen' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Immer so: Regel anlegen' }));
 
     expect(await screen.findByText('Regel angelegt.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Jetzt anwenden' })).toBeNull();
@@ -318,7 +314,7 @@ describe('TransactionsPage, „Immer so“', () => {
     await pickWohnen();
 
     expect(await screen.findByRole('img', { name: /^von Hand gesetzt/ })).toBeInTheDocument();
-    expect(screen.queryByText('REWE Markt: Wohnen')).toBeNull();
+    expect(screen.queryByText('REWE Markt ist jetzt Wohnen.')).toBeNull();
   });
 
   it('offers nothing when the write is refused', async () => {
@@ -334,7 +330,7 @@ describe('TransactionsPage, „Immer so“', () => {
     });
 
     expect(await screen.findByText(/Kategorie nicht gefunden/)).toBeInTheDocument();
-    expect(screen.queryByText('REWE Markt: Wohnen')).toBeNull();
+    expect(screen.queryByText('REWE Markt ist jetzt Wohnen.')).toBeNull();
   });
 });
 

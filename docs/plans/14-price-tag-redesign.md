@@ -3,7 +3,7 @@ date: 2026-12-27
 branch: claude/project-thread-t85t8q
 topic: 'Price tag: a second look for the whole web app, without changing what it does'
 tags: [plan, apps-web, design]
-status: in progress
+status: implemented
 ---
 
 # PLAN: Price tag redesign
@@ -47,3 +47,21 @@ Three directions were drawn as HTML with the same data, in light and dark:
 2. Umsätze, Regeln, Importe, dialogs and menus.
 3. Passes over layout, type, colour and wording; critique and fix until nothing serious is left.
 4. `DESIGN.md`, README images, screenshots.
+
+## What came out differently
+
+- **A category without a budget and without spending is left out** until budgets are edited. A
+  salary's category read „0,00 €“ beside the salary itself.
+- **A month without budgets has a plain tag**, and its categories stand by amount. Yellow means
+  something is left.
+- **In the list of unsorted rows only the row in hand is yellow.** Eighty yellow buttons said
+  nothing.
+- **An average line in the month bars** was tried and taken out: it crossed the figures.
+- **`disabled` became `aria-disabled` or read-only** wherever a control is only busy, because the
+  keyboard lost its place on every save.
+
+Three rounds of critique by separate reviewers scored 28, 27 and 29 of 40. The serious findings of
+each were fixed. Left for the owner, since they change behaviour: undo after setting a category or
+clearing a budget, number keys straight from the category search, a click on „ohne Kategorie“ that
+switches the filter off again, Escape to cancel a rule edit, no preselected category for a new rule,
+and keeping the edit open when a budget is not a number.

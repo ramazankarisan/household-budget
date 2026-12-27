@@ -280,11 +280,9 @@ export interface MonthTotalOptions {
   /**
    * The month's limits have not arrived yet. The spending is known — the rows are already
    * loaded — so it is said; what it is measured against is not, so nothing is said about
-   * that rather than "kein Budget gesetzt", which would be a claim.
+   * that rather than "Kein Budget gesetzt", which would be a claim.
    */
   readonly limitsLoading?: boolean;
-  /** The spending already stands above as the price, and is not said twice. */
-  readonly priced?: boolean;
 }
 
 /**
@@ -301,22 +299,18 @@ export interface MonthTotalOptions {
 export function describeMonthTotal(
   t: TFunction,
   report: MonthlyReport,
-  { limitsLoading = false, priced = false }: MonthTotalOptions = {},
+  { limitsLoading = false }: MonthTotalOptions = {},
 ): string {
   const booked = formatAmount(report.totalBookedCents);
   const spent = t('budgets.monthTotal.spent');
-  const parts =
-    limitsLoading || report.totalBudgetCents === null
-      ? priced
-        ? []
-        : [`${booked} ${spent}`]
-      : [
-          `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
-        ];
-
-  if (!limitsLoading && report.totalBudgetCents === null) {
-    parts.push(t('budgets.noBudgets'));
-  }
+  const parts = [
+    limitsLoading
+      ? `${booked} ${spent}`
+      : report.totalBudgetCents === null
+        ? // Without a budget the spending is the month's price already, and is not said twice.
+          t('budgets.noBudgets')
+        : `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
+  ];
   if (report.totalPendingCents > 0) {
     parts.push(t('overview.pendingNotCounted', { amount: formatAmount(report.totalPendingCents) }));
   }

@@ -1,7 +1,7 @@
+import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import SpaceDashboardRounded from '@mui/icons-material/SpaceDashboardRounded';
 import TuneRounded from '@mui/icons-material/TuneRounded';
-import UploadFileRounded from '@mui/icons-material/UploadFileRounded';
 import { type SvgIconComponent } from '@mui/icons-material';
 
 import { uncategorizedRows } from '../filter';
@@ -17,7 +17,7 @@ export interface NavItem {
 }
 
 /**
- * The nav, once, for all three layouts (sidebar, rail, bottom bar), so they cannot drift.
+ * The nav, once, for the header and the phone's bar, so they cannot drift.
  * Order is the product's: import → categorize → report reads best as overview first.
  */
 export function useNavItems(): readonly NavItem[] {
@@ -34,6 +34,6 @@ export function useNavItems(): readonly NavItem[] {
       badge: uncategorized,
     },
     { to: '/rules', labelKey: 'common.nav.rules', Icon: TuneRounded },
-    { to: '/imports', labelKey: 'common.nav.imports', Icon: UploadFileRounded },
+    { to: '/imports', labelKey: 'common.nav.imports', Icon: HistoryRounded },
   ];
 }

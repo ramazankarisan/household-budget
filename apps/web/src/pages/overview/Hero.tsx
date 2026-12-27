@@ -67,7 +67,7 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
           <PriceTag
             cents={shownCents}
             // As large as the tag allows; a price with more digits is set smaller, never cut.
-            size={`min(12.25rem, calc((100cqi - 3.5rem) / ${priceParts(shownCents).widthEm.toFixed(2)}))`}
+            size={`min(12.25rem, calc((100cqi - 4.5rem) / ${priceParts(shownCents).widthEm.toFixed(2)}))`}
           />
         </Box>
         {/* The two lines the limits will bring, so the tag does not grow under the reader. */}
@@ -75,7 +75,7 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
         {limit !== null && (
           <Typography
             sx={[
-              { fontWeight: 700, textWrap: 'balance' },
+              { fontWeight: 700 },
               // Money left, but not everywhere: said in the colour the rows say it in.
               someOver &&
                 !over && {
@@ -100,7 +100,7 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
               : t('overview.pace', { percent, elapsed: Math.round((pace.day / pace.days) * 100) })}
           </Typography>
         )}
-        <Typography>{describeMonthTotal(t, report, { limitsLoading, priced: plain })}</Typography>
+        <Typography>{describeMonthTotal(t, report, { limitsLoading })}</Typography>
       </Box>
     </Box>
   );

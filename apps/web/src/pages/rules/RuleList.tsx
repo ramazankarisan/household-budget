@@ -34,14 +34,14 @@ import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { updateRule } from '../../api/client';
 import { describeRuleErrors } from '../../locales/sentences';
 import { displayValue } from '../../ui/displayValue';
 import { type RuleCondition, RuleSentence, RuleSentenceEditor } from '../../ui/RuleSentence';
-import { PANEL } from '../../ui/panel';
+import { LIST_FOCUS, PANEL } from '../../ui/panel';
 import { useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import { ruleErrorsOf } from './ruleErrors';
 
@@ -77,15 +77,25 @@ export function RuleList({
   // The rule whose edit just ended: its pencil takes the focus the form had.
   const [edited, setEdited] = useState<string | undefined>(undefined);
   const [list, keepFocus] = useFocusAfterRemoval<HTMLElement>('[data-row-delete]', rules);
+  const moved = useRef(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  // A rule moved from its own buttons takes the focus along, and may leave the screen with it.
+  useEffect(() => {
+    if (moved.current && list.current?.contains(document.activeElement) === true) {
+      document.activeElement?.scrollIntoView({ block: 'nearest' });
+    }
+    moved.current = false;
+  }, [list, rules]);
+
   function move(from: number, to: number): void {
     if (from === to || to < 0 || to >= rules.length) {
       return;
     }
+    moved.current = true;
     onMove(arrayMove([...rules], from, to));
   }
 
@@ -123,7 +133,7 @@ export function RuleList({
       ref={list}
       tabIndex={-1}
       aria-label={t('rules.rulesTitle')}
-      sx={{ outline: 'none' }}
+      sx={LIST_FOCUS}
     >
       <Stack spacing={0.25} sx={{ pb: 1.5 }}>
         <Typography variant="h2" component="h2">
@@ -266,7 +276,7 @@ function SortableRule({
         position: 'relative',
         zIndex: isDragging ? 1 : 'auto',
         display: 'flex',
-        alignItems: { xs: 'flex-start', md: 'center' },
+        alignItems: { xs: 'flex-start', md: editing ? 'flex-start' : 'center' },
         columnGap: 0.75,
         minHeight: 56,
         py: 1,
@@ -292,14 +302,21 @@ function SortableRule({
         aria-label={`${t('rules.dragHandle')}: ${shown}`}
         {...attributes}
         {...listeners}
-        sx={{ ml: -1, cursor: 'grab', color: 'text.secondary' }}
+        sx={{ ml: -1, mt: editing ? '5px' : 0, cursor: 'grab', color: 'text.secondary' }}
       >
         <DragIndicatorRounded fontSize="small" />
       </IconButton>
       <Typography
         component="span"
         color="textSecondary"
-        sx={{ minWidth: '1.25rem', flexShrink: 0, textAlign: 'right', mr: 1 }}
+        // Beside the edit form it stands on the first line's middle, like the words there.
+        sx={{
+          minWidth: '1.25rem',
+          flexShrink: 0,
+          textAlign: 'right',
+          mr: 1,
+          ...(editing && { lineHeight: '40px' }),
+        }}
       >
         {position}
       </Typography>

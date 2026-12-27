@@ -163,8 +163,8 @@ export const de = {
      * doing it again next month. `name` is the payee, the rule's keyword.
      */
     always: {
-      saved: '{{name}}: {{category}}',
-      offer: 'Immer so: Regel für ‚{{name}}‘ anlegen',
+      saved: '{{name}} ist jetzt {{category}}.',
+      offer: 'Immer so: Regel anlegen',
       created: 'Regel angelegt.',
     },
     columns: {
@@ -282,6 +282,8 @@ export const de = {
     ruleThen: 'dann',
     preview: '{{matches}} passen, {{uncategorized}} davon ohne Kategorie',
     previewLocked: '{{count}} von Hand gesetzt, unverändert',
+    /** Every match goes to an earlier rule: this one would only stand in the list. */
+    neverWins: 'Greift nicht: für alle passenden Umsätze gilt schon eine frühere Regel.',
     previewClaimed: 'für {{count}} gilt schon eine frühere Regel',
   },
   overview: {
@@ -303,11 +305,12 @@ export const de = {
     byCategory: 'Budgets nach Kategorie',
     edit: 'Budgets bearbeiten',
     editShort: 'Bearbeiten',
+    /** The same button in a month that has none yet. */
+    setBudgets: 'Budgets setzen',
     done: 'Fertig',
     noBudget: 'kein Budget',
     /** How to read the bars. */
     today: 'Heute',
-    keyOver: 'Rot: über dem Budget',
     keyPending: 'Schraffiert: vorgemerkt',
     income: 'Einnahmen',
     incomeAndSurplus: 'Einnahmen und Saldo',
@@ -336,7 +339,7 @@ export const de = {
     over: 'über',
     left: 'übrig',
     /** The month total when nothing in the month is budgeted. */
-    noBudgets: 'kein Budget gesetzt',
+    noBudgets: 'Kein Budget gesetzt',
     /** What the uncategorized row's button does, for its title. */
     showUncategorized: 'Umsätze ohne Kategorie in diesem Monat zeigen',
     /** The chart's caption, and its accessible name. */

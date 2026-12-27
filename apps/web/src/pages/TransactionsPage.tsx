@@ -27,6 +27,7 @@ import { TopBar } from '../shell/TopBar';
 import { ACCOUNT_PARAM, CATEGORY_PARAM, useMonth } from '../shell/useMonth';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
+import { focusPage, takeLostFocus } from '../ui/keepFocus';
 import { type AlwaysOffer, AlwaysRuleSnackbar } from './transactions/AlwaysRuleSnackbar';
 import { FilterBar } from './transactions/FilterBar';
 import { Ledger } from './transactions/Ledger';
@@ -245,6 +246,7 @@ export function TransactionsPage() {
                       ref={takeLostFocus}
                       onClick={() => {
                         changeFilters(NO_FILTERS);
+                        focusPage();
                       }}
                     >
                       {t(allSorted ? 'transactions.showAll' : 'transactions.resetFilters')}
@@ -275,11 +277,4 @@ export function TransactionsPage() {
       )}
     </>
   );
-}
-
-/** Takes the focus if nothing on the page has it any more. */
-function takeLostFocus(element: HTMLElement | null): void {
-  if (document.activeElement === document.body) {
-    element?.focus();
-  }
 }

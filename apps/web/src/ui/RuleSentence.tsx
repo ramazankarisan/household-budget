@@ -65,7 +65,14 @@ export function RuleSentence({ rule, categories }: RuleSentenceProps) {
           {iban ? displayValue(rule) : `„${rule.value}“`}
         </Typography>
       </Stack>
-      <Stack direction="row" sx={{ alignItems: 'baseline', minWidth: 0 }}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'baseline',
+          minWidth: 0,
+          '@media (max-width: 19em)': { flexWrap: 'wrap' },
+        }}
+      >
         <Typography component="span" color="textSecondary">
           {t('rulePreview.ruleThen')}
         </Typography>
@@ -76,7 +83,19 @@ export function RuleSentence({ rule, categories }: RuleSentenceProps) {
 }
 
 /** A word and the field it leads to: they go to the next line together. */
-const PAIR = { display: 'flex', gap: 1, minWidth: 0, maxWidth: '100%' } as const;
+const PAIR = {
+  display: 'flex',
+  gap: 1,
+  minWidth: 0,
+  maxWidth: '100%',
+  // A phone with its text enlarged: the word over a field as wide as the row.
+  '@media (max-width: 19em)': {
+    flexDirection: 'column',
+    gap: 0,
+    width: '100%',
+    '& .MuiTextField-root': { width: '100%' },
+  },
+} as const;
 
 interface RuleSentenceEditorProps {
   readonly rule: RuleCondition;

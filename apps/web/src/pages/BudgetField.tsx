@@ -2,7 +2,7 @@ import { type BudgetInputError, parseBudgetInput, parseGermanAmount } from '@hou
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { describeBudgetError } from '../locales/sentences';
@@ -68,6 +68,16 @@ export function BudgetField({
     { readonly refusal: BudgetInputError | undefined } | undefined
   >(undefined);
   const input = useRef<HTMLInputElement>(null);
+  // Tabbing out of an emptied field lands on its clear button, which goes once that is saved.
+  const onClearButton = useRef(false);
+  useEffect(() => {
+    if (budgetCents === null && onClearButton.current) {
+      onClearButton.current = false;
+      if (document.activeElement === document.body) {
+        input.current?.focus();
+      }
+    }
+  }, [budgetCents]);
 
   /** What the typed text amounts to, without acting on it. */
   function evaluate():
@@ -133,6 +143,10 @@ export function BudgetField({
         commit();
       }}
       onKeyDown={(event) => {
+        // The clear button's keys come through here too, and are its own.
+        if (event.target !== input.current) {
+          return;
+        }
         if (event.key === 'Enter') {
           event.preventDefault();
           // The caret stays. The blur that follows finds nothing new to write.
@@ -157,6 +171,13 @@ export function BudgetField({
                   size="small"
                   aria-label={`${t('budgets.clearBudget')}: ${categoryName}`}
                   aria-disabled={disabled}
+                  onFocus={() => {
+                    onClearButton.current = true;
+                  }}
+                  onBlur={(event) => {
+                    // Chrome blurs a focused button as it is removed, too.
+                    onClearButton.current = !event.currentTarget.isConnected;
+                  }}
                   // Keeps focus in the input: a blur would commit whatever is typed
                   // before the clear it is about to be replaced by.
                   onMouseDown={(event) => {

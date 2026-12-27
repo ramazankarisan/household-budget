@@ -8,6 +8,7 @@ import { type AlwaysRule } from '../../alwaysRule';
 import { applyRules, createRule } from '../../api/client';
 import { useHousehold } from '../../household/context';
 import { describeApplySummary } from '../../locales/sentences';
+import { focusPage } from '../../ui/keepFocus';
 import { previewRule } from '../../rulePreview';
 
 /** A category just set by hand, and the rule that would set it every time. */
@@ -83,7 +84,7 @@ export function AlwaysRuleSnackbar({ offer, onError }: AlwaysRuleSnackbarProps) 
         name: offer.rule.value,
         category: categories.find((category) => category.id === offer.rule.categoryId)?.name ?? '—',
       });
-      action = { label: t('transactions.always.offer', { name: offer.rule.value }), run: create };
+      action = { label: t('transactions.always.offer'), run: create };
       break;
     case 'created':
       if (step.uncategorized > 0) {
@@ -116,11 +117,28 @@ export function AlwaysRuleSnackbar({ offer, onError }: AlwaysRuleSnackbarProps) 
       }}
       action={
         action === undefined ? undefined : (
-          <Button color="inherit" size="small" onClick={action.run} sx={{ textAlign: 'left' }}>
+          <Button
+            color="inherit"
+            size="small"
+            onClick={() => {
+              action.run();
+              focusPage();
+            }}
+            // The step after the first follows on from the button that went.
+            ref={step.kind === 'offered' ? undefined : takeFocusFromPage}
+            sx={{ textAlign: 'left' }}
+          >
             {action.label}
           </Button>
         )
       }
     />
   );
+}
+
+/** Takes the focus back from the page, where the last step's button left it. */
+function takeFocusFromPage(element: HTMLElement | null): void {
+  if (document.activeElement?.tagName === 'MAIN') {
+    element?.focus({ preventScroll: true });
+  }
 }

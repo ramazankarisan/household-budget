@@ -80,6 +80,8 @@ export function RuleComposer({
       });
   }
 
+  const neverWins = preview.matches > 0 && preview.claimedEarlier === preview.matches;
+
   return (
     <Box component="section" aria-label={t('rules.newRule')}>
       <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
@@ -108,6 +110,15 @@ export function RuleComposer({
             />
             {/* Counts for an empty keyword are noise: "0 passen" before anything is typed. */}
             <Typography variant="body2" color="textSecondary" role="status">
+              {/* An appended rule that never gets a row is worth more than a clause among the counts. */}
+              {neverWins && (
+                <Box
+                  component="span"
+                  sx={{ display: 'block', color: 'text.primary', fontWeight: 600 }}
+                >
+                  {t('rulePreview.neverWins')}
+                </Box>
+              )}
               {current.value.trim() === ''
                 ? t('rules.previewHint')
                 : `${describeRulePreview(t, preview)} · ${t('rules.willBeRule', { position: rules.length + 1 })}`}

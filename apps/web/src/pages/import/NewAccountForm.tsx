@@ -8,10 +8,12 @@ import { useTranslation } from 'react-i18next';
 interface NewAccountFormProps {
   readonly onCreate: (iban: string, name: string) => Promise<void>;
   readonly onError: (cause: unknown) => void;
+  /** Why the IBAN was refused, said at its field. */
+  readonly ibanError?: string | undefined;
 }
 
 /** An import has to land in an account chosen first — never one guessed from the file. */
-export function NewAccountForm({ onCreate, onError }: NewAccountFormProps) {
+export function NewAccountForm({ onCreate, onError, ibanError }: NewAccountFormProps) {
   const { t } = useTranslation();
   const [iban, setIban] = useState('');
   const [name, setName] = useState('');
@@ -35,6 +37,8 @@ export function NewAccountForm({ onCreate, onError }: NewAccountFormProps) {
       <TextField
         label={t('common.account.iban')}
         value={iban}
+        error={ibanError !== undefined}
+        helperText={ibanError}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- the user just asked for this form; its first field takes the focus of the button that is gone.
         autoFocus
         required
