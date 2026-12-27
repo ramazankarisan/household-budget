@@ -20,6 +20,7 @@ import {
   describeCategoryInUse,
 } from '../../locales/sentences';
 import { categoryColor } from '../../ui/categoryColor';
+import { PANEL } from '../../ui/panel';
 import { StatusIcon } from '../../ui/StatusIcon';
 
 /** A sentence still to be worded, in whatever language is current when it renders. */
@@ -113,84 +114,90 @@ export function CategoryPanel({
         {t('rules.categoriesTitle')}
       </Typography>
 
-      {categories.length === 0 ? (
-        <Typography variant="body2" color="textSecondary" sx={{ pb: 2 }}>
-          {t('rules.noCategories')}
-        </Typography>
-      ) : (
-        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-          {categories.map((category) => (
-            <Box
-              component="li"
-              key={category.id}
-              sx={{ borderTop: '1px solid', borderColor: 'divider' }}
-            >
-              <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minHeight: 44 }}>
-                <ButtonBase
-                  aria-label={`${t('rules.changeColor')}: ${category.name}`}
-                  onClick={(event) => {
-                    setRecolouring({ anchor: event.currentTarget, category });
-                  }}
-                  sx={(theme) => ({
-                    width: 28,
-                    height: 28,
-                    flexShrink: 0,
-                    borderRadius: 0.5,
-                    backgroundColor: categoryColor(theme, category.colorIndex),
-                  })}
-                />
-                <Typography
-                  variant="body1"
-                  sx={{ fontWeight: 600, flexGrow: 1, minWidth: 0 }}
-                  noWrap
+      <Box sx={{ ...PANEL, pt: 0.5, pb: 2.5 }}>
+        {categories.length === 0 ? (
+          <Typography color="textSecondary" sx={{ py: 1.5 }}>
+            {t('rules.noCategories')}
+          </Typography>
+        ) : (
+          <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+            {categories.map((category) => (
+              <Box
+                component="li"
+                key={category.id}
+                sx={{ '&:not(:first-of-type)': { borderTop: '1px solid', borderColor: 'divider' } }}
+              >
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  sx={{ alignItems: 'center', minHeight: 48 }}
                 >
-                  {category.name}
-                </Typography>
-                <Typography variant="caption" color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
-                  {t('rules.rowCount', { count: counts.get(category.id) ?? 0 })}
-                </Typography>
-                <IconButton
-                  size="small"
-                  aria-label={`${t('rules.deleteCategory')}: ${category.name}`}
-                  onClick={() => {
-                    remove(category);
-                  }}
-                >
-                  <StatusIcon kind="clear" />
-                </IconButton>
-              </Stack>
-              {refusal?.id === category.id && (
-                <Alert severity="warning" sx={{ mb: 1.5 }}>
-                  {describeCategoryInUse(t, refusal.use)}
-                </Alert>
-              )}
-            </Box>
-          ))}
-        </Box>
-      )}
+                  <ButtonBase
+                    aria-label={`${t('rules.changeColor')}: ${category.name}`}
+                    onClick={(event) => {
+                      setRecolouring({ anchor: event.currentTarget, category });
+                    }}
+                    sx={{ ...SWATCH_BUTTON, ml: '-7px' }}
+                  >
+                    <Swatch colorIndex={category.colorIndex} />
+                  </ButtonBase>
+                  <Typography
+                    sx={{ fontWeight: 600, flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}
+                  >
+                    {category.name}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
+                    {t('rules.rowCount', { count: counts.get(category.id) ?? 0 })}
+                  </Typography>
+                  <IconButton
+                    size="small"
+                    aria-label={`${t('rules.deleteCategory')}: ${category.name}`}
+                    onClick={() => {
+                      remove(category);
+                    }}
+                  >
+                    <StatusIcon kind="clear" />
+                  </IconButton>
+                </Stack>
+                {refusal?.id === category.id && (
+                  <Alert severity="warning" sx={{ mb: 1.5 }}>
+                    {describeCategoryInUse(t, refusal.use)}
+                  </Alert>
+                )}
+              </Box>
+            ))}
+          </Box>
+        )}
 
-      <Stack
-        component="form"
-        spacing={1.25}
-        sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          add();
-        }}
-      >
-        <TextField
-          size="small"
-          label={t('rules.categoryName')}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
+        <Stack
+          component="form"
+          spacing={1.5}
+          useFlexGap
+          sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            add();
           }}
-        />
-        <ColorPicker label={t('rules.colorLabel')} value={color ?? nextColor} onChange={setColor} />
-        <Button type="submit" variant="outlined" sx={{ alignSelf: 'flex-start' }}>
-          {t('rules.addCategory')}
-        </Button>
-      </Stack>
+        >
+          <TextField
+            size="small"
+            label={t('rules.categoryName')}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+          <ColorPicker
+            label={t('rules.colorLabel')}
+            value={color ?? nextColor}
+            onChange={setColor}
+          />
+          <Button type="submit" variant="outlined" sx={{ alignSelf: 'flex-start' }}>
+            {t('rules.addCategory')}
+          </Button>
+        </Stack>
+      </Box>
 
       <Popover
         open={recolouring !== undefined}
@@ -217,6 +224,38 @@ export function CategoryPanel({
   );
 }
 
+/** A colour to press: more room than the swatch it shows. */
+const SWATCH_BUTTON = {
+  width: 36,
+  height: 36,
+  flexShrink: 0,
+  borderRadius: 1,
+  '&:hover': { backgroundColor: 'primary.soft' },
+} as const;
+
+function Swatch({
+  colorIndex,
+  chosen = false,
+}: {
+  readonly colorIndex: number;
+  readonly chosen?: boolean;
+}) {
+  return (
+    <Box
+      component="span"
+      sx={(theme) => ({
+        width: 22,
+        height: 22,
+        borderRadius: '4px',
+        backgroundColor: categoryColor(theme, colorIndex),
+        boxShadow: chosen
+          ? `0 0 0 2px ${theme.palette.background.paper}, 0 0 0 4px ${theme.palette.text.primary}`
+          : 'none',
+      })}
+    />
+  );
+}
+
 /** The eight colours as a radio group, each swatch named „Farbe n“ and checked when chosen. */
 function ColorPicker({
   label,
@@ -229,7 +268,13 @@ function ColorPicker({
 }) {
   const { t } = useTranslation();
   return (
-    <Stack direction="row" spacing={1} role="radiogroup" aria-label={label}>
+    <Stack
+      direction="row"
+      useFlexGap
+      role="radiogroup"
+      aria-label={label}
+      sx={{ flexWrap: 'wrap', mx: '-7px' }}
+    >
       {Array.from({ length: CATEGORY_COLOR_COUNT }, (_, index) => (
         <ButtonBase
           key={index}
@@ -239,17 +284,10 @@ function ColorPicker({
           onClick={() => {
             onChange(index);
           }}
-          sx={(theme) => ({
-            width: 28,
-            height: 28,
-            borderRadius: 0.5,
-            backgroundColor: categoryColor(theme, index),
-            boxShadow:
-              index === value
-                ? `0 0 0 2px ${theme.palette.background.paper}, 0 0 0 4px ${theme.palette.text.primary}`
-                : 'none',
-          })}
-        />
+          sx={SWATCH_BUTTON}
+        >
+          <Swatch colorIndex={index} chosen={index === value} />
+        </ButtonBase>
       ))}
     </Stack>
   );

@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 import { useHousehold } from '../household/context';
+import { PANEL } from '../ui/panel';
 import { useImport } from './importContext';
 
 /** The accounts the household has, by name and the last four digits of the IBAN. */
@@ -17,10 +18,14 @@ export function AccountsList() {
   }
 
   return (
-    <Box component="section" aria-label={t('common.accounts.title')} sx={{ maxWidth: '34rem' }}>
+    <Box
+      component="section"
+      aria-label={t('common.accounts.title')}
+      sx={{ maxWidth: '34rem', pt: 2 }}
+    >
       <Stack
         direction="row"
-        sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1 }}
+        sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1.5 }}
       >
         <Typography variant="h2">{t('common.accounts.title')}</Typography>
         <Button
@@ -33,7 +38,7 @@ export function AccountsList() {
           {t('common.accounts.add')}
         </Button>
       </Stack>
-      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      <Box component="ul" sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}>
         {accounts.map((account) => (
           <Box
             component="li"
@@ -42,9 +47,8 @@ export function AccountsList() {
               display: 'flex',
               justifyContent: 'space-between',
               gap: 2,
-              py: 1.25,
-              borderTop: '1px solid',
-              borderColor: 'divider',
+              py: 1.5,
+              'li + &': { borderTop: '1px solid', borderColor: 'divider' },
             }}
           >
             <Typography noWrap title={account.name} sx={{ fontWeight: 600 }}>

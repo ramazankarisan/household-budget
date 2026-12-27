@@ -38,9 +38,15 @@ i18next.on('languageChanged', (lng) => {
   } catch {
     // Private mode or blocked storage: the switch still works for this visit.
   }
-  document.documentElement.lang = toLocale(lng);
+  labelDocument();
 });
 
-document.documentElement.lang = toLocale(i18next.language);
+/** What the browser itself says about the page: its language, and the tab's title. */
+function labelDocument(): void {
+  document.documentElement.lang = toLocale(i18next.language);
+  document.title = i18next.t('common.appTitle');
+}
+
+labelDocument();
 
 export default i18next;

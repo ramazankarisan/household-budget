@@ -1,6 +1,5 @@
 import { type AccountPayload, type CategoryPayload } from '@household-budget/core';
 import SearchRounded from '@mui/icons-material/SearchRounded';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -30,7 +29,7 @@ interface FilterBarProps {
 /**
  * What narrows the list: a search over payee, purpose and IBAN (`/` jumps to it), a
  * category, and — with more than one account — an account. The month is the top bar's.
- * The link on the right says how much is left to sort, and shows exactly those rows.
+ * The yellow button says how much is left to sort, and shows exactly those rows.
  *
  * Presentational: it owns no state and does no filtering. It wraps rather than widens.
  */
@@ -147,23 +146,27 @@ export function FilterBar({
         </TextField>
       )}
 
-      <Box sx={{ flexGrow: 1 }} />
-
       {uncategorized > 0 ? (
         <Button
           size="small"
+          variant="contained"
           // The count and what clicking does, in that order: `aria-label` replaces the
           // visible label rather than adding to it.
           aria-label={`${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`}
           onClick={() => {
             onChange({ ...filters, categoryId: UNCATEGORIZED });
           }}
-          // On while the list shows exactly those rows.
-          sx={
-            filters.categoryId === UNCATEGORIZED
-              ? { '&&': { px: 1.25, textDecoration: 'none', backgroundColor: 'primary.soft' } }
-              : undefined
-          }
+          sx={{
+            minHeight: 40,
+            color: 'accent.ink',
+            backgroundColor: 'accent.main',
+            '&:hover': { backgroundColor: 'accent.hover' },
+            // On while the list shows exactly those rows.
+            ...(filters.categoryId === UNCATEGORIZED && {
+              boxShadow: 'inset 0 0 0 2px currentColor',
+              '&:hover, &:active': { boxShadow: 'inset 0 0 0 2px currentColor' },
+            }),
+          }}
         >
           {describeUncategorized(t, uncategorized)}
         </Button>

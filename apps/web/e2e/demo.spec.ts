@@ -86,7 +86,7 @@ test.describe('hosted demo', () => {
   test('an upload is refused with a sentence, not a network error', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: 'Importieren' }).click();
-    const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+    const dialog = page.getByRole('dialog');
     await dialog.getByLabel('CSV-Datei auswählen').setInputFiles({
       name: 'statement.csv',
       mimeType: 'text/csv',

@@ -22,6 +22,11 @@ export function formatAmount(cents: number): string {
   return CURRENCY.format(cents / 100);
 }
 
+/** `-832,90 €` with the hyphen set as the minus it stands for: as wide as a plus. */
+export function formatMinus(cents: number): string {
+  return formatAmount(cents).replace('-', '−');
+}
+
 /**
  * `'2025-09-22'` to `22.09.2025`.
  *

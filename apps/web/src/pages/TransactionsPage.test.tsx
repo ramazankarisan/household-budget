@@ -174,7 +174,7 @@ describe('TransactionsPage, the ledger', () => {
     expect(days).toEqual(['Donnerstag, 18. September 2025', 'Montag, 15. September 2025']);
     expect(
       screen.getByRole('region', { name: 'Donnerstag, 18. September 2025' }),
-    ).toHaveTextContent(/Ausgaben -104,02\s€/u);
+    ).toHaveTextContent(/Ausgaben −104,02\s€/u);
     expect(within(rowOf('Arbeitgeber') as HTMLElement).getByText(/\+3\.240,00/u)).toBeVisible();
   });
 
@@ -189,14 +189,14 @@ describe('TransactionsPage, the ledger', () => {
   it('sets a category from the pill, holds the row until the server answers, then locks it', async () => {
     await withRows([SEPTEMBER]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
 
     await waitFor(() => {
       expect(writes).toHaveLength(1);
     });
     expect(writes[0]).toMatchObject({ transactionId: 't-1', categoryId: 'cat-wohnen' });
-    expect(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toBeDisabled();
 
     writes[0]?.resolve({
       ...SEPTEMBER,
@@ -213,7 +213,7 @@ describe('TransactionsPage, the ledger', () => {
   it('says so when the write is refused, and gives the row back', async () => {
     await withRows([SEPTEMBER]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -224,7 +224,7 @@ describe('TransactionsPage, the ledger', () => {
       await screen.findByText('Anfrage fehlgeschlagen: Kategorie nicht gefunden'),
     ).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toBeEnabled();
     });
   });
 });
@@ -239,7 +239,7 @@ describe('TransactionsPage, „Immer so“', () => {
     fireEvent.click(
       within(screen.getAllByRole('listitem', { name: 'REWE Markt' })[0] as HTMLElement).getByRole(
         'button',
-        { name: 'Kategorie: Ohne Kategorie' },
+        { name: 'Kategorie wählen' },
       ),
     );
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
@@ -317,7 +317,7 @@ describe('TransactionsPage, „Immer so“', () => {
   it('offers nothing when the write is refused', async () => {
     await withRows([REWE]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -390,7 +390,7 @@ describe('TransactionsPage, narrowing', () => {
       expect(rowOf('REWE Filiale 7')).toBeNull();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -469,7 +469,7 @@ describe('TransactionsPage, in English', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Transactions' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Category: Uncategorized' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose category' })).toBeInTheDocument();
   });
 });
 
@@ -562,7 +562,7 @@ describe('ImportsPage', () => {
 
     const list = await screen.findByRole('list', { name: 'Bisherige Importe' });
     expect(list).toHaveTextContent('september.csv');
-    expect(list).toHaveTextContent('0 neu · 8 übersprungen · 0 wiederhergestellt · 0 fehlerhaft');
+    expect(list).toHaveTextContent('0 neu · 8 übersprungen');
     await waitFor(() => {
       expect(list).toHaveTextContent('Giro');
     });

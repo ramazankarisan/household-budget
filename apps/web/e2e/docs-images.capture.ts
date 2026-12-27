@@ -130,7 +130,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
   await page.goto('/');
   await frame(page, frames, framesDir);
   await page.getByRole('button', { name: 'Importieren' }).click();
-  const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+  const dialog = page.getByRole('dialog');
   await dialog.getByLabel('IBAN').fill(DEMO_IBAN);
   await dialog.getByLabel('Bezeichnung').fill(DEMO_ACCOUNT_NAME);
   await dialog.getByRole('button', { name: 'Anlegen' }).click();

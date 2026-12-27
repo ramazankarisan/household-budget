@@ -20,6 +20,8 @@ interface CategoryPillProps {
   readonly disabled?: boolean;
   /** The button's accessible name; defaults to what it shows. */
   readonly 'aria-label'?: string | undefined;
+  /** What stands there without a category; „Ohne Kategorie“ unless said. */
+  readonly emptyLabel?: string | undefined;
   readonly title?: string | undefined;
   readonly sx?: SxProps<Theme>;
 }
@@ -56,6 +58,7 @@ export function CategoryPill({
   onClick,
   disabled = false,
   'aria-label': ariaLabel,
+  emptyLabel,
   title,
   sx,
 }: CategoryPillProps) {
@@ -73,7 +76,7 @@ export function CategoryPill({
           mr: 'auto',
         }}
       >
-        {category?.name ?? t('common.uncategorized')}
+        {category?.name ?? emptyLabel ?? t('common.uncategorized')}
       </Box>
       {onClick === undefined ? null : <ExpandMoreRounded aria-hidden sx={{ fontSize: '1.2em' }} />}
     </>
@@ -118,7 +121,10 @@ export function CategoryPill({
       aria-haspopup="menu"
       sx={[
         base,
-        { '&:hover': { backgroundColor: 'primary.soft' } },
+        {
+          '&:hover': { backgroundColor: 'primary.soft' },
+          '@media (pointer: coarse)': { minHeight: 44 },
+        },
         disabled ? { opacity: 0.6 } : {},
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

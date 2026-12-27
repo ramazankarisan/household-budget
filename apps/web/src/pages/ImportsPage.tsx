@@ -10,12 +10,13 @@ import { useTranslation } from 'react-i18next';
 
 import { listImports, restoreImport, undoImport } from '../api/client';
 import { useHousehold } from '../household/context';
-import { describeFailure } from '../locales/sentences';
+import { describeFailure, describeImportCounts } from '../locales/sentences';
 import { AccountsList } from '../shell/AccountsList';
 import { useImport } from '../shell/importContext';
 import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
+import { PANEL } from '../ui/panel';
 
 const WHEN = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -128,7 +129,7 @@ export function ImportsPage() {
           <Box
             component="ul"
             aria-label={t('imports.listLabel')}
-            sx={{ listStyle: 'none', m: 0, p: 0 }}
+            sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}
           >
             {batches.map((batch) => (
               <Box
@@ -138,14 +139,13 @@ export function ImportsPage() {
                   display: 'grid',
                   gridTemplateColumns: {
                     xs: 'minmax(0, 1fr)',
-                    md: 'minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) 5.5rem',
+                    md: 'minmax(0, 3fr) minmax(0, 2fr) 7rem',
                   },
                   columnGap: 3,
                   rowGap: 0.5,
-                  alignItems: 'baseline',
-                  py: 2,
-                  borderTop: '1px solid',
-                  borderColor: 'divider',
+                  alignItems: { md: 'center' },
+                  py: 1.75,
+                  'li + &': { borderTop: '1px solid', borderColor: 'divider' },
                   // Dimmed by colour, not opacity, so it can still be read.
                   color: batch.undoneAt === null ? 'text.primary' : 'text.secondary',
                 }}
@@ -155,21 +155,14 @@ export function ImportsPage() {
                     {batch.fileName}
                   </Typography>
                   <Typography variant="body2" color="textSecondary" component="div">
-                    {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)}
+                    {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)} ·{' '}
+                    {/* A surprise encoding here means the bank changed its export format. */}
+                    {t(`common.import.dialect.${batch.dialect}`)} ({batch.encoding})
                     {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
                   </Typography>
                 </Box>
-                <Typography>
-                  {t('imports.counts', {
-                    imported: batch.rowsImported,
-                    skipped: batch.rowsSkipped,
-                    restored: batch.rowsRestored,
-                    failed: batch.rowsFailed,
-                  })}
-                </Typography>
-                {/* A surprise encoding here means the bank changed its export format. */}
-                <Typography variant="body2" color="textSecondary">
-                  {t(`common.import.dialect.${batch.dialect}`)}, {batch.encoding}
+                <Typography color={batch.rowsFailed > 0 ? 'error' : undefined}>
+                  {describeImportCounts(t, batch)}
                 </Typography>
                 {removable.has(batch.id) && (
                   <Button
@@ -179,7 +172,7 @@ export function ImportsPage() {
                     onClick={() => {
                       remove(batch);
                     }}
-                    sx={{ justifySelf: { xs: 'start', md: 'end' } }}
+                    sx={{ justifySelf: { xs: 'start', md: 'end' }, mx: -1.5 }}
                   >
                     {t('imports.remove')}
                   </Button>

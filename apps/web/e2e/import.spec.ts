@@ -16,7 +16,7 @@ test.describe.serial('CSV import', () => {
 
     // The first spec to run meets an empty database: the page offers an account first.
     await page.getByRole('main').getByRole('button', { name: 'Konto anlegen' }).click();
-    const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+    const dialog = page.getByRole('dialog');
     await dialog.getByLabel('IBAN').fill('DE89370400440532013000');
     await dialog.getByLabel('Bezeichnung').fill('Giro');
     await dialog.getByRole('button', { name: 'Anlegen' }).click();
@@ -47,7 +47,7 @@ test.describe.serial('CSV import', () => {
   test('a second upload of the same file imports nothing and says so', async ({ page }) => {
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Importieren' }).click();
-    const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+    const dialog = page.getByRole('dialog');
 
     await dialog.getByLabel('CSV-Datei auswählen').setInputFiles(FIXTURE);
 

@@ -586,7 +586,7 @@ describe('RulesPage, a category that cannot be deleted', () => {
     );
     render(page());
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
-    const warning = await screen.findByText('Wird noch verwendet: 0 Regeln, 1 Umsätze, 1 Budgets.');
+    const warning = await screen.findByText('Wird noch verwendet: 0 Regeln, 1 Umsatz, 1 Budget.');
 
     fireEvent.click(screen.getByRole('button', { name: /Kategorie löschen: Wohnen/ }));
     await waitFor(() => {

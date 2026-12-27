@@ -220,11 +220,18 @@ export function TransactionsPage() {
             />
             {visible.length === 0 ? (
               <EmptyState
-                message={filtering ? t('transactions.noMatches') : t('transactions.noTransactions')}
+                message={
+                  !filtering
+                    ? t('transactions.noTransactions')
+                    : filters.search.trim() === ''
+                      ? t('transactions.noMatches')
+                      : t('transactions.noMatchesFor', { term: filters.search.trim() })
+                }
                 action={
                   filtering ? (
                     <Button
                       size="small"
+                      variant="outlined"
                       onClick={() => {
                         changeFilters(NO_FILTERS);
                       }}

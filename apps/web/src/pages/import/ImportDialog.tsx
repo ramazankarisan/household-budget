@@ -78,7 +78,9 @@ export function ImportDialog({ open, onClose, file, newAccount = false }: Import
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{t('common.import.dialogTitle')}</DialogTitle>
+      <DialogTitle>
+        {showForm ? t('common.account.create') : t('common.import.dialogTitle')}
+      </DialogTitle>
       <DialogContent>
         <Stack spacing={2.5} sx={{ pt: 1 }}>
           {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}

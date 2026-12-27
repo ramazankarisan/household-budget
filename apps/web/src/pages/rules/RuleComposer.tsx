@@ -16,6 +16,7 @@ import { createRule } from '../../api/client';
 import { previewRule } from '../../rulePreview';
 import { describeRulePreview, describeRuleErrors } from '../../locales/sentences';
 import { type RuleCondition, RuleSentenceEditor } from '../../ui/RuleSentence';
+import { PANEL } from '../../ui/panel';
 import { ruleErrorsOf } from './ruleErrors';
 
 interface RuleComposerProps {
@@ -81,17 +82,18 @@ export function RuleComposer({
 
   return (
     <Box component="section" aria-label={t('rules.newRule')}>
+      <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
+        {t('rules.newRule')}
+      </Typography>
       <Stack
         component="form"
-        spacing={1.75}
+        spacing={2}
+        sx={{ ...PANEL, py: 2.5 }}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <Typography variant="h2" component="h2">
-          {t('rules.newRule')}
-        </Typography>
         {categories.length === 0 ? (
           <Typography variant="body2" color="textSecondary">
             {t('rules.noCategories')}
@@ -104,7 +106,7 @@ export function RuleComposer({
               onChange={setDraft}
               marks={describeRuleErrors(t, errors)}
             />
-            {/* Counts for an empty keyword are noise: "trifft 0" before anything is typed. */}
+            {/* Counts for an empty keyword are noise: "0 passen" before anything is typed. */}
             <Typography variant="body2" color="textSecondary" role="status">
               {current.value.trim() === ''
                 ? t('rules.previewHint')

@@ -1,19 +1,18 @@
 import { type CategoryPayload, type TransactionPayload } from '@household-budget/core';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatAmount } from '../../format';
+import { formatMinus } from '../../format';
 import { toLocale } from '../../locales/messages';
-import { BLEED, GUTTER } from '../../shell/layout';
 import { AmountText } from '../../ui/AmountText';
 import { CategoryMenu } from '../../ui/CategoryMenu';
 import { CategoryPill } from '../../ui/CategoryPill';
-import { categoryColor } from '../../ui/categoryColor';
+import { PANEL } from '../../ui/panel';
 import { StatusIcon } from '../../ui/StatusIcon';
-import { byDay, formatDay } from './days';
+import { visuallyHidden } from '../../ui/visuallyHidden';
+import { byDay, formatDay, formatShortDay } from './days';
 
 interface LedgerProps {
   readonly transactions: readonly TransactionPayload[];
@@ -30,28 +29,29 @@ interface LedgerProps {
   readonly savingIds: ReadonlySet<string>;
 }
 
-/** A category label grown into the row's first column, from the page's edge. */
-const TAB = {
-  typography: { xs: 'caption', md: 'body2' },
-  '&&': { fontWeight: 600 },
-  width: '100%',
-  borderRadius: 0,
+/**
+ * The table's columns from 900 px: the day, and beside it payee, purpose, category, amount.
+ * In rem, so they grow with the text; the header and every row repeat them.
+ */
+const DAY_COLUMN = { md: '8.5rem minmax(0, 1fr)' } as const;
+const ROW_COLUMNS = 'minmax(0, 1.1fr) minmax(0, 1.2fr) 13rem 7.5rem';
+/** Rows stand 44 px apart, a finger or a pointer each. */
+const ROW_PADDING = 1;
+const GAP = { xs: 1.5, md: 3 } as const;
+
+/** The step still open, as the one coloured button in the row. */
+const CHOOSE = {
+  color: 'accent.ink',
+  backgroundColor: 'accent.main',
   border: 'none',
-  pl: GUTTER,
-  pr: { xs: 0.5, md: 1 },
-  // A long name takes a second line; there is room for it.
-  '& > span:first-of-type': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-  // Inside the edge: outside it, the neighbouring rows would cover the ring.
-  '&.Mui-focusVisible': { outlineColor: 'currentColor', outlineOffset: '-3px' },
+  borderRadius: 1,
+  '&:hover': { backgroundColor: 'accent.hover' },
 } as const;
 
-/** Still waiting for its colour: the tab's outline, dashed. */
-const EMPTY_TAB = { ...TAB, border: '1.5px dashed', borderColor: 'border.strong', borderLeft: 0 };
-
 /**
- * The statement, read the way a statement is (plan 08, phase 5): one group per day with
- * what went out that day, and per row its category as a coloured tab, the
- * counterparty, what the bank wrote about it and the amount. Income is marked with its `+`; spending stays text colour.
+ * The statement, read the way a statement is (plan 08, phase 5): one group per day, its date
+ * said once with what went out that day, and per row the counterparty, what the bank wrote
+ * about it, the category and the amount. A row without a category asks for one, in yellow.
  *
  * A vorgemerkt row is shown and marked, with its category read-only: the next import
  * replaces it wholesale, and the API refuses a category on it (`TRANSACTION_PENDING`).
@@ -72,104 +72,87 @@ export function Ledger({
   const categoryOf = new Map(categories.map((category) => [category.id, category]));
 
   return (
-    <Box sx={{ mx: BLEED }}>
+    <Box sx={{ ...PANEL, pb: 1 }}>
+      <ColumnHeads />
       {byDay(transactions).map(({ day, rows }) => {
-        const out = rows
-          .filter((row) => row.amountCents < 0)
-          .reduce((sum, row) => sum + row.amountCents, 0);
+        const spent = rows.filter((row) => row.amountCents < 0);
+        const short = formatShortDay(day, locale);
         return (
-          <Box component="section" key={day} aria-label={formatDay(day, locale)} sx={{ mb: 2 }}>
-            <Stack
-              direction="row"
+          <Box
+            component="section"
+            key={day}
+            aria-label={formatDay(day, locale)}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: DAY_COLUMN,
+              columnGap: GAP,
+              py: { xs: 1, md: 0.5 },
+              '&:not(:last-of-type)': { borderBottom: '1px solid', borderColor: 'divider' },
+            }}
+          >
+            <Box
               sx={{
+                display: { xs: 'flex', md: 'block' },
+                alignItems: 'baseline',
                 justifyContent: 'space-between',
-                alignItems: 'center',
-                minHeight: 40,
-                px: GUTTER,
-                backgroundColor: 'background.default',
-                position: 'sticky',
-                // Below the header where that stays in view.
-                top: { xs: 0, lg: 68 },
-                zIndex: 1,
+                gap: 2,
+                // On the first row's own line, which its category button makes taller.
+                pt: { xs: 0.5, md: '11px' },
               }}
             >
-              <Typography variant="h3" component="h2">
+              <Box component="h2" sx={visuallyHidden}>
                 {formatDay(day, locale)}
-              </Typography>
-              {out < 0 && (
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  noWrap
-                  sx={{ flexShrink: 0, ml: 1.5 }}
+              </Box>
+              <Typography aria-hidden noWrap sx={{ fontWeight: 600 }}>
+                <Box
+                  component="span"
+                  sx={{
+                    display: 'inline-block',
+                    minWidth: '2rem',
+                    fontWeight: 400,
+                    color: 'text.secondary',
+                  }}
                 >
-                  {t('transactions.dayTotal', { amount: formatAmount(out) })}
+                  {short.weekday}
+                </Box>
+                {short.date}
+              </Typography>
+              {/* With one payment the total would only repeat it. */}
+              {spent.length > 1 && (
+                <Typography variant="caption" component="p" color="textSecondary" noWrap>
+                  {t('transactions.dayTotal', {
+                    amount: formatMinus(spent.reduce((sum, row) => sum + row.amountCents, 0)),
+                  })}
                 </Typography>
               )}
-            </Stack>
-            <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: '3px' }}>
+            </Box>
+            <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, minWidth: 0 }}>
               {rows.map((row) => {
                 const category =
                   row.categoryId === null ? undefined : categoryOf.get(row.categoryId);
                 const pending = row.status === 'pending';
                 const locked = row.categoryLockedAt !== null;
                 const name = row.counterpartyName ?? '—';
-                const label = category?.name ?? t('common.uncategorized');
                 const accountName = accountNames?.get(row.id);
                 return (
                   <Box
                     component="li"
                     key={row.id}
                     aria-label={name}
-                    sx={(theme) => ({
+                    sx={{
                       display: 'grid',
-                      gridTemplateColumns: {
-                        xs: '140px minmax(0, 1fr) auto',
-                        md: '184px minmax(0, 1.2fr) minmax(0, 1fr) 120px',
-                      },
+                      gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: ROW_COLUMNS },
                       gridTemplateAreas: {
-                        xs: '"category name amount" "category purpose purpose"',
-                        md: '"category name purpose amount"',
+                        xs: '"name amount" "purpose category"',
+                        md: '"name purpose category amount"',
                       },
-                      alignItems: 'center',
-                      columnGap: { xs: 1.5, md: 2.5 },
-                      minHeight: { xs: 60, md: 48 },
-                      pr: GUTTER,
-                      backgroundColor:
-                        category === undefined
-                          ? 'background.subtle'
-                          : `color-mix(in srgb, ${categoryColor(theme, category.colorIndex)} 14%, ${theme.palette.background.default})`,
-                    })}
+                      alignItems: 'baseline',
+                      columnGap: GAP,
+                      rowGap: 0.5,
+                      py: { xs: 1, md: ROW_PADDING },
+                    }}
                   >
-                    {/* The row's register tab: its category, on the category's own colour. */}
-                    <Box
-                      sx={{
-                        gridArea: 'category',
-                        alignSelf: 'stretch',
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 1fr)',
-                        minWidth: 0,
-                      }}
-                    >
-                      {pending ? (
-                        <CategoryPill
-                          category={category ?? null}
-                          title={t('rules.pendingHint')}
-                          sx={category === undefined ? EMPTY_TAB : TAB}
-                        />
-                      ) : (
-                        <CategoryPill
-                          category={category ?? null}
-                          aria-label={t('transactions.categoryOf', { name: label })}
-                          disabled={savingIds.has(row.id)}
-                          onClick={(event) => {
-                            setMenu({ anchor: event.currentTarget, row });
-                          }}
-                          sx={category === undefined ? EMPTY_TAB : TAB}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ gridArea: 'name', minWidth: 0, pt: { xs: 0.75, md: 0 } }}>
+                    <Box sx={{ gridArea: 'name', minWidth: 0 }}>
                       <Typography
                         component="span"
                         sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
@@ -185,13 +168,6 @@ export function Ledger({
                           <StatusIcon kind="pending" /> {t('common.pending')}
                         </Typography>
                       )}
-                      {locked && (
-                        <StatusIcon
-                          kind="locked"
-                          label={t('rules.lockedHint')}
-                          sx={{ ml: 0.75, color: 'text.secondary' }}
-                        />
-                      )}
                     </Box>
                     <Typography
                       variant="body2"
@@ -201,8 +177,6 @@ export function Ledger({
                       sx={{
                         gridArea: 'purpose',
                         minWidth: 0,
-                        pt: { xs: 0, md: 0.75 },
-                        pb: 0.75,
                         whiteSpace: 'pre-line',
                         overflowWrap: 'anywhere',
                       }}
@@ -210,7 +184,46 @@ export function Ledger({
                       {row.purpose ?? '—'}
                       {accountName === undefined ? '' : ` · ${accountName}`}
                     </Typography>
-                    <Box sx={{ gridArea: 'amount', textAlign: 'right', pt: { xs: 0.75, md: 0 } }}>
+                    <Box
+                      sx={{
+                        gridArea: 'category',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        minWidth: 0,
+                        maxWidth: { xs: '11rem', md: 'none' },
+                        // The label's text, not its hover ground, stands on the column.
+                        mr: { xs: category === undefined && !pending ? 0 : -1, md: 0 },
+                        ml: { md: -1 },
+                      }}
+                    >
+                      {pending ? (
+                        <CategoryPill category={category ?? null} title={t('rules.pendingHint')} />
+                      ) : (
+                        <CategoryPill
+                          category={category ?? null}
+                          emptyLabel={t('categoryMenu.choose')}
+                          aria-label={
+                            category === undefined
+                              ? t('categoryMenu.choose')
+                              : t('transactions.categoryOf', { name: category.name })
+                          }
+                          disabled={savingIds.has(row.id)}
+                          onClick={(event) => {
+                            setMenu({ anchor: event.currentTarget, row });
+                          }}
+                          sx={category === undefined ? CHOOSE : {}}
+                        />
+                      )}
+                      {locked && (
+                        <StatusIcon
+                          kind="locked"
+                          label={t('rules.lockedHint')}
+                          sx={{ flexShrink: 0, color: 'text.secondary' }}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ gridArea: 'amount', textAlign: 'right' }}>
                       <AmountText cents={row.amountCents} tone="auto" sx={{ fontWeight: 600 }} />
                     </Box>
                   </Box>
@@ -238,6 +251,46 @@ export function Ledger({
           }
         }}
       />
+    </Box>
+  );
+}
+
+/**
+ * The columns' names, kept in view under the header. For the eye only: the list reads out
+ * payee, purpose, category and amount in that order, row by row.
+ */
+function ColumnHeads() {
+  const { t } = useTranslation();
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        display: { xs: 'none', md: 'grid' },
+        gridTemplateColumns: DAY_COLUMN,
+        columnGap: GAP,
+        position: 'sticky',
+        // Below the header where that stays in view.
+        top: { md: 0, lg: 68 },
+        zIndex: 1,
+        pt: 1.75,
+        pb: 1,
+        backgroundColor: 'background.paper',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+        borderRadius: '8px 8px 0 0',
+        typography: 'caption',
+        color: 'text.secondary',
+      }}
+    >
+      <span>{t('transactions.columns.date')}</span>
+      <Box sx={{ display: 'grid', gridTemplateColumns: ROW_COLUMNS, columnGap: GAP }}>
+        <span>{t('transactions.columns.counterparty')}</span>
+        <span>{t('transactions.columns.purpose')}</span>
+        <span>{t('transactions.columns.category')}</span>
+        <Box component="span" sx={{ textAlign: 'right' }}>
+          {t('transactions.columns.amount')}
+        </Box>
+      </Box>
     </Box>
   );
 }

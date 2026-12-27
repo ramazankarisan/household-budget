@@ -69,7 +69,7 @@ test.describe.serial('the transactions list', () => {
     await expect(rows).toHaveCount(counted);
     await expect(rows.filter({ hasText: 'vorgemerkt' })).toHaveCount(0);
     // Every row on screen is one of them: nothing categorized slipped through.
-    await expect(rows.filter({ hasText: 'Ohne Kategorie' })).toHaveCount(await rows.count());
+    await expect(rows.filter({ hasText: 'Kategorie wählen' })).toHaveCount(await rows.count());
   });
 });
 

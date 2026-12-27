@@ -30,6 +30,44 @@ export function formatDay(isoDate: string, locale: Locale): string {
   return DAY[locale].format(new Date(year, month - 1, day));
 }
 
+const SHORT = { day: 'numeric', month: 'short' } as const;
+const SHORT_DAY: Record<
+  Locale,
+  Readonly<Record<'weekday' | 'date' | 'dated', Intl.DateTimeFormat>>
+> = {
+  de: {
+    weekday: new Intl.DateTimeFormat('de-DE', { weekday: 'short' }),
+    date: new Intl.DateTimeFormat('de-DE', SHORT),
+    dated: new Intl.DateTimeFormat('de-DE', { ...SHORT, year: 'numeric' }),
+  },
+  en: {
+    weekday: new Intl.DateTimeFormat('en-GB', { weekday: 'short' }),
+    date: new Intl.DateTimeFormat('en-GB', SHORT),
+    dated: new Intl.DateTimeFormat('en-GB', { ...SHORT, year: 'numeric' }),
+  },
+};
+
+/**
+ * The same day as the list's first column says it: `Do` and `18. Sept.`. The year is said
+ * only where it is not this one.
+ */
+export function formatShortDay(
+  isoDate: string,
+  locale: Locale,
+): { readonly weekday: string; readonly date: string } {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined) {
+    return { weekday: '', date: isoDate };
+  }
+  const date = new Date(year, month - 1, day);
+  const format = SHORT_DAY[locale];
+  const thisYear = year === new Date().getFullYear();
+  return {
+    weekday: format.weekday.format(date),
+    date: (thisYear ? format.date : format.dated).format(date),
+  };
+}
+
 /** Rows grouped by booking day, newest day first, each day in the order given. */
 export function byDay(
   rows: readonly TransactionPayload[],

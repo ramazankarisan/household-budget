@@ -5,6 +5,7 @@ import {
   type RuleField,
   type RuleOperator,
 } from '@household-budget/core';
+import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -37,27 +38,40 @@ export function RuleSentence({ rule, categories }: RuleSentenceProps) {
   const iban = rule.field === 'counterpartyIban';
 
   return (
-    <Stack
-      direction="row"
-      spacing={0.625}
-      useFlexGap
-      sx={{ alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}
+    <Box
+      sx={{
+        display: 'grid',
+        // Side by side the categories stand in one column, so a list of rules reads down it.
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 14rem' },
+        columnGap: 2,
+        alignItems: 'baseline',
+        minWidth: 0,
+      }}
     >
-      <Typography component="span" color="textSecondary">
-        {t('rulePreview.ruleIf')}
-      </Typography>
-      <Typography component="span">{t(`rules.fields.${rule.field}`)}</Typography>
-      <Typography component="span" color="textSecondary">
-        {t(`rules.operators.${rule.operator}`)}
-      </Typography>
-      <Typography component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-        {iban ? displayValue(rule) : `„${rule.value}“`}
-      </Typography>
-      <Typography component="span" color="textSecondary">
-        {t('rulePreview.ruleThen')}
-      </Typography>
-      {category === undefined ? '—' : <CategoryPill category={category} />}
-    </Stack>
+      <Stack
+        direction="row"
+        spacing={0.625}
+        useFlexGap
+        sx={{ alignItems: 'baseline', flexWrap: 'wrap', minWidth: 0 }}
+      >
+        <Typography component="span" color="textSecondary">
+          {t('rulePreview.ruleIf')}
+        </Typography>
+        <Typography component="span">{t(`rules.fields.${rule.field}`)}</Typography>
+        <Typography component="span" color="textSecondary">
+          {t(`rules.operators.${rule.operator}`)}
+        </Typography>
+        <Typography component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+          {iban ? displayValue(rule) : `„${rule.value}“`}
+        </Typography>
+      </Stack>
+      <Stack direction="row" sx={{ alignItems: 'baseline', minWidth: 0 }}>
+        <Typography component="span" color="textSecondary">
+          {t('rulePreview.ruleThen')}
+        </Typography>
+        {category === undefined ? '—' : <CategoryPill category={category} />}
+      </Stack>
+    </Box>
   );
 }
 
@@ -149,9 +163,10 @@ export function RuleSentenceEditor({
         slotProps={{
           htmlInput: {
             'aria-label': t('rules.value'),
+            placeholder: t('rules.value'),
           },
         }}
-        sx={{ width: 180 }}
+        sx={{ width: { xs: '100%', sm: 200 } }}
       />
       <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
         {t('rulePreview.ruleThen')}
@@ -166,7 +181,7 @@ export function RuleSentenceEditor({
         onChange={(event) => {
           onChange({ ...rule, categoryId: event.target.value });
         }}
-        sx={{ minWidth: 170 }}
+        sx={{ minWidth: 170, flexGrow: { xs: 1, sm: 0 } }}
       >
         {categories.map((category) => (
           <MenuItem key={category.id} value={category.id} sx={{ gap: 1 }}>

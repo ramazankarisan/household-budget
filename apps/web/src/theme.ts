@@ -1,6 +1,7 @@
 import '@fontsource-variable/sofia-sans/wght.css';
 import '@fontsource/sofia-sans-extra-condensed/800.css';
 
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import { createTheme, type PaletteOptions } from '@mui/material/styles';
 
 /**
@@ -162,6 +163,10 @@ export const theme = createTheme({
     },
     MuiIconButton: {
       styleOverrides: {
+        root: ({ theme }) => ({
+          color: theme.palette.text.secondary,
+          '&:hover': { color: theme.palette.text.primary },
+        }),
         sizeSmall: { '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } },
       },
     },
@@ -184,7 +189,7 @@ export const theme = createTheme({
           '&&': { width: 14, height: 14 },
           borderRadius: 3,
           boxShadow: 'none',
-          color: theme.palette.background.default,
+          color: theme.palette.background.paper,
         }),
         track: ({ theme }) => ({
           borderRadius: 5,
@@ -213,6 +218,7 @@ export const theme = createTheme({
         }),
       },
     },
+    MuiSelect: { defaultProps: { IconComponent: ExpandMoreRounded } },
     MuiInputBase: {
       styleOverrides: {
         input: ({ theme }) => ({

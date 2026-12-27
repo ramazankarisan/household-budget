@@ -38,6 +38,7 @@ import { updateRule } from '../../api/client';
 import { describeRuleErrors } from '../../locales/sentences';
 import { displayValue } from '../../ui/displayValue';
 import { type RuleCondition, RuleSentence, RuleSentenceEditor } from '../../ui/RuleSentence';
+import { PANEL } from '../../ui/panel';
 import { StatusIcon } from '../../ui/StatusIcon';
 import { ruleErrorsOf } from './ruleErrors';
 
@@ -104,7 +105,7 @@ export function RuleList({
         </Typography>
       </Stack>
       {rules.length === 0 ? (
-        <Typography variant="body2" color="textSecondary">
+        <Typography color="textSecondary" sx={{ ...PANEL, py: 2 }}>
           {t('rules.noRules')}
         </Typography>
       ) : (
@@ -116,7 +117,7 @@ export function RuleList({
             <Box
               component="ol"
               aria-label={t('rules.rulesTitle')}
-              sx={{ listStyle: 'none', m: 0, p: 0 }}
+              sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}
             >
               {rules.map((rule, index) => (
                 <SortableRule
@@ -219,16 +220,15 @@ function SortableRule({
         position: 'relative',
         zIndex: isDragging ? 1 : 'auto',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: { xs: 'flex-start', md: 'center' },
         columnGap: 0.75,
         minHeight: 56,
         py: 1,
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: isDragging ? 'background.subtle' : 'background.default',
-        // Quiet until the row is in use; always there on a screen that cannot hover.
+        'li + &': { borderTop: '1px solid', borderColor: 'divider' },
+        backgroundColor: isDragging ? 'background.subtle' : 'background.paper',
+        // The arrows come with the pointer or the focus; always there without a hover.
         '@media (hover: hover)': {
-          '&:not(:hover, :focus-within) .rule-action': { color: 'text.disabled' },
+          '&:not(:hover, :focus-within) .rule-move': { opacity: 0 },
         },
         flexWrap: { xs: 'wrap', md: 'nowrap' },
       }}
@@ -239,11 +239,15 @@ function SortableRule({
         aria-label={`${t('rules.dragHandle')}: ${shown}`}
         {...attributes}
         {...listeners}
-        sx={{ ml: -0.625, cursor: 'grab', color: 'text.disabled' }}
+        sx={{ ml: -1, cursor: 'grab', color: 'text.secondary' }}
       >
         <DragIndicatorRounded fontSize="small" />
       </IconButton>
-      <Typography variant="h3" component="span" sx={{ minWidth: 22, flexShrink: 0 }}>
+      <Typography
+        component="span"
+        color="textSecondary"
+        sx={{ minWidth: '1.25rem', flexShrink: 0, textAlign: 'right', mr: 1 }}
+      >
         {position}
       </Typography>
 
@@ -263,24 +267,12 @@ function SortableRule({
             justifyContent: 'flex-end',
             // Its own line on a phone, so the sentence keeps the row's width.
             flex: { xs: '1 0 100%', md: '0 0 auto' },
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
           }}
         >
-          <Typography variant="caption" color="textSecondary" sx={{ mr: 1, whiteSpace: 'nowrap' }}>
-            {rule.active ? t('rules.wins', { count: wins }) : t('rules.inactive')}
-          </Typography>
-          <Switch
-            size="small"
-            checked={rule.active}
-            slotProps={{ input: { 'aria-label': `${t('rules.active')}: ${shown}` } }}
-            onChange={(event) => {
-              updateRule(rule.id, { ...rule, active: event.target.checked })
-                .then(onChanged)
-                .catch(onError);
-            }}
-          />
           <IconButton
             size="small"
-            className="rule-action"
+            className="rule-move"
             aria-label={`${t('rules.moveUp')}: ${shown}`}
             disabled={position === 1}
             onClick={() => {
@@ -291,7 +283,7 @@ function SortableRule({
           </IconButton>
           <IconButton
             size="small"
-            className="rule-action"
+            className="rule-move"
             aria-label={`${t('rules.moveDown')}: ${shown}`}
             disabled={last}
             onClick={() => {
@@ -300,22 +292,40 @@ function SortableRule({
           >
             <ArrowDownwardRounded fontSize="small" />
           </IconButton>
-          <IconButton
-            size="small"
-            className="rule-action"
-            aria-label={t('rules.editRule')}
-            onClick={onEdit}
+          <Typography
+            variant="body2"
+            color="textSecondary"
+            sx={{
+              order: { xs: -1, md: 0 },
+              mr: { xs: 'auto', md: 1 },
+              minWidth: { md: '6.5rem' },
+              textAlign: { md: 'right' },
+              whiteSpace: 'nowrap',
+            }}
           >
+            {rule.active ? t('rules.rowCount', { count: wins }) : t('rules.inactive')}
+          </Typography>
+          <IconButton size="small" aria-label={t('rules.editRule')} onClick={onEdit}>
             <EditRounded fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
-            className="rule-action"
             aria-label={`${t('rules.deleteRule')}: ${shown}`}
             onClick={onDelete}
           >
             <StatusIcon kind="clear" />
           </IconButton>
+          <Switch
+            size="small"
+            checked={rule.active}
+            slotProps={{ input: { 'aria-label': `${t('rules.active')}: ${shown}` } }}
+            onChange={(event) => {
+              updateRule(rule.id, { ...rule, active: event.target.checked })
+                .then(onChanged)
+                .catch(onError);
+            }}
+            sx={{ ml: 1 }}
+          />
         </Stack>
       )}
     </Box>

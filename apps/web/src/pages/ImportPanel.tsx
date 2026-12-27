@@ -1,4 +1,5 @@
 import { type ImportSummary } from '@household-budget/core';
+import UploadFileRounded from '@mui/icons-material/UploadFileRounded';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
@@ -91,9 +92,9 @@ export function ImportPanel({ accountId, onImported, initialFile }: ImportPanelP
         }}
         onClick={() => inputRef.current?.click()}
         sx={{
-          border: '1px dashed',
+          border: '2px dashed',
           borderColor: dragging ? 'primary.main' : 'border.strong',
-          backgroundColor: dragging ? 'action.hover' : 'transparent',
+          backgroundColor: dragging ? 'primary.soft' : 'background.subtle',
           borderRadius: 1,
           p: 4,
           textAlign: 'center',
@@ -108,7 +109,8 @@ export function ImportPanel({ accountId, onImported, initialFile }: ImportPanelP
           </Stack>
         ) : (
           <Stack spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Typography color="textSecondary">{t('common.import.dropHint')}</Typography>
+            <UploadFileRounded aria-hidden sx={{ fontSize: '2rem' }} />
+            <Typography>{t('common.import.dropHint')}</Typography>
             {/* The zone itself only takes a mouse; this is the way in for a keyboard. */}
             <Button
               variant="outlined"

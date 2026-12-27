@@ -1,5 +1,6 @@
 import {
   type ApplySummary,
+  type ImportBatchPayload,
   type ImportSummary,
   type BudgetInputError,
   type CategoryPayload,
@@ -91,6 +92,21 @@ export function describeImportSummary(t: TFunction, summary: ImportSummary): str
   return parts.join(' · ');
 }
 
+/** `0 neu · 8 übersprungen`, and what was restored or failed only where something was. */
+export function describeImportCounts(t: TFunction, batch: ImportBatchPayload): string {
+  const parts = [
+    t('imports.imported', { count: batch.rowsImported }),
+    t('imports.skipped', { count: batch.rowsSkipped }),
+  ];
+  if (batch.rowsRestored > 0) {
+    parts.push(t('imports.restored', { count: batch.rowsRestored }));
+  }
+  if (batch.rowsFailed > 0) {
+    parts.push(t('imports.failed', { count: batch.rowsFailed }));
+  }
+  return parts.join(' · ');
+}
+
 // ── rules ─────────────────────────────────────────────────────────────────────────────
 
 /** One sentence per rejected field, in the order core reported them. */
@@ -135,7 +151,11 @@ export interface CategoryUse {
  * three adjacent `number` parameters are two transpositions the compiler cannot see.
  */
 export function describeCategoryInUse(t: TFunction, use: CategoryUse): string {
-  return t('rules.categoryInUse', { ...use });
+  return t('rules.categoryInUse', {
+    rules: t('rules.ruleCount', { count: use.rules }),
+    transactions: t('rules.rowCount', { count: use.transactions }),
+    budgets: t('rules.budgetCount', { count: use.budgets }),
+  });
 }
 
 /** The counts a `CATEGORY_IN_USE` refusal carries, read defensively: it is JSON. */
@@ -215,8 +235,8 @@ export function describeBudgetBar(
 }
 
 /**
- * What a proposed rule would reach: `trifft 5 · 4 ohne Kategorie · 1 von Hand gesetzt,
- * bleiben`. The last two parts only when they are not zero — a clause about nothing is noise.
+ * What a proposed rule would reach: `5 Umsätze passen, 4 davon ohne Kategorie · 1 von
+ * Hand gesetzt, unverändert`. The last two parts only when they are not zero — a clause about nothing is noise.
  */
 export function describeRulePreview(
   t: TFunction,
@@ -228,7 +248,10 @@ export function describeRulePreview(
   },
 ): string {
   const parts = [
-    t('rulePreview.preview', { matches: preview.matches, uncategorized: preview.uncategorized }),
+    t('rulePreview.preview', {
+      matches: t('rules.rowCount', { count: preview.matches }),
+      uncategorized: preview.uncategorized,
+    }),
   ];
   if (preview.locked > 0) {
     parts.push(t('rulePreview.previewLocked', { count: preview.locked }));

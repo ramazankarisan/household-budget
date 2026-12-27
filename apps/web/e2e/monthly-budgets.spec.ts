@@ -84,7 +84,7 @@ test.describe.serial('monthly budgets', () => {
     const rows = page.getByRole('main').getByRole('listitem');
     await expect(rows.first()).toBeVisible();
     await expect(rows.filter({ hasText: 'Versicherung Nord AG' })).toHaveCount(0);
-    await expect(rows.filter({ hasNotText: 'Ohne Kategorie' })).toHaveCount(0);
+    await expect(rows.filter({ hasNotText: 'Kategorie wählen' })).toHaveCount(0);
   });
 });
 

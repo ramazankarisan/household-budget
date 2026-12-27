@@ -19,7 +19,7 @@ const DEUTSCHE_BANK = resolve(
 test('imports a Deutsche Bank export into its own account', async ({ page }) => {
   await page.goto('/transactions');
   await page.getByRole('button', { name: 'Importieren' }).click();
-  const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+  const dialog = page.getByRole('dialog');
 
   await dialog.getByRole('button', { name: 'Konto anlegen' }).click();
   await dialog.getByLabel('IBAN').fill('DE91100000000123456789');
