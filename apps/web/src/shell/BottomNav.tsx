@@ -25,6 +25,8 @@ const BAR_ITEM = {
   minWidth: 0,
   borderTop: '3px solid transparent',
   typography: 'caption',
+  // Five names share a phone's width: past that they cannot grow.
+  fontSize: 'min(0.875rem, 4.2vw)',
   fontWeight: 600,
   lineHeight: 1.2,
 } as const;
@@ -114,10 +116,12 @@ export function BottomNav() {
         onClose={() => {
           setOpen(false);
         }}
-        slotProps={{ paper: { sx: { borderRadius: '8px 8px 0 0', p: 2.5 } } }}
+        slotProps={{
+          paper: { 'aria-labelledby': 'more-title', sx: { borderRadius: '8px 8px 0 0', p: 2.5 } },
+        }}
       >
-        <Stack spacing={2} aria-label={t('common.nav.more')}>
-          <Typography variant="h2" component="h2">
+        <Stack spacing={2}>
+          <Typography variant="h2" id="more-title">
             {t('common.nav.more')}
           </Typography>
           {rest.map((item) => (

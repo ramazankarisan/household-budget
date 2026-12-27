@@ -35,6 +35,8 @@ export function NewAccountForm({ onCreate, onError }: NewAccountFormProps) {
       <TextField
         label={t('common.account.iban')}
         value={iban}
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- the user just asked for this form; its first field takes the focus of the button that is gone.
+        autoFocus
         required
         onChange={(event) => {
           setIban(event.target.value);

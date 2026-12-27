@@ -21,6 +21,9 @@ interface MonthStepperProps {
   readonly onChange: (month: string) => void;
 }
 
+/** Clicked more often than anything else up here. */
+const ARROW = { width: 36, height: 36, flexShrink: 0 } as const;
+
 /**
  * `‹ September 2025 ›`. The arrows step through the months that have data — a history has
  * holes, and stepping into an empty month shows nothing worth seeing; the label opens the
@@ -48,6 +51,7 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
       sx={{
         display: 'flex',
         alignItems: 'center',
+        minWidth: 0,
         // Across a phone's width; as wide as its words anywhere else.
         justifyContent: 'space-between',
         minHeight: 44,
@@ -55,8 +59,9 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
     >
       <IconButton
         size="small"
+        sx={ARROW}
         aria-label={t('common.month.previous')}
-        disabled={older === undefined}
+        aria-disabled={older === undefined}
         onClick={() => {
           if (older !== undefined) {
             onChange(older);
@@ -78,7 +83,8 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
         endIcon={<ExpandMoreRounded />}
         sx={{
           // The longest month's width, so the arrows stay where they were clicked.
-          minWidth: '10.5rem',
+          flex: '0 1 10.5rem',
+          minWidth: 0,
           px: 1,
         }}
       >
@@ -86,8 +92,9 @@ export function MonthStepper({ month, available, allowAll, onChange }: MonthStep
       </Button>
       <IconButton
         size="small"
+        sx={ARROW}
         aria-label={t('common.month.next')}
-        disabled={newer === undefined}
+        aria-disabled={newer === undefined}
         onClick={() => {
           if (newer !== undefined) {
             onChange(newer);

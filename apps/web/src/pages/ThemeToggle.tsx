@@ -23,6 +23,7 @@ export function ThemeToggle() {
   return (
     <IconButton
       color="inherit"
+      sx={{ '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } }}
       aria-label={dark ? t('common.theme.toLight') : t('common.theme.toDark')}
       onClick={() => {
         setMode(dark ? 'light' : 'dark');

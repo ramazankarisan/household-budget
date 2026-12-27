@@ -24,6 +24,7 @@ import {
 import ArrowDownwardRounded from '@mui/icons-material/ArrowDownwardRounded';
 import ArrowUpwardRounded from '@mui/icons-material/ArrowUpwardRounded';
 import DragIndicatorRounded from '@mui/icons-material/DragIndicatorRounded';
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import EditRounded from '@mui/icons-material/EditRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -39,7 +40,6 @@ import { describeRuleErrors } from '../../locales/sentences';
 import { displayValue } from '../../ui/displayValue';
 import { type RuleCondition, RuleSentence, RuleSentenceEditor } from '../../ui/RuleSentence';
 import { PANEL } from '../../ui/panel';
-import { StatusIcon } from '../../ui/StatusIcon';
 import { ruleErrorsOf } from './ruleErrors';
 
 interface RuleListProps {
@@ -71,6 +71,8 @@ export function RuleList({
 }: RuleListProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<string | undefined>(undefined);
+  // The rule whose edit just ended: its pencil takes the focus the form had.
+  const [edited, setEdited] = useState<string | undefined>(undefined);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -98,7 +100,7 @@ export function RuleList({
     <Box component="section" aria-label={t('rules.rulesTitle')}>
       <Stack spacing={0.25} sx={{ pb: 1.5 }}>
         <Typography variant="h2" component="h2">
-          {t('rules.rulesTitle')}
+          {t('rules.orderTitle')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
           {t('rules.orderHint')}
@@ -128,11 +130,14 @@ export function RuleList({
                   categories={categories}
                   wins={wins.get(rule.id) ?? 0}
                   editing={editing === rule.id}
+                  focusEdit={edited === rule.id}
                   onEdit={() => {
+                    setEdited(undefined);
                     setEditing(rule.id);
                   }}
                   onEditDone={(saved) => {
                     setEditing(undefined);
+                    setEdited(rule.id);
                     if (saved) {
                       onChanged();
                     }
@@ -162,6 +167,7 @@ interface SortableRuleProps {
   readonly categories: readonly CategoryPayload[];
   readonly wins: number;
   readonly editing: boolean;
+  readonly focusEdit: boolean;
   readonly onEdit: () => void;
   readonly onEditDone: (saved: boolean) => void;
   readonly onMove: (delta: -1 | 1) => void;
@@ -177,6 +183,7 @@ function SortableRule({
   categories,
   wins,
   editing,
+  focusEdit,
   onEdit,
   onEditDone,
   onMove,
@@ -228,7 +235,13 @@ function SortableRule({
         backgroundColor: isDragging ? 'background.subtle' : 'background.paper',
         // The arrows come with the pointer or the focus; always there without a hover.
         '@media (hover: hover)': {
-          '&:not(:hover, :focus-within) .rule-move': { opacity: 0 },
+          // They stand where the count does, so the row keeps its width.
+          '.rule-moves': { gridArea: '1 / 1', opacity: 0 },
+          '.rule-count': { gridArea: '1 / 1' },
+          '&:hover, &:focus-within': {
+            '.rule-moves': { opacity: 1 },
+            '.rule-count': { opacity: 0 },
+          },
         },
         flexWrap: { xs: 'wrap', md: 'nowrap' },
       }}
@@ -251,7 +264,14 @@ function SortableRule({
         {position}
       </Typography>
 
-      <Box sx={{ flex: '1 1 0', minWidth: 0, opacity: rule.active || editing ? 1 : 0.6 }}>
+      <Box
+        sx={{
+          flex: '1 1 0',
+          minWidth: 0,
+          // Quieter while switched off, and still text that can be read.
+          color: rule.active || editing ? 'text.primary' : 'text.secondary',
+        }}
+      >
         {editing ? (
           <RuleEditor rule={rule} categories={categories} onDone={onEditDone} onError={onError} />
         ) : (
@@ -270,51 +290,45 @@ function SortableRule({
             flexWrap: { xs: 'wrap', md: 'nowrap' },
           }}
         >
-          <IconButton
-            size="small"
-            className="rule-move"
-            aria-label={`${t('rules.moveUp')}: ${shown}`}
-            disabled={position === 1}
-            onClick={() => {
-              onMove(-1);
-            }}
-          >
-            <ArrowUpwardRounded fontSize="small" />
-          </IconButton>
-          <IconButton
-            size="small"
-            className="rule-move"
-            aria-label={`${t('rules.moveDown')}: ${shown}`}
-            disabled={last}
-            onClick={() => {
-              onMove(1);
-            }}
-          >
-            <ArrowDownwardRounded fontSize="small" />
-          </IconButton>
-          <Typography
-            variant="body2"
-            color="textSecondary"
+          <Box
             sx={{
-              order: { xs: -1, md: 0 },
-              mr: { xs: 'auto', md: 1 },
-              minWidth: { md: '6.5rem' },
-              textAlign: { md: 'right' },
-              whiteSpace: 'nowrap',
+              display: { xs: 'contents', md: 'grid' },
+              minWidth: '6.5rem',
+              alignItems: 'center',
+              '& .rule-count': { mr: { xs: 'auto', md: 0 }, order: { xs: -1, md: 0 } },
             }}
           >
-            {rule.active ? t('rules.rowCount', { count: wins }) : t('rules.inactive')}
-          </Typography>
-          <IconButton size="small" aria-label={t('rules.editRule')} onClick={onEdit}>
-            <EditRounded fontSize="small" />
-          </IconButton>
-          <IconButton
-            size="small"
-            aria-label={`${t('rules.deleteRule')}: ${shown}`}
-            onClick={onDelete}
-          >
-            <StatusIcon kind="clear" />
-          </IconButton>
+            <Stack direction="row" className="rule-moves" sx={{ justifySelf: 'end' }}>
+              <IconButton
+                size="small"
+                aria-label={`${t('rules.moveUp')}: ${shown}`}
+                aria-disabled={position === 1}
+                onClick={() => {
+                  onMove(-1);
+                }}
+              >
+                <ArrowUpwardRounded fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={`${t('rules.moveDown')}: ${shown}`}
+                aria-disabled={last}
+                onClick={() => {
+                  onMove(1);
+                }}
+              >
+                <ArrowDownwardRounded fontSize="small" />
+              </IconButton>
+            </Stack>
+            <Typography
+              variant="body2"
+              color="textSecondary"
+              className="rule-count"
+              sx={{ whiteSpace: 'nowrap', justifySelf: { md: 'end' } }}
+            >
+              {rule.active ? t('rules.rowCount', { count: wins }) : t('rules.inactive')}
+            </Typography>
+          </Box>
           <Switch
             size="small"
             checked={rule.active}
@@ -324,8 +338,24 @@ function SortableRule({
                 .then(onChanged)
                 .catch(onError);
             }}
-            sx={{ ml: 1 }}
+            sx={{ mx: 1.25 }}
           />
+          <IconButton
+            size="small"
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- the edit form just closed; its focus goes back to the button that opened it.
+            autoFocus={focusEdit}
+            aria-label={`${t('rules.editRule')}: ${shown}`}
+            onClick={onEdit}
+          >
+            <EditRounded fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            aria-label={`${t('rules.deleteRule')}: ${shown}`}
+            onClick={onDelete}
+          >
+            <DeleteOutlineRounded fontSize="small" />
+          </IconButton>
         </Stack>
       )}
     </Box>
@@ -384,7 +414,7 @@ function RuleEditor({
         marks={describeRuleErrors(t, errors)}
         autoFocusValue
       />
-      <Stack direction="row" spacing={2}>
+      <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
         <Button type="submit" variant="contained" size="small">
           {t('rules.saveRule')}
         </Button>

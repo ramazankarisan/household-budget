@@ -52,14 +52,14 @@ const light: PaletteOptions = {
   background: { default: '#E4E7E9', paper: '#FFFFFF', subtle: '#F1F3F4' },
   divider: '#CBD0D4',
   text: { primary: INK, secondary: '#596067', disabled: '#858C92' },
-  border: { main: '#CBD0D4', strong: '#7F868C' },
+  border: { main: '#CBD0D4', strong: '#777E84' },
   accent: { main: '#FFDB00', hover: '#F2CF00', ink: INK },
   status: {
     income: { main: '#17693A', soft: '#E0F0E5' },
     over: { main: '#C2102F', soft: '#FBE6E9', field: '#C2102F', ink: '#FFFFFF' },
     pending: { main: '#596067', soft: '#DFE3E6' },
   },
-  bar: { track: '#CCD2D7', past: '#A7AEB4', hover: '#6E767D' },
+  bar: { track: '#CCD2D7', past: '#9AA1A7', hover: '#6E767D' },
   category: CATEGORY,
 };
 
@@ -80,7 +80,7 @@ const dark: PaletteOptions = {
     over: { main: '#FF8390', soft: '#4A262C', field: '#C4283F', ink: '#FFFFFF' },
     pending: { main: '#A5ADB4', soft: '#454D54' },
   },
-  bar: { track: '#4B545C', past: '#59626A', hover: '#929BA3' },
+  bar: { track: '#4B545C', past: '#626B73', hover: '#A5ADB4' },
   category: CATEGORY,
 };
 
@@ -103,20 +103,28 @@ export const theme = createTheme({
       fontWeight: 800,
       letterSpacing: '-0.01em',
     },
-    h1: { fontSize: '1.75rem', lineHeight: 1.2, fontWeight: 800, letterSpacing: '-0.01em' },
-    h2: { fontSize: '1.25rem', lineHeight: 1.3, fontWeight: 800 },
+    h1: {
+      fontSize: '1.75rem',
+      lineHeight: 1.2,
+      fontWeight: 800,
+      letterSpacing: '-0.01em',
+      textWrap: 'balance',
+    },
+    h2: { fontSize: '1.25rem', lineHeight: 1.3, fontWeight: 800, textWrap: 'balance' },
     h3: { fontSize: '1rem', lineHeight: 1.4, fontWeight: 700 },
     h6: { fontSize: '1.125rem', lineHeight: 1.4, fontWeight: 700 },
     subtitle1: { fontSize: '1rem', lineHeight: 1.4, fontWeight: 600 },
     body1: { fontSize: '1rem', lineHeight: 1.45 },
-    body2: { fontSize: '0.9375rem', lineHeight: 1.4 },
-    caption: { fontSize: '0.875rem', lineHeight: 1.35 },
+    // One size for everything that supports the text beside it.
+    body2: { fontSize: '0.875rem', lineHeight: 1.4 },
+    caption: { fontSize: '0.875rem', lineHeight: 1.4 },
     button: { textTransform: 'none', fontWeight: 600, fontSize: '1rem', lineHeight: 1.25 },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: ({ palette }) => ({
         body: { fontVariantNumeric: 'tabular-nums' },
+        p: { textWrap: 'pretty' },
         '::selection': {
           backgroundColor: palette.primary.main,
           color: palette.primary.contrastText,
@@ -166,6 +174,12 @@ export const theme = createTheme({
         root: ({ theme }) => ({
           color: theme.palette.text.secondary,
           '&:hover': { color: theme.palette.text.primary },
+          // At the end of its way an arrow keeps the focus, so it is not `disabled`.
+          '&[aria-disabled="true"]': {
+            color: theme.palette.text.disabled,
+            backgroundColor: 'transparent',
+            cursor: 'default',
+          },
         }),
         sizeSmall: { '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } },
       },
@@ -177,6 +191,10 @@ export const theme = createTheme({
           width: 36,
           height: 20,
           padding: 0,
+          // The focus ring stands outside the track.
+          overflow: 'visible',
+          // A finger's height, whatever the track shows.
+          '@media (pointer: coarse)': { '& input': { top: -15, height: 44 } },
           '&.MuiSwitch-sizeSmall': { width: 36, height: 20, padding: 0 },
         },
         switchBase: {
@@ -218,7 +236,39 @@ export const theme = createTheme({
         }),
       },
     },
-    MuiSelect: { defaultProps: { IconComponent: ExpandMoreRounded } },
+    MuiSelect: {
+      defaultProps: { IconComponent: ExpandMoreRounded },
+      // Room for the arrow that grows with the text.
+      styleOverrides: { select: { '&&&': { paddingRight: '2.25rem' } } },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          // On the dark ground a shadow alone does not part a menu from the panel under it.
+          ...(theme.palette.mode === 'dark' && {
+            backgroundColor: theme.palette.background.subtle,
+            border: `1px solid ${theme.palette.border.strong}`,
+          }),
+        }),
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: ({ theme, ownerState }) => ({
+          color: theme.palette.text.primary,
+          // Notes are paper like everything to read; only a verdict brings its own ground.
+          backgroundColor: {
+            info: theme.palette.background.paper,
+            success: theme.palette.success.soft,
+            warning: theme.palette.warning.soft,
+            error: theme.palette.error.soft,
+          }[ownerState.severity ?? 'success'],
+        }),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: { root: { '@media (pointer: coarse)': { minHeight: 44 } } },
+    },
     MuiInputBase: {
       styleOverrides: {
         input: ({ theme }) => ({
@@ -231,7 +281,10 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: ({ theme }) => ({ backgroundColor: theme.palette.background.paper }),
+        root: ({ theme }) => ({
+          backgroundColor: theme.palette.background.paper,
+          '@media (pointer: coarse)': { minHeight: 44 },
+        }),
         notchedOutline: ({ theme }) => ({ borderColor: theme.palette.border.strong }),
       },
     },

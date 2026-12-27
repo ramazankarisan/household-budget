@@ -39,8 +39,8 @@ export function CategorySwatch({
       component="span"
       aria-hidden
       sx={(theme) => ({
-        width: size,
-        height: size,
+        width: `${String(size / 16)}rem`,
+        height: `${String(size / 16)}rem`,
         borderRadius: '2px',
         flexShrink: 0,
         backgroundColor: categoryColor(theme, colorIndex),
@@ -71,7 +71,10 @@ export function CategoryPill({
         sx={{
           overflow: 'hidden',
           textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
+          // A button keeps its one line; a name that is only read may take a second.
+          whiteSpace: onClick === undefined ? 'normal' : 'nowrap',
+          overflowWrap: 'anywhere',
+          hyphens: 'auto',
           minWidth: 0,
           mr: 'auto',
         }}
@@ -85,6 +88,7 @@ export function CategoryPill({
   const base: SxProps<Theme> = (theme) => ({
     ...theme.typography.body1,
     display: 'inline-flex',
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 1,
@@ -94,7 +98,6 @@ export function CategoryPill({
     borderRadius: 0.5,
     fontWeight: category === null ? 700 : 400,
     textAlign: 'left',
-    whiteSpace: 'nowrap',
     ...(category === null
       ? {
           border: '1px dashed',
@@ -114,8 +117,9 @@ export function CategoryPill({
 
   return (
     <ButtonBase
-      onClick={onClick}
-      disabled={disabled}
+      // Still there for the focus while its save runs: a disabled button would drop it.
+      onClick={disabled ? undefined : onClick}
+      aria-disabled={disabled || undefined}
       aria-label={ariaLabel}
       title={title}
       aria-haspopup="menu"

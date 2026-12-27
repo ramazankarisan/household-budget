@@ -196,7 +196,10 @@ describe('TransactionsPage, the ledger', () => {
       expect(writes).toHaveLength(1);
     });
     expect(writes[0]).toMatchObject({ transactionId: 't-1', categoryId: 'cat-wohnen' });
-    expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     writes[0]?.resolve({
       ...SEPTEMBER,
@@ -207,7 +210,9 @@ describe('TransactionsPage, the ledger', () => {
     expect(
       await screen.findByRole('img', { name: 'von Hand gesetzt — Regeln ändern das nicht' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kategorie: Wohnen' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Kategorie: Wohnen' })).not.toHaveAttribute(
+      'aria-disabled',
+    );
   });
 
   it('says so when the write is refused, and gives the row back', async () => {
@@ -224,7 +229,9 @@ describe('TransactionsPage, the ledger', () => {
       await screen.findByText('Anfrage fehlgeschlagen: Kategorie nicht gefunden'),
     ).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Kategorie wählen' })).not.toHaveAttribute(
+        'aria-disabled',
+      );
     });
   });
 });
@@ -273,9 +280,7 @@ describe('TransactionsPage, „Immer so“', () => {
     });
     // The other REWE row is still without a category: the run would sort it.
     expect(
-      await screen.findByText(
-        'Regel angelegt. Sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
-      ),
+      await screen.findByText('Regel angelegt. Sie passt auf 1 Umsatz ohne Kategorie.'),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Jetzt anwenden' }));

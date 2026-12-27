@@ -33,6 +33,8 @@ export function PriceTag({ cents, word, size, columns = false }: PriceTagProps) 
           display: { md: 'grid' },
           gridColumn: '1 / -1',
           gridTemplateColumns: 'subgrid',
+          // On the row's own middle line, with the name and the figures.
+          alignItems: { md: 'center' },
         },
       ]}
     >
@@ -67,7 +69,11 @@ export function PriceTag({ cents, word, size, columns = false }: PriceTagProps) 
         </Box>
       </Box>
       {word !== undefined && (
-        <Box component="span" aria-hidden sx={{ fontWeight: 600 }}>
+        <Box
+          component="span"
+          aria-hidden
+          sx={columns ? { typography: 'body2', opacity: 1 } : { fontWeight: 600 }}
+        >
           {word}
         </Box>
       )}

@@ -163,19 +163,23 @@ export function RulesPage() {
         )}
         {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}
         {apply.status === 'offered' && (
-          <Alert
-            severity="info"
-            action={
-              <Button color="inherit" size="small" onClick={runRules}>
+          <Alert severity="info" sx={{ alignItems: 'center' }}>
+            <Stack
+              direction="row"
+              useFlexGap
+              sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 1 }}
+            >
+              {t('rules.applyOffer', { count: apply.uncategorized })}
+              <Button variant="contained" size="small" onClick={runRules}>
                 {t('rules.applyNow')}
               </Button>
-            }
-          >
-            {t('rules.applyOffer', { count: apply.uncategorized })}
+            </Stack>
           </Alert>
         )}
         {apply.status === 'done' && (
-          <Alert severity="success">{describeApplySummary(t, apply.summary)}</Alert>
+          <Alert severity={apply.summary.assigned + apply.summary.cleared > 0 ? 'success' : 'info'}>
+            {describeApplySummary(t, apply.summary)}
+          </Alert>
         )}
         {apply.status === 'error' && (
           <Alert severity="error">{describeFailure(t, apply.cause)}</Alert>
@@ -184,8 +188,10 @@ export function RulesPage() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 22rem' },
-            gap: { xs: 4, lg: 5 },
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            // Beside each other only where a rule still fits its line.
+            '@media (min-width: 79em)': { gridTemplateColumns: 'minmax(0, 1fr) 20.5rem' },
+            gap: { xs: 4, lg: 4 },
             alignItems: 'start',
           }}
         >

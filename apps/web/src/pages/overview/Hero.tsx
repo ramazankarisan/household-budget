@@ -69,7 +69,7 @@ export function Hero({ report, categories, limitsLoading }: HeroProps) {
         {limit !== null && (
           <Typography
             sx={[
-              { fontWeight: 700 },
+              { fontWeight: 700, textWrap: 'balance' },
               // Money left, but not everywhere: said in the colour the rows say it in.
               someOver &&
                 !over && {

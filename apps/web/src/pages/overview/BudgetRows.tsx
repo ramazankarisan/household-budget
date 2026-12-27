@@ -57,6 +57,9 @@ function ordered(entries: readonly CategoryReport[]): readonly CategoryReport[] 
   return [...[...categorized].sort((a, b) => use(b) - use(a)), ...bucket];
 }
 
+/** A phone with its text enlarged: one thing under the other. */
+const NARROW = '@media (max-width: 19em)';
+
 /**
  * One row of the panel. From 900 px the rows share the list's own columns, so prices, bars and
  * figures line up whatever the names are; below that name and price stand over the bar.
@@ -69,6 +72,7 @@ const ROW = {
     xs: '"name price" "amount price" "bar bar"',
     md: '"name price price bar amount"',
   },
+  [NARROW]: { gridTemplateAreas: '"name name" "price price" "amount amount" "bar bar"' },
   alignItems: 'center',
   columnGap: { xs: 2, md: 3 },
   rowGap: { xs: 0.25, md: 0 },
@@ -84,6 +88,7 @@ const EDITED = {
     xs: '"name price" "amount amount" "bar bar"',
     md: '"name price price bar amount"',
   },
+  [NARROW]: { gridTemplateAreas: '"name name" "price price" "amount amount" "bar bar"' },
 } as const;
 
 /** A row with no price on it needs no price's height. */
@@ -102,6 +107,7 @@ const TWO_LINES = {
   WebkitBoxOrient: 'vertical',
   overflow: 'hidden',
   overflowWrap: 'anywhere',
+  hyphens: 'auto',
 } as const;
 
 /** `…` where a number depends on limits not loaded yet — never `0,00 €`, never a blank. */
@@ -143,6 +149,8 @@ export function BudgetRows({
     (entry) => entry.budgetCents !== null && entry.pendingCents > 0,
   );
 
+  const someOver = report.categories.some((entry) => entry.isOver);
+
   return (
     <Box component="section" aria-label={t('overview.byCategory')}>
       <Stack
@@ -150,10 +158,9 @@ export function BudgetRows({
         useFlexGap
         sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1.5, minHeight: 40, mb: 2 }}
       >
-        <Typography variant="h2" sx={{ mr: 'auto' }}>
+        <Typography variant="h2" sx={{ mr: { xs: 'auto', sm: 0 } }}>
           {t('overview.byCategory')}
         </Typography>
-        <Box sx={{ order: { xs: 1, sm: 0 } }}>{callout}</Box>
         <Button
           size="small"
           variant={editing ? 'contained' : 'outlined'}
@@ -164,6 +171,7 @@ export function BudgetRows({
         >
           {editing ? t('overview.done') : t('overview.editShort')}
         </Button>
+        <Box sx={{ ml: { sm: 'auto' } }}>{callout}</Box>
       </Stack>
 
       <Box
@@ -246,9 +254,10 @@ export function BudgetRows({
                 <Box
                   sx={{
                     display: { xs: editing ? 'flex' : 'block', md: 'flex' },
+                    flexWrap: { xs: 'wrap', sm: 'nowrap' },
                     justifyContent: { md: 'flex-end' },
                     alignItems: 'center',
-                    gap: { xs: 0.5, md: 0 },
+                    gap: { xs: 0.5, md: editing ? 0.5 : 0 },
                   }}
                 >
                   <AmountText cents={entry.bookedCents} />
@@ -288,6 +297,7 @@ export function BudgetRows({
                 sx={{
                   gridArea: 'price',
                   textAlign: { xs: 'right', md: 'left' },
+                  [NARROW]: { textAlign: 'left' },
                   display: { md: 'grid' },
                   gridTemplateColumns: 'subgrid',
                   columnGap: { md: 1 },
@@ -314,7 +324,10 @@ export function BudgetRows({
                 <Box
                   sx={{
                     gridArea: 'bar',
-                    mt: { xs: pace !== undefined && categoryId === firstBar ? 3.5 : 1.5, md: 0 },
+                    mt: {
+                      xs: pace !== undefined && categoryId === firstBar ? '1.75rem' : 1.5,
+                      md: 0,
+                    },
                   }}
                 >
                   <BudgetBar
@@ -331,14 +344,16 @@ export function BudgetRows({
         })}
       </Box>
 
-      {pending && !limitsLoading && (
+      {(pending || someOver) && !limitsLoading && (
         <Typography
           variant="caption"
           component="p"
           color="textSecondary"
           sx={{ mt: 1.25, px: { xs: 2, sm: 3 } }}
         >
-          {t('overview.keyPending')}
+          {[someOver && t('overview.keyOver'), pending && t('overview.keyPending')]
+            .filter(Boolean)
+            .join(' · ')}
         </Typography>
       )}
     </Box>

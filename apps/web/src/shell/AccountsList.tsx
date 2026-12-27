@@ -38,26 +38,30 @@ export function AccountsList() {
           {t('common.accounts.add')}
         </Button>
       </Stack>
-      <Box component="ul" sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}>
-        {accounts.map((account) => (
-          <Box
-            component="li"
-            key={account.id}
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: 2,
-              py: 1.5,
-              'li + &': { borderTop: '1px solid', borderColor: 'divider' },
-            }}
-          >
-            <Typography noWrap title={account.name} sx={{ fontWeight: 600 }}>
-              {account.name}
-            </Typography>
-            <Typography color="textSecondary">…{account.iban.slice(-4)}</Typography>
-          </Box>
-        ))}
-      </Box>
+      {accounts.length > 0 && (
+        <Box component="ul" sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}>
+          {accounts.map((account) => (
+            <Box
+              component="li"
+              key={account.id}
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 2,
+                py: 1.5,
+                'li + &': { borderTop: '1px solid', borderColor: 'divider' },
+              }}
+            >
+              <Typography noWrap title={account.name} sx={{ fontWeight: 600 }}>
+                {account.name}
+              </Typography>
+              <Typography color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
+                …{account.iban.slice(-4)}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      )}
     </Box>
   );
 }

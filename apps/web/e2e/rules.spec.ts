@@ -41,7 +41,9 @@ test.describe.serial('categorization rules', () => {
     await expect(keyword).toHaveCount(1);
 
     await page.getByRole('button', { name: 'Regeln anwenden' }).click();
-    await expect(page.getByText(/zugeordnet/)).toBeVisible();
+    // An earlier spec may have applied this rule already, and then nothing is left to
+    // assign: the row below is the proof, this only waits for the run to finish.
+    await expect(page.getByText(/geprüft/)).toBeVisible();
 
     await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
     await expect(categoryPill(ledgerRow(page, 'Müller GmbH'))).toHaveText('Wohnen');

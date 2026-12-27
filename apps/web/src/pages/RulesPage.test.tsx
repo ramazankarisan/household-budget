@@ -244,7 +244,7 @@ describe('RulesPage', () => {
     render(page());
     const list = await screen.findByRole('list', { name: 'Regeln' });
 
-    const [editA, editB] = within(list).getAllByRole('button', { name: 'Regel bearbeiten' });
+    const [editA, editB] = within(list).getAllByRole('button', { name: /^Regel bearbeiten/ });
     fireEvent.click(editA as HTMLElement);
     expect(within(list).getByRole('textbox', { name: 'Suchbegriff' })).toHaveValue('erste');
 
@@ -349,7 +349,9 @@ describe('RulesPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
 
     expect(
-      await screen.findByText('Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.'),
+      await screen.findByText(
+        'Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -365,7 +367,7 @@ describe('RulesPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Regel anlegen' }));
 
-    const offer = await screen.findByText(/würde 1 ohne Kategorie einsortieren/);
+    const offer = await screen.findByText(/passt auf 1 Umsatz ohne Kategorie/);
     fireEvent.click(
       within(offer.closest('[role="alert"]') as HTMLElement).getByRole('button', {
         name: 'Jetzt anwenden',
@@ -529,7 +531,9 @@ describe('RulesPage, deleting a category', () => {
     render(page());
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
 
-    await screen.findByText('Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
+    await screen.findByText(
+      'Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
+    );
     expect(screen.queryByText('„Wohnen“ gelöscht')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rückgängig' })).not.toBeInTheDocument();
   });
@@ -586,7 +590,9 @@ describe('RulesPage, a category that cannot be deleted', () => {
     );
     render(page());
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
-    const warning = await screen.findByText('Wird noch verwendet: 0 Regeln, 1 Umsatz, 1 Budget.');
+    const warning = await screen.findByText(
+      'Nicht gelöscht, wird noch verwendet: 0 Regeln, 1 Umsatz, 1 Budget.',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /Kategorie löschen: Wohnen/ }));
     await waitFor(() => {
@@ -611,12 +617,12 @@ describe('RulesPage, a category that cannot be deleted', () => {
       .mockRejectedValueOnce(new Error('Netzwerkfehler'));
     render(page());
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
-    await screen.findByText(/Wird noch verwendet/);
+    await screen.findByText(/wird noch verwendet/);
 
     fireEvent.click(screen.getByRole('button', { name: /Kategorie löschen: Lebensmittel/ }));
 
     expect(await screen.findByText(/Netzwerkfehler/)).toBeInTheDocument();
-    expect(screen.queryByText(/Wird noch verwendet/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/wird noch verwendet/)).not.toBeInTheDocument();
   });
 
   it('clears the warning once a delete goes through', async () => {
@@ -625,12 +631,12 @@ describe('RulesPage, a category that cannot be deleted', () => {
     );
     render(page());
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
-    await screen.findByText(/Wird noch verwendet/);
+    await screen.findByText(/wird noch verwendet/);
 
     fireEvent.click(screen.getByRole('button', { name: /Kategorie löschen: Lebensmittel/ }));
 
     await waitFor(() => {
-      expect(screen.queryByText(/Wird noch verwendet/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/wird noch verwendet/)).not.toBeInTheDocument();
     });
   });
 });
@@ -664,7 +670,9 @@ describe('RulesPage, a message already on screen when the language changes', () 
     render(page());
 
     fireEvent.click(await screen.findByRole('button', { name: /Kategorie löschen: Wohnen/ }));
-    await screen.findByText('Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
+    await screen.findByText(
+      'Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
+    );
     fireEvent.click(screen.getByRole('button', { name: /Kategorie löschen: Lebensmittel/ }));
     await screen.findByText('„Lebensmittel“ gelöscht');
 

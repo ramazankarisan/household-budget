@@ -114,7 +114,10 @@ describe('MonthStepper', () => {
       <MonthStepper month="2025-10" available={MONTHS} allowAll={false} onChange={onChange} />,
     );
 
-    expect(screen.getByRole('button', { name: 'Nächster Monat' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Nächster Monat' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Vorheriger Monat' }));
 
     expect(onChange).toHaveBeenCalledWith('2025-09');

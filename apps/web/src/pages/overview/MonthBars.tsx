@@ -16,7 +16,7 @@ import { MONTH_PARAM, newestBegun } from '../../shell/useMonth';
 const SHOWN_MONTHS = 6;
 
 /** The highest bar. */
-const BAR_HEIGHT = 88;
+const BAR_HEIGHT = 60;
 
 /**
  * What went out in each of the last six months (DESIGN.md §6), each bar a link to its month.
@@ -74,7 +74,7 @@ export function MonthBars() {
         sx={{
           display: 'grid',
           gridTemplateColumns: `repeat(${String(SHOWN_MONTHS)}, minmax(0, 1fr))`,
-          gap: 0.75,
+          gap: { xs: 0.75, md: 1.5 },
         }}
       >
         {totals.map(({ month, bookedCents }) => {
@@ -98,6 +98,9 @@ export function MonthBars() {
                 display: 'grid',
                 gap: 0.5,
                 typography: 'caption',
+                // Six share the width: past that the figures cannot grow.
+                fontSize: 'min(0.875rem, 4.2vw)',
+                minWidth: 0,
                 fontWeight: current ? 700 : 400,
                 color: current ? 'text.primary' : 'text.secondary',
                 textAlign: 'center',
@@ -118,9 +121,6 @@ export function MonthBars() {
                 component="span"
                 sx={{
                   height: heightOf(bookedCents),
-                  width: '100%',
-                  maxWidth: 88,
-                  justifySelf: 'center',
                   borderRadius: '2px 2px 0 0',
                   backgroundColor: current ? 'text.primary' : 'bar.past',
                 }}

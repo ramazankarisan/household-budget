@@ -19,6 +19,7 @@ export function KeyHint({ keys }: { readonly keys: string }) {
         borderColor: 'divider',
         borderRadius: 0.5,
         color: 'text.secondary',
+        '.Mui-selected &': { color: 'text.primary' },
         typography: 'caption',
         lineHeight: 1,
         // Inside a button's icon slot MUI sizes the first child as an icon; a hint is text.

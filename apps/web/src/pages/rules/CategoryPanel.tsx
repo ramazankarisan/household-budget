@@ -1,4 +1,6 @@
 import { CATEGORY_COLOR_COUNT, type CategoryPayload } from '@household-budget/core';
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -19,9 +21,9 @@ import {
   describeCategoryDeleted,
   describeCategoryInUse,
 } from '../../locales/sentences';
+import { CategorySwatch } from '../../ui/CategoryPill';
 import { categoryColor } from '../../ui/categoryColor';
 import { PANEL } from '../../ui/panel';
-import { StatusIcon } from '../../ui/StatusIcon';
 
 /** A sentence still to be worded, in whatever language is current when it renders. */
 export type Describe = (t: TFunction) => string;
@@ -138,12 +140,22 @@ export function CategoryPanel({
                     onClick={(event) => {
                       setRecolouring({ anchor: event.currentTarget, category });
                     }}
-                    sx={{ ...SWATCH_BUTTON, ml: '-7px' }}
+                    sx={{ ...SWATCH_BUTTON, width: 40, gap: 0.25, ml: -0.75 }}
                   >
-                    <Swatch colorIndex={category.colorIndex} />
+                    <CategorySwatch colorIndex={category.colorIndex} size={12} />
+                    <ExpandMoreRounded
+                      aria-hidden
+                      sx={{ fontSize: '1rem', color: 'text.secondary' }}
+                    />
                   </ButtonBase>
                   <Typography
-                    sx={{ fontWeight: 600, flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}
+                    sx={{
+                      fontWeight: 600,
+                      flexGrow: 1,
+                      minWidth: 0,
+                      overflowWrap: 'anywhere',
+                      hyphens: 'auto',
+                    }}
                   >
                     {category.name}
                   </Typography>
@@ -157,7 +169,7 @@ export function CategoryPanel({
                       remove(category);
                     }}
                   >
-                    <StatusIcon kind="clear" />
+                    <DeleteOutlineRounded fontSize="small" />
                   </IconButton>
                 </Stack>
                 {refusal?.id === category.id && (
@@ -231,6 +243,7 @@ const SWATCH_BUTTON = {
   flexShrink: 0,
   borderRadius: 1,
   '&:hover': { backgroundColor: 'primary.soft' },
+  '@media (pointer: coarse)': { minWidth: 44, height: 44 },
 } as const;
 
 function Swatch({

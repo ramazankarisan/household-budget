@@ -230,6 +230,9 @@ export function OverviewPage() {
           message={t(
             accounts?.length === 0 ? 'common.accounts.none' : 'transactions.noTransactions',
           )}
+          hint={t(
+            accounts?.length === 0 ? 'common.accounts.noneHint' : 'transactions.noTransactionsHint',
+          )}
           action={
             <Button
               variant="contained"
@@ -243,7 +246,8 @@ export function OverviewPage() {
           }
         />
       ) : transactions === undefined ? (
-        <DelayedSkeleton rows={6} label={t('common.loading')} />
+        // After a failed load nothing is on its way; the alert has said so.
+        loadError === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
       ) : (
         <Box
           sx={{

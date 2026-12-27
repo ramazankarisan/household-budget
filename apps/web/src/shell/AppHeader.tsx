@@ -105,6 +105,12 @@ export function AppHeader({
                 xs: '"name prefs import" "nav month month"',
                 lg: '"name nav month prefs import"',
               },
+          '@media (max-width: 19em)': {
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            gridTemplateAreas: '"name" "import" "month"',
+            justifyItems: 'start',
+            pt: 1,
+          },
           gridTemplateRows: { xs: 'minmax(60px, auto) auto', lg: '68px' },
         }}
       >
@@ -115,7 +121,7 @@ export function AppHeader({
           {t('common.appTitle')}
         </Typography>
         {!phone && <HeaderNav />}
-        <Box ref={monthSlot} sx={{ gridArea: 'month', justifySelf: phone ? 'stretch' : 'end' }} />
+        {!phone && <Box ref={monthSlot} sx={{ gridArea: 'month', justifySelf: 'end' }} />}
         {!phone && (
           <Box sx={{ gridArea: 'prefs', display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <LanguageToggle />
@@ -132,6 +138,8 @@ export function AppHeader({
         >
           {t('common.import.open')}
         </Button>
+        {/* Below the import on a phone, and after it for the keyboard too. */}
+        {phone && <Box ref={monthSlot} sx={{ gridArea: 'month', minWidth: 0 }} />}
       </Box>
     </Box>
   );

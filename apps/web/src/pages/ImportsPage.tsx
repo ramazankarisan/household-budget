@@ -109,10 +109,11 @@ export function ImportsPage() {
         <TopBar title={t('common.pages.imports')} />
         {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}
         {batches === undefined ? (
-          <DelayedSkeleton rows={4} label={t('common.loading')} />
+          error === undefined && <DelayedSkeleton rows={4} label={t('common.loading')} />
         ) : batches.length === 0 ? (
           <EmptyState
             message={t('imports.empty')}
+            hint={t('imports.emptyHint')}
             action={
               <Button
                 variant="contained"
@@ -139,7 +140,7 @@ export function ImportsPage() {
                   display: 'grid',
                   gridTemplateColumns: {
                     xs: 'minmax(0, 1fr)',
-                    md: 'minmax(0, 3fr) minmax(0, 2fr) 7rem',
+                    md: 'minmax(0, 1fr) auto 6.5rem',
                   },
                   columnGap: 3,
                   rowGap: 0.5,

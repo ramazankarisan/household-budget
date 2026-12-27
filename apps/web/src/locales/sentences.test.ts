@@ -209,10 +209,10 @@ describe('describeCategoryInUse', () => {
     const use = { rules: 2, transactions: 47, budgets: 3 };
 
     expect(describeCategoryInUse(de, use)).toBe(
-      'Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
+      'Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
     );
     expect(describeCategoryInUse(en, use)).toBe(
-      'Still in use: 2 rules, 47 transactions, 3 budgets.',
+      'Not deleted, still in use: 2 rules, 47 transactions, 3 budgets.',
     );
   });
 });
@@ -403,7 +403,7 @@ describe('describeFailure', () => {
         de,
         new ApiError('CATEGORY_IN_USE', [], { rules: 2, transactions: 47, budgets: 3 }),
       ),
-    ).toBe('Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
+    ).toBe('Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
     expect(
       describeFailure(
         en,

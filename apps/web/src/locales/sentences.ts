@@ -92,12 +92,12 @@ export function describeImportSummary(t: TFunction, summary: ImportSummary): str
   return parts.join(' · ');
 }
 
-/** `0 neu · 8 übersprungen`, and what was restored or failed only where something was. */
+/** `0 neu · 8 übersprungen`, each count but the first only where it is not zero. */
 export function describeImportCounts(t: TFunction, batch: ImportBatchPayload): string {
-  const parts = [
-    t('imports.imported', { count: batch.rowsImported }),
-    t('imports.skipped', { count: batch.rowsSkipped }),
-  ];
+  const parts = [t('imports.imported', { count: batch.rowsImported })];
+  if (batch.rowsSkipped > 0) {
+    parts.push(t('imports.skipped', { count: batch.rowsSkipped }));
+  }
   if (batch.rowsRestored > 0) {
     parts.push(t('imports.restored', { count: batch.rowsRestored }));
   }
@@ -183,7 +183,21 @@ export function describeRuleDeleted(t: TFunction, label: string): string {
  * page assembling them is how the German once ended up hard-coded in `RulesPage`.
  */
 export function describeApplySummary(t: TFunction, summary: ApplySummary): string {
-  return t('rules.applySummary', { ...summary });
+  const { evaluated, assigned, cleared, locked } = summary;
+  const parts = [t('rules.applied.evaluated', { count: evaluated })];
+  if (assigned === 0 && cleared === 0) {
+    parts.push(t('rules.applied.unchanged'));
+  }
+  if (assigned > 0) {
+    parts.push(t('rules.applied.assigned', { count: assigned }));
+  }
+  if (cleared > 0) {
+    parts.push(t('rules.applied.cleared', { count: cleared }));
+  }
+  if (locked > 0) {
+    parts.push(t('rules.applied.locked', { count: locked }));
+  }
+  return parts.join(' · ');
 }
 
 // ── budgets ───────────────────────────────────────────────────────────────────────────

@@ -11,7 +11,8 @@ import { CategorySwatch } from '../../ui/CategoryPill';
 
 /**
  * „2 Umsätze ohne Kategorie“ — the work left in the chosen month, on the label's yellow, and
- * the way to it. With the month done it leads to what is left in the others.
+ * the way to it. With the month done it leads to what is left in the others, without the
+ * yellow: that is about the month on screen.
  */
 export function SortCallout({
   total,
@@ -33,13 +34,17 @@ export function SortCallout({
       component={Link}
       to={href}
       size="small"
-      variant="contained"
+      variant={inMonth > 0 ? 'contained' : 'text'}
       endIcon={<ChevronRightRounded />}
-      sx={{
-        color: 'accent.ink',
-        backgroundColor: 'accent.main',
-        '&:hover': { backgroundColor: 'accent.hover' },
-      }}
+      sx={
+        inMonth > 0
+          ? {
+              color: 'accent.ink',
+              backgroundColor: 'accent.main',
+              '&:hover': { backgroundColor: 'accent.hover' },
+            }
+          : { mr: -1.5 }
+      }
     >
       {inMonth > 0
         ? t('overview.toSort', { count: inMonth })
@@ -53,6 +58,7 @@ const LINE = {
   alignItems: 'baseline',
   justifyContent: 'space-between',
   gap: 1.5,
+  '@media (max-width: 19em)': { flexWrap: 'wrap', columnGap: 1.5, rowGap: 0 },
   py: 1.25,
   borderTop: '1px solid',
   borderColor: 'divider',
@@ -110,11 +116,7 @@ export function TopSpends({
           return (
             <Box component="li" key={row.id} sx={LINE}>
               <Box sx={{ minWidth: 0 }}>
-                <Typography
-                  noWrap
-                  title={row.counterpartyName ?? undefined}
-                  sx={{ fontWeight: 600 }}
-                >
+                <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
                   {row.counterpartyName ?? '—'}
                 </Typography>
                 <Typography

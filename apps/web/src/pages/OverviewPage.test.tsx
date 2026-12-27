@@ -373,9 +373,7 @@ describe('OverviewPage', () => {
     render(<ImportContext value={{ openImport }}>{app()}</ImportContext>);
     await answerAccounts([], []);
 
-    expect(
-      await screen.findByText('Noch keine Umsätze. Importieren Sie einen CSV-Export.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Noch keine Umsätze')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'CSV importieren' }));
     expect(openImport).toHaveBeenCalledWith({ newAccount: false });
   });

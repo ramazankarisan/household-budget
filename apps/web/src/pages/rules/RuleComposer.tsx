@@ -96,7 +96,7 @@ export function RuleComposer({
       >
         {categories.length === 0 ? (
           <Typography variant="body2" color="textSecondary">
-            {t('rules.noCategories')}
+            {t('rules.needsCategory')}
           </Typography>
         ) : (
           <>

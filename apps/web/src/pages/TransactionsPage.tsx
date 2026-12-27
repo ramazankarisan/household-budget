@@ -180,6 +180,7 @@ export function TransactionsPage() {
         {accounts?.length === 0 ? (
           <EmptyState
             message={t('common.accounts.none')}
+            hint={t('common.accounts.noneHint')}
             action={
               <Button
                 variant="contained"
@@ -193,10 +194,12 @@ export function TransactionsPage() {
             }
           />
         ) : loading ? (
-          <DelayedSkeleton rows={6} label={t('common.loading')} />
+          // After a failed load nothing is on its way; the alert has said so.
+          household.error === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
         ) : rows.length === 0 ? (
           <EmptyState
             message={t('transactions.noTransactions')}
+            hint={t('transactions.noTransactionsHint')}
             action={
               <Button
                 variant="contained"
