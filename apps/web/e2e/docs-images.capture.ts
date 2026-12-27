@@ -141,6 +141,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
 
   // 2. Nothing sorted yet.
   await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
+  await expect(page.getByRole('heading', { name: 'Umsätze', level: 1 })).toBeVisible();
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   await frame(page, frames, framesDir);
 
@@ -149,7 +150,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
   await page.getByRole('navigation').getByRole('link', { name: 'Regeln' }).click();
   await page.reload();
   await expect(page.getByRole('list', { name: 'Regeln' })).toBeVisible();
-  await page.getByRole('region', { name: 'Neue Regel' }).getByLabel('Suchbegriff').fill('Apotheke');
+  await page.getByRole('region', { name: 'Neue Regel' }).getByLabel('Suchbegriff').fill('Beispiel');
   await frame(page, frames, framesDir);
   await page.screenshot({ path: resolve(IMAGES, 'rules.png') });
   await page.getByRole('region', { name: 'Neue Regel' }).getByLabel('Suchbegriff').fill('');
@@ -160,6 +161,7 @@ test('captures the README images', async ({ page, request }, testInfo) => {
   await page.screenshot({ path: resolve(IMAGES, 'overview.png') });
 
   await page.getByRole('navigation').getByRole('link', { name: 'Umsätze' }).click();
+  await expect(page.getByRole('heading', { name: 'Umsätze', level: 1 })).toBeVisible();
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   await page.screenshot({ path: resolve(IMAGES, 'transactions.png') });
   // A category set by hand, and the offer to make it a rule: a demo frame once the
