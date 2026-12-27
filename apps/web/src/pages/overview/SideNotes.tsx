@@ -135,8 +135,8 @@ export function TopSpends({
                 display: 'grid',
                 py: 1,
                 gridTemplateColumns: {
-                  xs: 'minmax(0, 1fr) 6rem',
-                  lg: 'minmax(0, 1.2fr) minmax(0, 1fr) 6rem',
+                  xs: 'minmax(0, 1fr) minmax(6rem, max-content)',
+                  lg: 'minmax(0, 1.2fr) minmax(0, 1fr) minmax(6rem, max-content)',
                 },
                 rowGap: 0.25,
               }}

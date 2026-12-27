@@ -20,7 +20,7 @@ describe('StatusIcon', () => {
   });
 
   it('is hidden when a word beside it already says it', () => {
-    const { container } = render(<StatusIcon kind="over" />);
+    const { container } = render(<StatusIcon kind="locked" />);
 
     expect(screen.queryByRole('img')).toBeNull();
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');

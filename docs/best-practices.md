@@ -108,7 +108,7 @@ What came out of it ([plan 09](plans/09-guardrails.md)), each check placed where
 | Property tests (fast-check)     | `pnpm check` | State what example tests only sample: every German amount spelling round-trips to exact cents; rule order is total; dedup keys are stable.                              |
 | Mutation tests (Stryker)        | weekly       | Asks whether the tests would notice a change. Baseline 81.6%, break at 81; the survivors name the next tests worth writing.                                             |
 | jsx-a11y, axe                   | lint, e2e    | WCAG 2.1 AA on every page in both themes, contrast included.                                                                                                            |
-| `pnpm audit --audit-level high` | CI           | Any new high advisory fails the PR; the two ignored ones are listed by id, with the reason.                                                                             |
+| `pnpm audit --audit-level high` | CI           | Any new high advisory fails the PR; the ignored one is listed by id, with the reason.                                                                                   |
 
 Property and mutation tests are core-only on purpose: core is where a silent off-by-one costs
 money, its functions are pure, and its suite runs in milliseconds.

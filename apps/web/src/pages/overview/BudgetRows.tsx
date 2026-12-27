@@ -185,10 +185,10 @@ export function BudgetRows({
                       sx={{
                         position: 'absolute',
                         inset: 0,
-                        left: today,
+                        // On the month's last day it stops at the edge, not a pixel past it.
+                        left: `min(calc(${today} - 1px), calc(100% - 2px))`,
                         right: 'auto',
                         width: 2,
-                        ml: '-1px',
                         // Two ticks, never a line through the words between them. A phone's
                         // band holds two lines of words, and has room for the lower one only.
                         '&::before, &::after': {
@@ -209,6 +209,7 @@ export function BudgetRows({
                 variant="h6"
                 component="span"
                 noWrap
+                title={name}
                 sx={{ gridArea: 'name', position: 'relative' }}
               >
                 {name}

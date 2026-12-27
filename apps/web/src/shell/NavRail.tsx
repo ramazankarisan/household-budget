@@ -6,7 +6,7 @@ import { NavItemLink } from './NavItemLink';
 import { useNavItems } from './navItems';
 import { PAGE_TAB_RING, PANEL } from './panel';
 
-/** 720–1023 px: the sidebar's nav as an 88 px column, an icon over each name. */
+/** 720–1023 px: the sidebar's nav as a 96 px column, an icon over each name. */
 export function NavRail() {
   const { t } = useTranslation();
   const items = useNavItems();
@@ -19,7 +19,7 @@ export function NavRail() {
         PANEL,
         PAGE_TAB_RING,
         {
-          width: 88,
+          width: 96,
           flexShrink: 0,
           boxSizing: 'border-box',
           position: 'sticky',
@@ -38,7 +38,7 @@ export function NavRail() {
           {({ isActive, label, icon }) => (
             <Box
               sx={{
-                width: 80,
+                width: 88,
                 height: 60,
                 borderRadius: '8px 0 0 8px',
                 display: 'flex',

@@ -53,17 +53,22 @@ export function TransactionsPage() {
     setCategories,
   } = household;
   const { openImport } = useImport();
-  // Read once, on mount: another page may have sent the user here already narrowed
-  // (`?a=…&c=uncategorized`). A later change of filter is the user's.
+  // Category and search are read once, on mount: another page may have sent the user here
+  // already narrowed (`?a=…&c=uncategorized`). A later change of filter is the user's.
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState<TransactionFilterState>(() => ({
+  const [chosen, setChosen] = useState<TransactionFilterState>(() => ({
     ...NO_FILTERS,
-    accountId: params.get(ACCOUNT_PARAM) ?? '',
     categoryId: params.get(CATEGORY_PARAM) ?? '',
   }));
-  /** The account goes into the URL too: the panel's month bars show the same account. */
+  // The account is only ever the URL's: the panel's month bars read the same one, and a
+  // copy here would keep the old account after a link or the back button.
+  const askedAccount = params.get(ACCOUNT_PARAM) ?? '';
+  const filters = useMemo<TransactionFilterState>(
+    () => ({ ...chosen, accountId: askedAccount }),
+    [chosen, askedAccount],
+  );
   function changeFilters(next: TransactionFilterState): void {
-    setFilters(next);
+    setChosen(next);
     if (next.accountId !== filters.accountId) {
       setParams(
         (current) => {

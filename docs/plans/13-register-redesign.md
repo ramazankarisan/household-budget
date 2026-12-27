@@ -43,7 +43,11 @@ Three directions were drawn as HTML, each with the same October data on all four
 - The „near" tone (≥ 85 %) has no colour. The band shows it, and amber is a category now.
   `budgetTone` still tells it apart, as `data-tone`.
 - The account chosen on Umsätze is written to `?a=`, which the page so far only read on arrival. The
-  month bars need it to show that account's months.
+  month bars need it to show that account's months. The page reads it from there alone, so the
+  back button can change it too.
+- The „Schneller als der Monat“ chip became the sentence under the headline.
+- The „category in use“ warning stands under its category, not under the list.
+- Day headings in the ledger are `h2`, not `h3`: nothing stands between them and the page's title.
 - „Alle Konten" under the title and „nach Auslastung sortiert" are gone: both described the page
   rather than the money.
 

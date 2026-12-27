@@ -193,6 +193,14 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toHaveTextContent('content');
   });
 
+  it('keeps the account on a link to the page already shown, and on no other', () => {
+    renderShell('/transactions?m=2025-09&a=acc-1');
+    const href = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href');
+
+    expect(href(/^Umsätze/)).toBe('/transactions?m=2025-09&a=acc-1');
+    expect(href(/^Regeln/)).toBe('/rules?m=2025-09');
+  });
+
   it('keeps the month on every nav link', () => {
     atWidth(1440);
     renderShell();

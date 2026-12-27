@@ -138,7 +138,7 @@ Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 ## 3. Layout
 
 - **App shell.** ≥ 1024 px: the plum panel, 288 px: name, nav, the last six months, accounts and
-  preferences. 720–1023 px: an 88 px rail of labelled icons, and the months across the top of the
+  preferences. 720–1023 px: a 96 px rail of labelled icons, and the months across the top of the
   pages that show one. < 720 px: the same strip with the app's name, and a bar at the bottom.
 - **The chosen page is a register tab**: page-coloured, running from the panel into the page.
 - **Content width.** None: bands and ledger rows run from edge to edge (`BLEED`), and their text

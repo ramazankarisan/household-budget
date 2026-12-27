@@ -100,7 +100,7 @@ export function CategoryPanel({
           setRefusal({ id: category.id, use: categoryUseOf(cause.details) });
           return;
         }
-        // The counts on screen belong to the last refused category, and and would
+        // The counts on screen belong to the last refused category, and would
         // stay up beside an error about another one.
         setRefusal(undefined);
         onError(cause);
@@ -134,6 +134,7 @@ export function CategoryPanel({
                   sx={(theme) => ({
                     width: 28,
                     height: 28,
+                    flexShrink: 0,
                     borderRadius: 0.5,
                     backgroundColor: categoryColor(theme, category.colorIndex),
                   })}
@@ -145,7 +146,7 @@ export function CategoryPanel({
                 >
                   {category.name}
                 </Typography>
-                <Typography variant="caption" color="textSecondary">
+                <Typography variant="caption" color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
                   {t('rules.rowCount', { count: counts.get(category.id) ?? 0 })}
                 </Typography>
                 <IconButton

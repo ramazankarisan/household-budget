@@ -118,6 +118,7 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
+        root: { '@media (pointer: coarse)': { minHeight: 40 } },
         // A text button is a link in all but name, and reads as one.
         text: {
           textDecoration: 'underline',
@@ -192,7 +193,7 @@ export const theme = createTheme({
         // In the page's column: clear of the phone's bar, the rail and the sidebar's foot.
         anchorOriginBottomLeft: {
           '@media (max-width: 719.95px)': { bottom: 68 },
-          '@media (min-width: 720px)': { left: 88 + 32 },
+          '@media (min-width: 720px)': { left: 96 + 32 },
           '@media (min-width: 1024px)': { left: 288 + 32 },
         },
       },
