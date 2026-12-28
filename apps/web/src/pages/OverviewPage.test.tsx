@@ -165,12 +165,12 @@ async function withGiro(
     expect(budgetLoads.has('2025-09')).toBe(true);
   });
   budgetLoads.get('2025-09')?.(budgets);
-  await screen.findByRole('button', { name: 'Budgets bearbeiten' });
+  await screen.findByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ });
   await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Budgets bearbeiten' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ })).toBeEnabled();
   });
   if (editing) {
-    fireEvent.click(screen.getByRole('button', { name: 'Budgets bearbeiten' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Budgets (bearbeiten|setzen)$/ }));
     await screen.findByRole('textbox', { name: 'Budget Wohnen' });
   }
 }
@@ -181,9 +181,9 @@ describe('OverviewPage', () => {
 
     expect(monthButton()).toHaveTextContent('September 2025');
     // The headline: 700,00 € less 2.385,74 €, said as a word and not only in red.
-    expect(
-      plain(screen.getByText('1.685,74 €', { normalizer: plain }).parentElement?.textContent ?? ''),
-    ).toBe('1.685,74 €über');
+    const answer = screen.getByRole('region', { name: 'Über dem Budget im September' });
+    expect(within(answer).getByText('1.685,74 €', { normalizer: plain })).toBeInTheDocument();
+    expect(answer).toHaveTextContent('Wohnen über dem Budget');
     expect(plain(rowOf('Wohnen').textContent)).toContain('175,07 € über');
     expect(plain(screen.getByText(/von 700,00 €/).textContent)).toBe(
       '2.385,74 € von 700,00 € ausgegeben · 19,00 € vorgemerkt, nicht mitgezählt',
@@ -203,12 +203,9 @@ describe('OverviewPage', () => {
     await withGiro();
 
     expect(
-      screen.getByText(
-        '2.385,74 € ausgegeben · kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt',
-        {
-          normalizer: plain,
-        },
-      ),
+      screen.getByText('Kein Budget gesetzt · 19,00 € vorgemerkt, nicht mitgezählt', {
+        normalizer: plain,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -229,7 +226,7 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     expect(
-      await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain }),
+      await screen.findByText('Kein Budget gesetzt', { normalizer: plain }),
     ).toBeInTheDocument();
     // Once per account, on mount, and never again for a month switch.
     expect(listTransactions).toHaveBeenCalledTimes(ACCOUNTS.length);
@@ -314,7 +311,7 @@ describe('OverviewPage', () => {
     const field = screen.getByRole('textbox', { name: 'Budget Wohnen' });
     fireEvent.change(field, { target: { value: '700' } });
     fireEvent.blur(field);
-    expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toHaveAttribute('readonly');
 
     // September's PUT is still unanswered when the user moves on.
     chooseMonth('März 2014');
@@ -324,8 +321,27 @@ describe('OverviewPage', () => {
     budgetLoads.get('2014-03')?.([]);
 
     await waitFor(() => {
-      expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).toBeEnabled();
+      expect(screen.getByRole('textbox', { name: 'Budget Wohnen' })).not.toHaveAttribute(
+        'readonly',
+      );
     });
+  });
+
+  it('leaves every row in its place while the budgets are edited', async () => {
+    await withGiro([{ categoryId: 'cat-wohnen', month: '2025-09', amountCents: 70000 }], {
+      editing: true,
+    });
+    const fields = () =>
+      screen.getAllByRole('textbox').map((field) => field.getAttribute('aria-label'));
+    const before = fields();
+    expect(before[0]).toBe('Budget Wohnen');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Budget entfernen: Wohnen' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Budget entfernen: Wohnen' })).toBeNull();
+    });
+    expect(fields()).toEqual(before);
   });
 
   it('resets only the field whose write was refused, not the one being typed in', async () => {
@@ -364,8 +380,7 @@ describe('OverviewPage', () => {
     // the vorgemerkt row cannot be sorted yet and is not counted.
     await withGiro();
 
-    const callout = screen.getByRole('link', { name: /Ohne Kategorie: 2/ });
-    expect(callout).toHaveTextContent('im September 2025 · 3 insgesamt');
+    const callout = screen.getByRole('link', { name: '2 Umsätze ohne Kategorie' });
     expect(callout).toHaveAttribute('href', '/transactions?m=2025-09&c=uncategorized');
   });
 
@@ -374,9 +389,7 @@ describe('OverviewPage', () => {
     render(<ImportContext value={{ openImport }}>{app()}</ImportContext>);
     await answerAccounts([], []);
 
-    expect(
-      await screen.findByText('Noch keine Umsätze. Importieren Sie einen CSV-Export.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Noch keine Umsätze')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'CSV importieren' }));
     expect(openImport).toHaveBeenCalledWith({ newAccount: false });
   });
@@ -415,7 +428,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('Kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 
@@ -443,7 +456,7 @@ describe('OverviewPage', () => {
       expect(budgetLoads.has('2014-03')).toBe(true);
     });
     budgetLoads.get('2014-03')?.([]);
-    await screen.findByText('1.143,41 € ausgegeben · kein Budget gesetzt', { normalizer: plain });
+    await screen.findByText('Kein Budget gesetzt', { normalizer: plain });
 
     chooseMonth('September 2025');
 

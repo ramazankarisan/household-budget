@@ -13,6 +13,8 @@ import { useHousehold } from '../household/context';
 import { describeApplySummary, describeFailure, describeRuleDeleted } from '../locales/sentences';
 import { ruleWins } from '../ruleStats';
 import { TopBar } from '../shell/TopBar';
+import { DelayedSkeleton } from '../ui/DelayedSkeleton';
+import { focusPage } from '../ui/keepFocus';
 import { displayValue } from '../ui/displayValue';
 import { CategoryPanel, type Describe } from './rules/CategoryPanel';
 import { RuleComposer } from './rules/RuleComposer';
@@ -22,6 +24,8 @@ type ApplyState =
   | { readonly status: 'idle' }
   // A rule was just added that would sort rows still without a category: offer the run.
   | { readonly status: 'offered'; readonly uncategorized: number }
+  // A rule was added and has nothing to sort: said, since it stands at the list's far end.
+  | { readonly status: 'added'; readonly position: number }
   | { readonly status: 'applying' }
   | { readonly status: 'done'; readonly summary: ApplySummary }
   | { readonly status: 'error'; readonly cause: unknown };
@@ -56,6 +60,7 @@ export function RulesPage() {
   const [undoable, setUndoable] = useState<Undoable | undefined>(undefined);
   const undoSeq = useRef(0);
   const moveSeq = useRef(0);
+  const applyButton = useRef<HTMLButtonElement>(null);
   const offerUndo = useCallback((describe: Describe, restore: () => Promise<unknown>) => {
     undoSeq.current += 1;
     setUndoable({ key: undoSeq.current, describe, restore });
@@ -76,6 +81,8 @@ export function RulesPage() {
     reload();
   }, [reload]);
 
+  const loading = transactions === undefined && loadError === undefined;
+
   const wins = useMemo(() => ruleWins(rules, transactions ?? []), [rules, transactions]);
   const counts = useMemo(() => {
     const byCategory = new Map<string, number>();
@@ -88,6 +95,11 @@ export function RulesPage() {
   }, [transactions]);
 
   function runRules(): void {
+    if (apply.status === 'applying') {
+      return;
+    }
+    // „Jetzt anwenden“ goes with its offer; the button that does the same is still here.
+    applyButton.current?.focus({ preventScroll: true });
     setApply({ status: 'applying' });
     applyRules()
       .then((summary) => {
@@ -150,7 +162,9 @@ export function RulesPage() {
             <Button
               variant="outlined"
               onClick={runRules}
-              disabled={apply.status === 'applying'}
+              ref={applyButton}
+              // Not `disabled`, which would drop the focus.
+              aria-disabled={apply.status === 'applying'}
               startIcon={apply.status === 'applying' ? <CircularProgress size={16} /> : undefined}
             >
               {apply.status === 'applying' ? t('rules.applying') : t('rules.applyRules')}
@@ -163,63 +177,80 @@ export function RulesPage() {
         )}
         {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}
         {apply.status === 'offered' && (
-          <Alert
-            severity="info"
-            action={
-              <Button color="inherit" size="small" onClick={runRules}>
+          <Alert severity="info" sx={{ alignItems: 'center' }}>
+            <Stack
+              direction="row"
+              useFlexGap
+              sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 1 }}
+            >
+              {t('rules.applyOffer', { count: apply.uncategorized })}
+              <Button variant="contained" size="small" onClick={runRules}>
                 {t('rules.applyNow')}
               </Button>
-            }
-          >
-            {t('rules.applyOffer', { count: apply.uncategorized })}
+            </Stack>
           </Alert>
         )}
+        {apply.status === 'added' && (
+          <Alert severity="info">{t('rules.added', { position: apply.position })}</Alert>
+        )}
         {apply.status === 'done' && (
-          <Alert severity="success">{describeApplySummary(t, apply.summary)}</Alert>
+          <Alert severity={apply.summary.assigned + apply.summary.cleared > 0 ? 'success' : 'info'}>
+            {describeApplySummary(t, apply.summary)}
+          </Alert>
         )}
         {apply.status === 'error' && (
           <Alert severity="error">{describeFailure(t, apply.cause)}</Alert>
         )}
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 290px' },
-            gap: { xs: 5, lg: 5 },
-            alignItems: 'start',
-          }}
-        >
-          <Stack spacing={5} sx={{ minWidth: 0 }}>
-            <RuleComposer
+        {loading || (loadError !== undefined && rules.length + categories.length === 0) ? (
+          // „Noch keine Regeln“ is only true once they are here; after a failed load the alert
+          // has said why they are not.
+          loading && <DelayedSkeleton rows={6} label={t('common.loading')} />
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              // Beside each other only where a rule still fits its line.
+              '@media (min-width: 79em)': { gridTemplateColumns: 'minmax(0, 1fr) 20.5rem' },
+              gap: { xs: 4, lg: 4 },
+              alignItems: 'start',
+            }}
+          >
+            <Stack spacing={4} sx={{ minWidth: 0 }}>
+              <RuleComposer
+                categories={categories}
+                rules={rules}
+                transactions={transactions ?? []}
+                onCreated={(uncategorized) => {
+                  changed();
+                  setApply(
+                    uncategorized > 0
+                      ? { status: 'offered', uncategorized }
+                      : { status: 'added', position: rules.length + 1 },
+                  );
+                }}
+                onError={fail}
+              />
+              <RuleList
+                rules={rules}
+                categories={categories}
+                wins={wins}
+                onMove={move}
+                onChanged={changed}
+                onDelete={remove}
+                onError={fail}
+              />
+            </Stack>
+            <CategoryPanel
               categories={categories}
-              rules={rules}
-              transactions={transactions ?? []}
-              onCreated={(uncategorized) => {
-                changed();
-                if (uncategorized > 0) {
-                  setApply({ status: 'offered', uncategorized });
-                }
-              }}
-              onError={fail}
-            />
-            <RuleList
-              rules={rules}
-              categories={categories}
-              wins={wins}
-              onMove={move}
+              counts={counts}
               onChanged={changed}
-              onDelete={remove}
               onError={fail}
+              onUndoable={offerUndo}
             />
-          </Stack>
-          <CategoryPanel
-            categories={categories}
-            counts={counts}
-            onChanged={changed}
-            onError={fail}
-            onUndoable={offerUndo}
-          />
-        </Box>
+          </Box>
+        )}
       </Stack>
 
       {undoable !== undefined && (
@@ -241,6 +272,7 @@ export function RulesPage() {
               onClick={() => {
                 const { restore } = undoable;
                 setUndoable(undefined);
+                focusPage();
                 // A refusal (name taken again, category gone) lands in the page's alert.
                 restore().then(changed).catch(fail);
               }}

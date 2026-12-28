@@ -19,7 +19,7 @@ export function ledgerRow(page: Page, text: string): Locator {
 
 /** The row's category pill — a button, named after the category it shows. */
 export function categoryPill(row: Locator): Locator {
-  return row.getByRole('button', { name: /^Kategorie:/u });
+  return row.getByRole('button', { name: /^Kategorie( wählen|:)/u });
 }
 
 /** Opens the row's category menu and picks `name` from it. */
@@ -52,7 +52,7 @@ async function importFixture(page: Page): Promise<string> {
   } else {
     await page.getByRole('button', { name: 'Importieren' }).click();
   }
-  const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+  const dialog = page.getByRole('dialog');
   if (await dialog.getByRole('textbox', { name: 'IBAN' }).isVisible()) {
     await dialog.getByLabel('IBAN').fill('DE89370400440532013000');
     await dialog.getByLabel('Bezeichnung').fill('Giro');

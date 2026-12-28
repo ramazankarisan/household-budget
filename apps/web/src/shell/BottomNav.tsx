@@ -1,16 +1,36 @@
+import MenuRounded from '@mui/icons-material/MenuRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Drawer from '@mui/material/Drawer';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LanguageToggle } from '../pages/LanguageToggle';
 import { ThemeToggle } from '../pages/ThemeToggle';
 import { NavItemLink } from './NavItemLink';
 import { type NavItem, useNavItems } from './navItems';
-import { PANEL } from './panel';
+
+/** An icon over its name; the name may take the height it needs when the text is enlarged. */
+const BAR_ITEM = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 0.25,
+  minHeight: 60,
+  height: '100%',
+  boxSizing: 'border-box',
+  minWidth: 0,
+  borderTop: '3px solid transparent',
+  '@media (forced-colors: active)': { borderTopColor: 'Canvas' },
+  typography: 'caption',
+  // Five names share a phone's width: past that they cannot grow.
+  fontSize: 'min(0.875rem, 4.2vw)',
+  fontWeight: 600,
+  lineHeight: 1.2,
+} as const;
 
 /** How many nav items fit on the bar before the rest go into „Mehr“. */
 const ON_BAR = 4;
@@ -24,22 +44,25 @@ function BarItem({
 }) {
   return (
     <NavItemLink item={item} {...(onNavigate === undefined ? {} : { onNavigate })}>
-      {({ isActive, label, count }) => (
+      {({ isActive, label, icon, badge }) => (
         <Box
           sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 0.5,
-            height: 56,
-            typography: 'caption',
-            fontWeight: isActive ? 700 : 500,
-            color: isActive ? 'panel.text' : 'panel.muted',
-            boxShadow: isActive ? 'inset 0 3px 0 currentColor' : 'none',
+            ...BAR_ITEM,
+            color: isActive ? 'text.primary' : 'text.secondary',
+            borderTopColor: isActive ? 'text.primary' : 'transparent',
+            ...(isActive && {
+              '@media (forced-colors: active)': { borderTopColor: 'Highlight' },
+            }),
           }}
         >
-          <span>{label}</span>
-          {count > 0 && <span aria-hidden>{count}</span>}
+          <Box component="span" sx={{ position: 'relative', display: 'flex' }}>
+            {icon}
+            {/* On the icon's shoulder: beside the name there is no room for it. */}
+            <Box component="span" sx={{ position: 'absolute', left: '70%', bottom: '45%' }}>
+              {badge}
+            </Box>
+          </Box>
+          {label}
         </Box>
       )}
     </NavItemLink>
@@ -47,10 +70,10 @@ function BarItem({
 }
 
 /**
- * < 720 px: four items on a bar at the bottom, the rest — and the preferences — in a
- * sheet behind „Mehr“, so nothing the sidebar offers is out of reach on a phone.
+ * < 720 px: four items on a bar at the bottom, the preferences in a
+ * sheet behind „Mehr“, so nothing the header offers is out of reach on a phone.
  */
-export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
+export function BottomNav() {
   const { t } = useTranslation();
   const items = useNavItems();
   const [open, setOpen] = useState(false);
@@ -62,21 +85,19 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
       <Box
         component="nav"
         aria-label={t('common.navLabel')}
-        sx={[
-          PANEL,
-          {
-            position: 'fixed',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: (theme) => theme.zIndex.appBar,
-            display: 'grid',
-            // By their words, and the spare room shared: „Transactions 5“ needs more than „More“.
-            gridAutoFlow: 'column',
-            gridAutoColumns: 'auto',
-            pb: 'env(safe-area-inset-bottom)',
-          },
-        ]}
+        sx={{
+          position: 'fixed',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: (theme) => theme.zIndex.appBar,
+          display: 'grid',
+          gridTemplateColumns: `repeat(${String(ON_BAR + 1)}, minmax(0, 1fr))`,
+          pb: 'env(safe-area-inset-bottom)',
+          backgroundColor: 'background.paper',
+          borderTop: '1px solid',
+          borderColor: 'divider',
+        }}
       >
         {onBar.map((item) => (
           <BarItem key={item.to} item={item} />
@@ -87,14 +108,10 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
           onClick={() => {
             setOpen(true);
           }}
-          sx={{
-            height: 56,
-            typography: 'caption',
-            fontWeight: 500,
-            color: 'panel.muted',
-          }}
+          sx={{ ...BAR_ITEM, color: 'text.secondary' }}
         >
-          <span>{t('common.nav.more')}</span>
+          <MenuRounded fontSize="small" />
+          {t('common.nav.more')}
         </ButtonBase>
       </Box>
       <Drawer
@@ -103,10 +120,12 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
         onClose={() => {
           setOpen(false);
         }}
-        slotProps={{ paper: { sx: { borderRadius: '8px 8px 0 0', p: 2.5 } } }}
+        slotProps={{
+          paper: { 'aria-labelledby': 'more-title', sx: { borderRadius: '8px 8px 0 0', p: 2.5 } },
+        }}
       >
-        <Stack spacing={2} aria-label={t('common.nav.more')}>
-          <Typography variant="h2" component="h2">
+        <Stack spacing={2}>
+          <Typography variant="h2" id="more-title">
             {t('common.nav.more')}
           </Typography>
           {rest.map((item) => (
@@ -118,7 +137,6 @@ export function BottomNav({ extra }: { readonly extra?: ReactNode }) {
               }}
             />
           ))}
-          {extra}
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <LanguageToggle />
             <Box sx={{ flexGrow: 1 }} />

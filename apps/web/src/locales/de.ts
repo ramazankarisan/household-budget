@@ -74,7 +74,9 @@ export const de = {
     accounts: {
       title: 'Konten',
       add: 'Konto anlegen',
-      none: 'Noch kein Konto. Legen Sie eines an, dann importieren Sie seinen CSV-Export.',
+      none: 'Noch kein Konto',
+      noneHint:
+        'Legen Sie Ihr Bankkonto an und importieren Sie dann seinen CSV-Export. Danach sehen Sie hier, was vom Budget übrig ist.',
     },
     month: {
       previous: 'Vorheriger Monat',
@@ -109,7 +111,7 @@ export const de = {
       dropHere: 'Datei loslassen zum Importieren',
       close: 'Schließen',
       uploading: 'Import läuft…',
-      dropHint: 'CSV-Export (Sparkasse, Deutsche Bank) hierher ziehen oder klicken zum Auswählen',
+      dropHint: 'CSV-Export von Sparkasse oder Deutsche Bank hierher ziehen',
       chooseFile: 'CSV-Datei auswählen',
       pickFile: 'Datei auswählen',
       failed: 'Import fehlgeschlagen',
@@ -148,8 +150,12 @@ export const de = {
     search: 'Suche',
     clearSearch: 'Suche löschen',
     resetFilters: 'Filter zurücksetzen',
-    noTransactions: 'Noch keine Umsätze. Importieren Sie einen CSV-Export.',
+    noTransactions: 'Noch keine Umsätze',
+    noTransactionsHint:
+      'Importieren Sie den CSV-Export Ihrer Bank. Bekannte Empfänger sortieren Ihre Regeln danach von selbst ein.',
+    showAll: 'Alle Umsätze zeigen',
     noMatches: 'Keine Umsätze für diese Auswahl.',
+    noMatchesFor: 'Keine Umsätze zu „{{term}}“ in dieser Auswahl.',
     uncategorizedCount: '{{uncategorized}} ohne Kategorie',
     allCategorized: 'Alle kategorisiert',
     /**
@@ -157,51 +163,68 @@ export const de = {
      * doing it again next month. `name` is the payee, the rule's keyword.
      */
     always: {
-      saved: 'Kategorie gesetzt.',
-      offer: 'Immer so: Regel für ‚{{name}}‘ anlegen',
+      saved: '{{name}} ist jetzt {{category}}.',
+      offer: 'Immer so: Regel anlegen',
       created: 'Regel angelegt.',
     },
     columns: {
-      date: 'Datum',
+      date: 'Tag',
       counterparty: 'Empfänger',
-      purpose: 'Zweck',
+      purpose: 'Verwendungszweck',
       category: 'Kategorie',
       amount: 'Betrag',
     },
   },
   rules: {
     newRule: 'Neue Regel',
-    orderHint:
-      'Die erste passende Regel gewinnt. Die Reihenfolge ändern Sie durch Ziehen oder mit den Pfeilen.',
+    orderHint: 'Die erste passende Regel gewinnt. Zum Umordnen ziehen oder die Pfeile nutzen.',
+    orderKeys: 'Alt + ↑ / ↓ geht auch.',
+    /** Read out while a rule is dragged. */
+    drag: {
+      how: 'Leertaste hebt die Regel an, die Pfeiltasten verschieben sie, Leertaste legt sie ab, Escape bricht ab.',
+      start: 'Regel „{{rule}}“ angehoben, Platz {{position}}.',
+      over: 'Regel „{{rule}}“ über Platz {{position}}.',
+      end: 'Regel „{{rule}}“ abgelegt, Platz {{position}}.',
+      cancel: 'Abgebrochen. Regel „{{rule}}“ bleibt auf Platz {{position}}.',
+    },
     moveUp: 'Nach oben',
     moveDown: 'Nach unten',
     dragHandle: 'Ziehen, um zu verschieben',
-    wins: 'gewinnt {{count}}',
     inactive: 'inaktiv',
     willBeRule: 'wird Regel {{position}}',
     previewHint: 'Suchbegriff eingeben, dann steht hier, wie viele Umsätze die Regel trifft.',
     colorLabel: 'Farbe',
     colorN: 'Farbe {{n}}',
     changeColor: 'Farbe ändern',
-    rowCount: '{{count}} Umsätze',
+    rowCount_one: '{{count}} Umsatz',
+    rowCount_other: '{{count}} Umsätze',
+    ruleCount_one: '{{count}} Regel',
+    ruleCount_other: '{{count}} Regeln',
+    budgetCount_one: '{{count}} Budget',
+    budgetCount_other: '{{count}} Budgets',
     categoriesTitle: 'Kategorien',
     categoryName: 'Name',
     addCategory: 'Kategorie anlegen',
     deleteCategory: 'Kategorie löschen',
     undo: 'Rückgängig',
-    noCategories: 'Noch keine Kategorien. Legen Sie eine an, bevor Sie eine Regel schreiben.',
+    noCategories: 'Noch keine Kategorien.',
+    needsCategory: 'Eine Regel ordnet einer Kategorie zu. Legen Sie zuerst eine Kategorie an.',
     rulesTitle: 'Regeln',
+    orderTitle: 'Reihenfolge',
     applyRules: 'Regeln anwenden',
     applying: 'Regeln laufen…',
     /** After a rule is added: rules only run on import or on request, so say so and offer it. */
-    applyOffer: 'Regel angelegt. Sie würde {{count}} ohne Kategorie einsortieren. Jetzt anwenden?',
+    applyOffer_one: 'Regel angelegt. Sie passt auf {{count}} Umsatz ohne Kategorie.',
+    applyOffer_other: 'Regel angelegt. Sie passt auf {{count}} Umsätze ohne Kategorie.',
+    /** After a rule is added that has nothing to sort now. */
+    added: 'Regel angelegt, als Regel {{position}} in der Reihenfolge.',
     applyNow: 'Jetzt anwenden',
     addRule: 'Regel anlegen',
     editRule: 'Regel bearbeiten',
     saveRule: 'Speichern',
     cancel: 'Abbrechen',
     deleteRule: 'Regel löschen',
-    noRules: 'Noch keine Regeln.',
+    noRules: 'Noch keine Regeln. Ohne Regel wählen Sie jede Kategorie von Hand.',
     priority: 'Priorität',
     field: 'Feld',
     operator: 'Operator',
@@ -223,17 +246,24 @@ export const de = {
       endsWith: 'endet mit',
       equals: 'ist',
     },
-    categoryInUse:
-      'Wird noch verwendet: {{rules}} Regeln, {{transactions}} Umsätze, {{budgets}} Budgets.',
+    categoryInUse: 'Nicht gelöscht, wird noch verwendet: {{rules}}, {{transactions}}, {{budgets}}.',
     categoryDeleted: '„{{name}}“ gelöscht',
     ruleDeleted: 'Regel „{{label}}“ gelöscht',
-    applySummary:
-      '{{evaluated}} geprüft · {{assigned}} zugeordnet · {{cleared}} Kategorie entfernt · {{locked}} von Hand gesetzt',
+    applied: {
+      evaluated: '{{count}} geprüft',
+      unchanged: 'keine Änderung',
+      assigned: '{{count}} zugeordnet',
+      cleared: '{{count}} Kategorie entfernt',
+      locked: '{{count}} von Hand gesetzt',
+    },
   },
   imports: {
-    empty: 'Noch nichts importiert.',
-    counts:
-      '{{imported}} neu · {{skipped}} übersprungen · {{restored}} wiederhergestellt · {{failed}} fehlerhaft',
+    empty: 'Noch nichts importiert',
+    emptyHint: 'Hier steht dann jede Datei mit Datum und der Zahl der neuen Umsätze.',
+    imported: '{{count}} neu',
+    skipped: '{{count}} übersprungen',
+    restored: '{{count}} wiederhergestellt',
+    failed: '{{count}} fehlerhaft',
     listLabel: 'Bisherige Importe',
     /** Removes the upload's rows; the upload stays listed, marked `removedMark`. */
     remove: 'Entfernen',
@@ -250,34 +280,47 @@ export const de = {
   rulePreview: {
     ruleIf: 'Wenn',
     ruleThen: 'dann',
-    preview: 'trifft {{matches}} · {{uncategorized}} ohne Kategorie',
-    previewLocked: '{{count}} von Hand gesetzt, bleiben',
-    previewClaimed: '{{count}} gewinnt schon eine frühere Regel',
+    preview: '{{matches}} passen, {{uncategorized}} davon ohne Kategorie',
+    previewLocked: '{{count}} von Hand gesetzt, unverändert',
+    /** Every match goes to an earlier rule: this one would only stand in the list. */
+    neverWins: 'Greift nicht: für alle passenden Umsätze gilt schon eine frühere Regel.',
+    previewClaimed: 'für {{count}} gilt schon eine frühere Regel',
   },
   overview: {
     pendingNotCounted: '{{amount}} vorgemerkt, nicht mitgezählt',
     /** The pace, for the running month: two shares side by side say who is ahead. */
-    pace: 'Das sind {{percent}} % des Budgets nach {{elapsed}} % des Monats.',
-    share: 'Das sind {{percent}} % des Budgets.',
+    pace: '{{percent}} % des Budgets nach {{elapsed}} % des Monats',
+    share: '{{percent}} % des Budgets',
+    /** The month's tag, by what its price says. */
+    leftIn: 'Übrig im {{month}}',
+    overIn: 'Über dem Budget im {{month}}',
+    spentIn: 'Ausgegeben im {{month}}',
+    /** Which categories are over, below the price. */
+    noneOver: 'Kein Budget überschritten',
+    /** Over in total, though no single budget is: what has no budget made it so. */
+    unbudgeted: '{{amount}} ohne Budget ausgegeben',
+    namedOver: '{{names}} über dem Budget',
+    countOver: '{{count}} Kategorien über dem Budget',
+    of: 'von',
     byCategory: 'Budgets nach Kategorie',
     edit: 'Budgets bearbeiten',
+    editShort: 'Bearbeiten',
+    /** The same button in a month that has none yet. */
+    setBudgets: 'Budgets setzen',
     done: 'Fertig',
     noBudget: 'kein Budget',
-    /** How to read the bands. */
-    keyWidth: 'Volle Breite: Budget',
-    keyToday: 'Strich: heute, Tag {{day}} von {{days}}',
+    /** How to read the bars. */
+    today: 'Heute',
     keyPending: 'Schraffiert: vorgemerkt',
     income: 'Einnahmen',
     incomeAndSurplus: 'Einnahmen und Saldo',
     surplus: 'Saldo ohne Vorgemerktes',
-    trend: 'Verlauf',
-    average: 'Durchschnitt',
+    trend: 'Letzte sechs Monate',
+    average: 'im Schnitt {{amount}}',
     topSpends: 'Größte Ausgaben',
-    toSort: 'Ohne Kategorie: {{count}}',
-    toSortMonth: 'im {{month}}',
-    toSortMonthOfTotal: 'im {{month}} · {{total}} insgesamt',
-    monthSorted: '{{month}}: alles kategorisiert',
-    toSortElsewhere: 'noch {{count}} in anderen Monaten',
+    toSort_one: '{{count}} Umsatz ohne Kategorie',
+    toSort_other: '{{count}} Umsätze ohne Kategorie',
+    toSortElsewhere: '{{count}} ohne Kategorie in anderen Monaten',
     allSorted: 'Alles kategorisiert',
     showUncategorized: 'Anzeigen',
     barLabel: '{{name}}: {{spent}} von {{limit}}, {{remaining}}',
@@ -296,7 +339,7 @@ export const de = {
     over: 'über',
     left: 'übrig',
     /** The month total when nothing in the month is budgeted. */
-    noBudgets: 'kein Budget gesetzt',
+    noBudgets: 'Kein Budget gesetzt',
     /** What the uncategorized row's button does, for its title. */
     showUncategorized: 'Umsätze ohne Kategorie in diesem Monat zeigen',
     /** The chart's caption, and its accessible name. */
@@ -354,7 +397,8 @@ export const de = {
     /** A coded refusal this UI has no sentence for — the code is still worth quoting. */
     unknownApi: 'Anfrage abgelehnt ({{code}})',
     /** No code at all: the network, or a server error. The detail is the browser's or the server's. */
-    requestFailed: 'Anfrage fehlgeschlagen: {{detail}}',
+    requestFailed:
+      'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. ({{detail}})',
     /** A page threw while rendering; the shell around it still stands. */
     crash: {
       message: 'Diese Seite konnte nicht angezeigt werden. Ihre Daten sind unverändert.',

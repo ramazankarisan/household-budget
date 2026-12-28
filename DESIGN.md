@@ -1,8 +1,8 @@
 # DESIGN.md
 
-The design rules for `apps/web`. Read before building or changing any UI. The look is
-called **Register**; why it is this and what it replaced is in
-[plan 13](docs/plans/13-register-redesign.md). This file is the rulebook.
+The design rules for `apps/web`. Read before building or changing any UI. The look is called
+**Price tag**: the month's answer is set like the price on a shelf label. Why it is this and what
+it replaced is in [plan 14](docs/plans/14-price-tag-redesign.md). This file is the rulebook.
 
 Rules are written as **MUST** (a reviewer blocks on it), **SHOULD** (deviate only with a reason
 in the PR), and **AVOID**.
@@ -15,15 +15,15 @@ in the PR), and **AVOID**.
    going", "what still needs sorting" — as a sentence or a large number, then the detail.
 2. **Numbers are the interface.** Amounts are the most-read thing in the app. They get the best
    typography, the most consistent alignment, and never wrap.
-3. **Colour is the category.** The page is white (or near-black) with dark ink; the only large
-   colours on it are categories, and a category is the same colour on every page. Red is for
-   _over budget_ and _errors_ — never for ordinary spending.
+3. **Colour has three jobs.** Yellow is "look here": what is left, and what still needs sorting.
+   Red is over budget and errors, never ordinary spending. Ink is everything else. A category's
+   colour is a small swatch beside its name.
 4. **Honest about uncertainty.** Vorgemerkt is shown, labelled and never silently summed. Data
    still loading is shown as loading, not as zero or empty.
 5. **Fast hands.** The frequent tasks — sorting transactions, stepping months, searching — work
    from the keyboard.
-6. **No furniture.** No cards, pills, avatars, dots, badges or icon tiles. A section is a
-   heading and its content; a list is rows with a hairline or a 3 px gap between them.
+6. **No furniture.** White panels on a grey page hold what belongs together, and hairlines part
+   their rows. No icon tiles, avatars, decorative charts, or panels inside panels.
 7. **Local and quiet.** No external fonts, CDNs, analytics or remote images. Everything ships in
    the bundle.
 
@@ -37,79 +37,73 @@ contain hex, `rgb()` or pixel font sizes; they use palette paths (`text.secondar
 
 ### 2.1 Colour — semantic roles
 
-| Role                     | Light                 | Dark                  | Use                                                   |
-| ------------------------ | --------------------- | --------------------- | ----------------------------------------------------- |
-| `background.default`     | `#FFFFFF`             | `#1C151B`             | The page                                              |
-| `background.paper`       | `#FFFFFF`             | `#271D25`             | Menus, dialogs, the phone's sheet                     |
-| `background.subtle`      | `#F5F1F5`             | `#2C212A`             | Rows without a category, the demo strip               |
-| `divider`                | `#E6E0E6`             | `#3A2D38`             | Hairlines (decorative, below 3:1)                     |
-| `border.strong`          | `#8F8694`             | `#8B7C88`             | Input outlines, dashed tabs (≥ 3:1)                   |
-| `text.primary`           | `#221A26`             | `#F6EFF5`             | Body, amounts                                         |
-| `text.secondary`         | `#665C6B`             | `#B9ABB7`             | Purpose line, labels, captions, placeholders          |
-| `primary`                | `#4B2247`             | `#F0B7DC`             | Buttons, links, focus                                 |
-| `panel.main`             | `#35172F`             | `#4A2444`             | The plum panel: sidebar, rail, phone header and bar   |
-| `panel.text` / `.muted`  | `#FFFFFF` / `#D7C3D2` | `#FFFFFF` / `#E0CBDB` | On the panel                                          |
-| `panel.bar` / `.track`   | `#B98AAE` / `#4A2C44` | `#C99ABD` / `#64395D` | The month bars                                        |
-| `status.income`          | `#1C6B3C`             | `#7FD39A`             | Positive amounts (money in)                           |
-| `status.over`            | `#A3101C`             | `#FF9C93`             | Over budget on the page, errors                       |
-| `status.pending`         | `#4D4A7D`             | `#B9B5EC`             | The word „vorgemerkt" on the page                     |
-| `stock.ink`              | `#221A26`             | `#221A26`             | Everything printed on a category colour, both schemes |
-| `stock.over` / `.onOver` | `#8C0A15` / `#FFFFFF` | same                  | Over budget on a band                                 |
+| Role                         | Light                 | Dark                  | Use                                                  |
+| ---------------------------- | --------------------- | --------------------- | ---------------------------------------------------- |
+| `background.default`         | `#E4E7E9`             | `#141618`             | The page                                             |
+| `background.paper`           | `#FFFFFF`             | `#262B30`             | Header, panels, dialogs, inputs                      |
+| `background.subtle`          | `#F1F3F4`             | `#2F353B`             | A rule being dragged; menus in the dark              |
+| `divider`                    | `#CBD0D4`             | `#3A4147`             | Hairlines (decorative, below 3:1)                    |
+| `border.strong`              | `#777E84`             | `#7B848C`             | Input and button outlines, key hints (≥ 3:1)         |
+| `text.primary`               | `#16181B`             | `#F3F4F5`             | Body, amounts, spent on a bar                        |
+| `text.secondary`             | `#596067`             | `#A5ADB4`             | Purpose, captions, figures behind a price            |
+| `primary`                    | `#16181B`             | `#F3F4F5`             | Filled buttons, focus, the line under the page shown |
+| `primary.soft`               | `#DFE3E6`             | `#454D54`             | Hover and the chosen one of a pair                   |
+| `accent.main` / `.ink`       | `#FFDB00` / `#16181B` | `#F2CF00` / `#16181B` | The month's tag and what still needs sorting         |
+| `status.income`              | `#17693A`             | `#7BD497`             | Positive amounts (money in)                          |
+| `status.over`                | `#C2102F`             | `#FF8390`             | Over budget, errors                                  |
+| `status.over.field` / `.ink` | `#C2102F` / `#FFFFFF` | `#C4283F` / `#FFFFFF` | The month's tag once it is over                      |
+| `status.pending`             | `#596067`             | `#A5ADB4`             | The word „vorgemerkt"                                |
+| `bar.track` / `.past`        | `#CCD2D7` / `#7A8288` | `#4B545C` / `#626B73` | What is left of a limit; the months not shown        |
 
 - Text MUST meet WCAG 2.2 AA on what it stands on: 4.5:1 for body, 3:1 for large text
   (≥ 18.66 px bold / 24 px) and for non-text UI (focus ring, input borders).
-- `primary` and `status.*` MUST NOT be text on a category colour: `stock.ink` is, and an error
-  message there gets a `background.default` plate.
+- Yellow MUST NOT mean anything but "look here", and MUST NOT be text. Where every row would carry
+  it, as in the list of unsorted rows, only the row under the pointer or the focus does.
+- A month without budgets has nothing left over to say, so its tag is `background.paper`.
+- The two schemes are each chosen by hand. The tag stays yellow in both.
 - Set a colour through `sx` or as `color="textSecondary"`. MUI's `Typography` ignores
   `color="text.secondary"` without a word.
+- Forced colours take grounds away. Anything drawn only with a ground (bars, swatches, the line
+  under the page shown) MUST bring its own under `@media (forced-colors: active)`.
 
 ### 2.2 Colour — categories
 
 Every category has one colour from this fixed palette, assigned in creation order and changeable
-by the user. Stored as the index (`0`–`7`), never as a hex. One set for both schemes: it is card
-stock, printed on with the same dark ink day and night.
+by the user. Stored as the index (`0`–`7`), never as a hex. One set for both schemes.
 
 | #   | Name   | Colour    |
 | --- | ------ | --------- |
-| 0   | Blue   | `#8FB4F2` |
-| 1   | Orange | `#F79F79` |
-| 2   | Aqua   | `#78D2BC` |
-| 3   | Yellow | `#F3C94F` |
-| 4   | Pink   | `#F2A0C4` |
-| 5   | Green  | `#A9CF6C` |
-| 6   | Violet | `#B9A6EE` |
-| 7   | Brown  | `#D3A87C` |
+| 0   | Blue   | `#5B8DD6` |
+| 1   | Orange | `#E08A4F` |
+| 2   | Aqua   | `#3FA796` |
+| 3   | Yellow | `#C9A227` |
+| 4   | Pink   | `#D676A6` |
+| 5   | Green  | `#84AB45` |
+| 6   | Violet | `#9A7FD1` |
+| 7   | Brown  | `#A9745B` |
 
-Run through the `dataviz` skill's `validate_palette.js` (adjacent pairs): CVD ΔE 9.0,
-normal-vision ΔE 16.5, both passing. It fails the skill's lightness and chroma bands and sits below
-3:1 on white, on purpose: those are limits for thin marks on a page, and these are fields with
-text on them (`stock.ink` on every one ≥ 7.5:1). The next rule is what makes that safe.
-
-- A category colour MUST always appear **with the category name**. It is an index for the eye,
-  not information on its own.
+- A category colour MUST always appear **with the category name**, as a swatch of 10 to 12 px.
+  Never as a band, a tab, a tint or a bar. Only the colour picker shows it alone, larger and
+  outlined.
 - Category colours MUST NOT be used for status.
-- Its three strengths: full (tab, tag, spent), 34 % into the page (unspent; 75 % in the dark, so
-  the same ink stays readable) and 14 % (a ledger row).
-- „Ohne Kategorie" has no palette colour: it is a dashed outline.
-- Run the palette through the validator before changing any value.
+- „Ohne Kategorie" has no palette colour. Where it can be set, it is a button „Kategorie wählen".
 
 ### 2.3 Typography
 
-One family, bundled via `@fontsource` (local means local: no font CDN at runtime): **Familjen
-Grotesk**, 400/500/600/700, with tabular figures. Hierarchy is size and weight, nothing else.
-Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
+Two cuts of one family, bundled via `@fontsource` (local means local: no font CDN at runtime):
+**Sofia Sans** for everything, with tabular figures, and **Sofia Sans Extra Condensed** 800 for
+prices only. Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 
-| Token     | Size  | Weight | Use                                                           |
-| --------- | ----- | ------ | ------------------------------------------------------------- |
-| `display` | 58 px | 700    | The one answer on Überblick (44 px on a phone)                |
-| `h1`      | 34 px | 700    | Page title; the word beside the answer                        |
-| `h2`      | 19 px | 700    | Section titles; Überblick's own title, since its answer leads |
-| `h3`      | 16 px | 700    | Day headers                                                   |
-| `h6`      | 18 px | 700    | Nav, and the names and results on the bands                   |
-| `body1`   | 16 px | 400    | Default                                                       |
-| `body2`   | 15 px | 400    | Purpose line, hints                                           |
-| `caption` | 14 px | 400    | Keys, month labels. Nothing meaningful is smaller.            |
+| Token              | Size     | Weight | Use                                                               |
+| ------------------ | -------- | ------ | ----------------------------------------------------------------- |
+| `price`            | variable | 800    | `PriceTag` only: the month's tag (up to 196 px) and a row (54 px) |
+| `h1`               | 28 px    | 800    | Page title                                                        |
+| `h2`               | 20 px    | 800    | Section titles, dialog titles                                     |
+| `h3`               | 16 px    | 700    | Titles inside a panel                                             |
+| `body1`            | 16 px    | 400    | Default; names and amounts at 600                                 |
+| `body2`, `caption` | 14 px    | 400    | What supports the text beside it. Nothing meaningful is smaller   |
 
+- Sizes are in rem and breakpoints in em, so enlarged text gets the narrower layout.
 - Amounts, counts, dates and percentages are `tabular-nums` (the theme sets it on `body`; do not
   override it off).
 - Amounts MUST NOT wrap (`white-space: nowrap`) and MUST be right-aligned in columns.
@@ -120,11 +114,10 @@ Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 ### 2.4 Space, radius, elevation
 
 - Spacing is a 4 px grid: `0.5 1 1.5 2 3 4 6 8` in theme units (`theme.spacing(1) = 8px`).
-- Radius: `8` for inputs, buttons, menus and the panel's tabs; `4` for category tags, swatches and
-  bars; `0` for anything that runs to an edge (bands, ledger rows).
-- Only overlays (menus, dialogs, snackbars) get a shadow.
-- Row height: 62 px for a band (66 px on a phone), 48 px for a ledger row (60 px), 44 px for a line
-  in a list. Touch targets ≥ 40 px where the pointer is coarse.
+- Radius: `8` for panels and the tag, `6` for inputs and buttons, `2` to `4` for swatches and bars.
+- Only overlays (menus, dialogs, snackbars) get a shadow; in the dark they get an outline too.
+- Row height: 68 px for a budget, 44 px for a transaction, 56 px for a rule. Touch targets ≥ 44 px
+  where the pointer is coarse.
 
 ### 2.5 Motion
 
@@ -137,14 +130,16 @@ Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 
 ## 3. Layout
 
-- **App shell.** ≥ 1024 px: the plum panel, 288 px: name, nav, the last six months, accounts and
-  preferences. 720–1023 px: a 96 px rail of labelled icons, and the months across the top of the
-  pages that show one. < 720 px: the same strip with the app's name, and a bar at the bottom.
-- **The chosen page is a register tab**: page-coloured, running from the panel into the page.
-- **Content width.** None: bands and ledger rows run from edge to edge (`BLEED`), and their text
-  keeps the page's gutter (`GUTTER`, 32 px, 20 px on a phone; both in `shell/layout.ts`). Prose
-  keeps its own measure.
-- A `Stack` with `spacing` resets its children's margins, so a bleeding child needs a box around it.
+- **App shell.** One header holds the app's name, the pages, the month, language and scheme, and
+  „Importieren". One row from 1200 px, where it stays in view; two rows below; under 720 px the
+  pages move to a bar at the bottom, and language and scheme behind „Mehr".
+- **The page shown is underlined** in ink, in the header as on the bar.
+- **Content width.** Up to 1600 px, with a gutter of 40, 24 or 16 px (`GUTTER`, `PAGE_WIDTH` in
+  `shell/layout.ts`). Prose keeps its own measure.
+- **Überblick** is the tag with the month's largest spending and income under it on the left, the
+  budgets with the six months under them on the right; from 720 to 1199 px the tag has the notes
+  beside it.
+- Columns that must line up share one grid (`subgrid`), not guessed widths.
 - **One month for the app.** The selected month lives in the URL (`?m=YYYY-MM`) and every page
   reads it. A page MUST NOT keep its own month state that disagrees with the shell.
 
@@ -162,8 +157,9 @@ Fallback: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
   word alone), and MUST NOT be summed into a booked total. In bars it is a hatched segment
   after the solid booked segment.
 - **Over budget** is colour **and** word **and** accessible name: `status.over`, „über", and the
-  band's
-  `aria-label`. Close to the limit has no colour of its own: the band is nearly full, and says so.
+  bar's `aria-label`. Close to the limit has no colour of its own: the bar is nearly full.
+- **A price** (`PriceTag`) is for the one number a tag or a row is about, which is what is left.
+  Every other amount is an `AmountText`.
 - Loading numbers show a skeleton or `…` with an accessible label — never `0,00 €` and never
   an empty input that invites typing over a stored value.
 
@@ -176,39 +172,41 @@ in `apps/web/src/shell/`. A page SHOULD NOT restyle an MUI primitive inline when
 exists. The last column says where each one lives, or that it is a pattern rather than a
 component.
 
-| Component         | Contract                                                                                                                                                     | Lives in                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| `AppShell`        | Panel, rail or bottom bar, and the content slot. Owns the global drop target.                                                                                | `shell/AppShell.tsx`               |
-| `MonthBars`       | The last six months as bars, each a link to its month. Stays put when one is chosen.                                                                         | `shell/MonthBars.tsx`              |
-| `MonthStepper`    | `‹ September 2025 ›` with a menu on the label. `[` and `]` step months. Reads/writes `?m=`.                                                                  | `shell/MonthStepper.tsx`           |
-| `AmountText`      | Formats cents, tabular, nowrap; `tone="auto"` colours income.                                                                                                | `ui/`                              |
-| `BudgetRows`      | One band per category: name, spent / limit, what is left. Two ticks per band mark today, never a line through the words.                                     | `pages/overview/BudgetRows.tsx`    |
-| `BudgetBar`       | The band's ground. Full width = the limit; booked solid, vorgemerkt hatched, overspend a `stock.over` block from the right at the same scale, up to a third. | `ui/`                              |
-| `Ledger`          | Rows by day: category tab from the page's edge, name, purpose, amount, on a 14 % tint.                                                                       | `pages/transactions/Ledger.tsx`    |
-| `CategoryPill`    | The category's name printed on its colour. The clickable variant opens `CategoryMenu`; the ledger grows it into a tab. Uncategorized = dashed outline.       | `ui/`                              |
-| `CategorySwatch`  | A 14 px square of the colour, always beside the name.                                                                                                        | `ui/CategoryPill.tsx`              |
-| `CategoryMenu`    | Searchable list, number-key shortcuts, "Neue Kategorie…" at the end.                                                                                         | `ui/`                              |
-| `RuleSentence`    | „Wenn _Feld_ _Operator_ „Wert“ dann _Kategorie_“ with match count. Editable in place.                                                                        | `ui/`                              |
-| `StatusIcon`      | `pending` (schedule), `locked` (lock), `income` (south-west arrow), `clear` (cross).                                                                         | `ui/`                              |
-| `EmptyState`      | One sentence, one primary action. No illustrations.                                                                                                          | `ui/`                              |
-| `DelayedSkeleton` | Skeleton rows that appear only if loading outlasts a short delay, with an accessible label.                                                                  | `ui/`                              |
-| Inline alert      | MUI `Alert`, placed next to the thing that failed, worded by `describeFailure`.                                                                              | pattern — used inline on each page |
-| Undo snackbar     | Every destructive action: act immediately, offer „Rückgängig" for 6 s. Sits in the page's column, never over the panel.                                      | pattern — on Regeln and Importe    |
-| `DropOverlay`     | Full-window overlay while a file is dragged over the app; asks for the account if more than one.                                                             | `ui/`                              |
-| `KeyHint`         | Small `kbd` showing a shortcut next to its action. Hidden where there is no keyboard to hover with.                                                          | `ui/`                              |
+| Component              | Contract                                                                                                                                                | Lives in                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `AppShell`             | Header, bottom bar and the content slot. Owns the global drop target.                                                                                   | `shell/AppShell.tsx`               |
+| `MonthStepper`         | `‹ September 2025 ›` with a menu on the label. `[` and `]` step months. Reads/writes `?m=`.                                                             | `shell/MonthStepper.tsx`           |
+| `AccountsList`         | The accounts and the way to add one, on Importe.                                                                                                        | `shell/AccountsList.tsx`           |
+| `Hero`                 | The month's tag: what is left as a price, then how it came about. Yellow, red once over, plain without budgets.                                         | `pages/overview/Hero.tsx`          |
+| `PriceTag`             | Large euros, raised cents, small €. Read out as one amount.                                                                                             | `ui/`                              |
+| `BudgetRows`           | One row per category: name, price, bar, spent of limit. The order holds while budgets are edited.                                                       | `pages/overview/BudgetRows.tsx`    |
+| `BudgetBar`            | The track is the limit, at the same place in every row; booked solid, vorgemerkt hatched, overspend sticking out in red. Today is one mark, named once. | `ui/`                              |
+| `MonthBars`            | The last six months as bars, each a link to its month. Stays put when one is chosen.                                                                    | `pages/overview/MonthBars.tsx`     |
+| `Ledger`               | One panel, days with their date said once, columns named at the top. A row without a category asks for one.                                             | `pages/transactions/Ledger.tsx`    |
+| `CategoryPill`         | Swatch and name. The clickable variant opens `CategoryMenu`.                                                                                            | `ui/`                              |
+| `CategoryMenu`         | Searchable list, "Neue Kategorie…" at the end. Number keys pick once the list has the focus, and are only shown then.                                   | `ui/`                              |
+| `RuleSentence`         | „Wenn _Feld_ _Operator_ „Wert“ dann _Kategorie_“ with match count. Editable in place.                                                                   | `ui/`                              |
+| `StatusIcon`           | `pending` (schedule), `locked` (lock), `clear` (cross).                                                                                                 | `ui/`                              |
+| `EmptyState`           | What is missing, what comes of doing it, one action. No illustrations.                                                                                  | `ui/`                              |
+| `DelayedSkeleton`      | Skeleton rows that appear only if loading outlasts a short delay, with an accessible label.                                                             | `ui/`                              |
+| `useFocusAfterRemoval` | Acting on a row that then goes: the next row's button takes the focus.                                                                                  | `ui/`                              |
+| `PANEL`                | The white ground, its radius and its padding, as `sx`.                                                                                                  | `ui/panel.ts`                      |
+| Inline alert           | MUI `Alert`, placed next to the thing that failed, worded by `describeFailure`.                                                                         | pattern — used inline on each page |
+| Undo snackbar          | Every destructive action: act immediately, offer „Rückgängig" for 6 s.                                                                                  | pattern — on Regeln and Importe    |
+| `DropOverlay`          | Full-window overlay while a file is dragged over the app; asks for the account if more than one.                                                        | `ui/`                              |
+| `KeyHint`              | Small `kbd` showing a shortcut next to its action. Hidden where there is no keyboard to hover with.                                                     | `ui/`                              |
 
 - **No emoji as UI.** `⏳ 🔒 ⚠ ✕` are replaced by `@mui/icons-material` Rounded icons at
   `1.125em`, `aria-hidden` when a word next to them already says it, labelled otherwise.
-- **Buttons.** One `contained` primary per view; with page actions beside it, „Importieren" is
-  outlined. Lesser actions are underlined text without a box around it. Buttons carry words, not
-  icons with words. Destructive actions are neutral and always undoable. Labels are verbs:
-  „Importieren", „Regel anlegen", not „OK".
-- **Icon buttons in a row** (rules) are quiet until the row is hovered or focused, and always
-  visible on touch.
+- **Buttons.** Filled ink for the step a view is about, filled yellow for sorting, outlined for the
+  rest, plain text for the quietest. Never underlined text as an action. Destructive actions are
+  neutral and always undoable. Labels are verbs: „Importieren", „Regel anlegen", not „OK".
+- **Icon buttons in a row** (rules): edit and delete always show; the arrows come with hover or
+  focus in the place of the count, and always show on touch.
+- **While something is saved, a control is `aria-disabled` or read-only, not `disabled`**, which
+  would drop the keyboard's place.
 - **Inputs.** `outlined`, `size="small"` in toolbars, labels above on forms. Validation messages
   under the field, worded from `locales/`.
-- A list of things to read, transactions, is a ledger: day groups, a coloured tab, name, purpose,
-  amount.
 
 ---
 
@@ -240,16 +238,15 @@ component.
 ## 8. Accessibility
 
 - WCAG 2.2 AA is the floor. Contrast as in §2.1.
-- Visible focus on every interactive element: 2 px `primary` outline, 2 px offset. On the
-  panel the ring is `panel.text`, on its page-coloured tab `text.primary`. Never `outline: none`
-  without a replacement.
+- Visible focus on every interactive element: 2 px `primary` outline, 2 px offset. Never
+  `outline: none` without a replacement.
 - Everything reachable by keyboard in DOM order. Shortcuts are additive, shown with `KeyHint`,
   and never the only way to do something. Single-key shortcuts are off while a text field has
   focus.
 - Colour is never the only carrier: over = word, category = name, income = `+`, vorgemerkt =
   word or labelled icon.
 - Icon-only buttons MUST have an `aria-label` from `locales/`.
-- Landmarks: `nav` for the sidebar, `main` for content, one `h1` per page.
+- Landmarks: `nav` for the pages, `main` for content, one `h1` per page.
 
 ---
 
@@ -268,12 +265,13 @@ component.
 
 ## 10. Implementation notes
 
-- Fonts: `@fontsource/familjen-grotesk` (400/500/600/700), imported once in `theme.ts`.
+- Fonts: `@fontsource-variable/sofia-sans` and `@fontsource/sofia-sans-extra-condensed` (800),
+  imported once in `theme.ts`.
 - `theme.ts` uses `createTheme({ colorSchemes: { light: { palette }, dark: { palette } } })` with
   the §2 palette — **not** `cssVariables: true`, which with both schemes defaults the selector to
   `'media'` and ignores the user's stored choice (`mui-mode`). Component overrides live there too:
-  underlined text buttons, the square switch, the snackbar's place, coarse-pointer targets.
-- Custom palette keys (`status`, `category`, `stock`, `panel`, `border`) are declared by module
+  the square switch, the snackbar's place, alert grounds, coarse-pointer targets.
+- Custom palette keys (`status`, `category`, `accent`, `bar`, `border`) are declared by module
   augmentation in `mui-theme.d.ts` so `sx={{ color: 'status.over.main' }}` typechecks.
 - Shared components go in `apps/web/src/ui/`, the app shell (nav, top bar, month stepper,
   shortcuts) in `apps/web/src/shell/`, page-specific pieces in `pages/`.
@@ -285,7 +283,7 @@ component.
 - [ ] No hex, rgb or px font sizes in `pages/` or `ui/`
 - [ ] Amounts: `AmountText` / `formatAmount`, tabular, right-aligned, no wrap
 - [ ] Red only for over budget and errors
-- [ ] No card, pill, dot, badge or icon tile added; colour is a category
+- [ ] Yellow only for "look here"; category colour only as a swatch beside its name
 - [ ] Vorgemerkt labelled and not summed
 - [ ] No emoji; icons labelled or hidden correctly
 - [ ] Sentence case; text from `locales/`, both languages present

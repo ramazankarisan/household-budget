@@ -2,6 +2,10 @@ import { type Locale } from './locales/messages';
 
 const CURRENCY = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
+const WHOLE_EUROS = new Intl.NumberFormat('de-DE', {
+  maximumFractionDigits: 0,
+});
+
 // The default de-DE date format is 22.9.2025, unpadded. A statement lines up or it does not.
 const DATE = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -16,6 +20,11 @@ const DATE = new Intl.DateTimeFormat('de-DE', {
  */
 export function formatAmount(cents: number): string {
   return CURRENCY.format(cents / 100);
+}
+
+/** `-832,90 €` with the hyphen set as the minus it stands for: as wide as a plus. */
+export function formatMinus(cents: number): string {
+  return formatAmount(cents).replace('-', '−');
 }
 
 /**
@@ -80,4 +89,23 @@ export function formatShortMonth(month: string, locale: Locale = 'de'): string {
   }
   const [year, monthNumber] = month.split('-').map(Number);
   return SHORT_MONTH[locale].format(new Date(year ?? 1970, (monthNumber ?? 1) - 1, 1));
+}
+
+const MONTH_NAME: Record<Locale, Intl.DateTimeFormat> = {
+  de: new Intl.DateTimeFormat('de-DE', { month: 'long' }),
+  en: new Intl.DateTimeFormat('en-GB', { month: 'long' }),
+};
+
+/** `'2025-09'` to `September`, where the year stands close by. */
+export function formatMonthName(month: string, locale: Locale = 'de'): string {
+  if (!MONTH_KEY.test(month)) {
+    return month;
+  }
+  const [year, monthNumber] = month.split('-').map(Number);
+  return MONTH_NAME[locale].format(new Date(year ?? 1970, (monthNumber ?? 1) - 1, 1));
+}
+
+/** `196210` to `1.962`: over a bar, where the cents are noise and the unit is said beside. */
+export function formatEuros(cents: number): string {
+  return WHOLE_EUROS.format(cents / 100);
 }

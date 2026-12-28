@@ -174,7 +174,7 @@ describe('TransactionsPage, the ledger', () => {
     expect(days).toEqual(['Donnerstag, 18. September 2025', 'Montag, 15. September 2025']);
     expect(
       screen.getByRole('region', { name: 'Donnerstag, 18. September 2025' }),
-    ).toHaveTextContent(/Ausgaben -104,02\s€/u);
+    ).toHaveTextContent(/Ausgaben −104,02\s€/u);
     expect(within(rowOf('Arbeitgeber') as HTMLElement).getByText(/\+3\.240,00/u)).toBeVisible();
   });
 
@@ -189,14 +189,17 @@ describe('TransactionsPage, the ledger', () => {
   it('sets a category from the pill, holds the row until the server answers, then locks it', async () => {
     await withRows([SEPTEMBER]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
 
     await waitFor(() => {
       expect(writes).toHaveLength(1);
     });
     expect(writes[0]).toMatchObject({ transactionId: 't-1', categoryId: 'cat-wohnen' });
-    expect(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Kategorie wählen' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     writes[0]?.resolve({
       ...SEPTEMBER,
@@ -207,13 +210,15 @@ describe('TransactionsPage, the ledger', () => {
     expect(
       await screen.findByRole('img', { name: 'von Hand gesetzt — Regeln ändern das nicht' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kategorie: Wohnen' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Kategorie: Wohnen' })).not.toHaveAttribute(
+      'aria-disabled',
+    );
   });
 
   it('says so when the write is refused, and gives the row back', async () => {
     await withRows([SEPTEMBER]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -221,10 +226,14 @@ describe('TransactionsPage, the ledger', () => {
     writes[0]?.reject(new Error('Kategorie nicht gefunden'));
 
     expect(
-      await screen.findByText('Anfrage fehlgeschlagen: Kategorie nicht gefunden'),
+      await screen.findByText(
+        'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (Kategorie nicht gefunden)',
+      ),
     ).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Kategorie wählen' })).not.toHaveAttribute(
+        'aria-disabled',
+      );
     });
   });
 });
@@ -239,7 +248,7 @@ describe('TransactionsPage, „Immer so“', () => {
     fireEvent.click(
       within(screen.getAllByRole('listitem', { name: 'REWE Markt' })[0] as HTMLElement).getByRole(
         'button',
-        { name: 'Kategorie: Ohne Kategorie' },
+        { name: 'Kategorie wählen' },
       ),
     );
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
@@ -255,10 +264,8 @@ describe('TransactionsPage, „Immer so“', () => {
     await withRows([REWE, REWE_AGAIN]);
     await pickWohnen();
 
-    expect(await screen.findByText('Kategorie gesetzt.')).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Immer so: Regel für ‚REWE Markt‘ anlegen' }),
-    );
+    expect(await screen.findByText('REWE Markt ist jetzt Wohnen.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Immer so: Regel anlegen' }));
 
     await waitFor(() => {
       expect(createRule).toHaveBeenCalledTimes(1);
@@ -273,9 +280,7 @@ describe('TransactionsPage, „Immer so“', () => {
     });
     // The other REWE row is still without a category: the run would sort it.
     expect(
-      await screen.findByText(
-        'Regel angelegt. Sie würde 1 ohne Kategorie einsortieren. Jetzt anwenden?',
-      ),
+      await screen.findByText('Regel angelegt. Sie passt auf 1 Umsatz ohne Kategorie.'),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Jetzt anwenden' }));
@@ -287,9 +292,7 @@ describe('TransactionsPage, „Immer so“', () => {
     await withRows([REWE]);
     await pickWohnen();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Immer so: Regel für ‚REWE Markt‘ anlegen' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Immer so: Regel anlegen' }));
 
     expect(await screen.findByText('Regel angelegt.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Jetzt anwenden' })).toBeNull();
@@ -311,13 +314,13 @@ describe('TransactionsPage, „Immer so“', () => {
     await pickWohnen();
 
     expect(await screen.findByRole('img', { name: /^von Hand gesetzt/ })).toBeInTheDocument();
-    expect(screen.queryByText('Kategorie gesetzt.')).toBeNull();
+    expect(screen.queryByText('REWE Markt ist jetzt Wohnen.')).toBeNull();
   });
 
   it('offers nothing when the write is refused', async () => {
     await withRows([REWE]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -327,7 +330,7 @@ describe('TransactionsPage, „Immer so“', () => {
     });
 
     expect(await screen.findByText(/Kategorie nicht gefunden/)).toBeInTheDocument();
-    expect(screen.queryByText('Kategorie gesetzt.')).toBeNull();
+    expect(screen.queryByText('REWE Markt ist jetzt Wohnen.')).toBeNull();
   });
 });
 
@@ -390,7 +393,7 @@ describe('TransactionsPage, narrowing', () => {
       expect(rowOf('REWE Filiale 7')).toBeNull();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kategorie: Ohne Kategorie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kategorie wählen' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Wohnen/ }));
     await waitFor(() => {
       expect(writes).toHaveLength(1);
@@ -400,7 +403,7 @@ describe('TransactionsPage, narrowing', () => {
     await waitFor(() => {
       expect(rowOf('Müller GmbH')).toBeNull();
     });
-    expect(screen.getByText('Alle kategorisiert')).toBeInTheDocument();
+    expect(screen.getByText('Alles kategorisiert')).toBeInTheDocument();
   });
 
   it('shows every account by default, and narrows to one', async () => {
@@ -469,7 +472,7 @@ describe('TransactionsPage, in English', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Transactions' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Category: Uncategorized' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose category' })).toBeInTheDocument();
   });
 });
 
@@ -562,7 +565,7 @@ describe('ImportsPage', () => {
 
     const list = await screen.findByRole('list', { name: 'Bisherige Importe' });
     expect(list).toHaveTextContent('september.csv');
-    expect(list).toHaveTextContent('0 neu · 8 übersprungen · 0 wiederhergestellt · 0 fehlerhaft');
+    expect(list).toHaveTextContent('0 neu · 8 übersprungen');
     await waitFor(() => {
       expect(list).toHaveTextContent('Giro');
     });
@@ -650,7 +653,7 @@ describe('ImportsPage', () => {
     fireEvent.click(button);
 
     expect(undoImport).toHaveBeenCalledTimes(1);
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     await act(async () => {
       answer({ ...BATCHES[0], undoneAt: '2025-09-21T10:00:00.000Z' } as ImportBatchPayload);
       await Promise.resolve();

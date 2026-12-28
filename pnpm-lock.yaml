@@ -305,7 +305,10 @@ importers:
       '@emotion/styled':
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0)
-      '@fontsource/familjen-grotesk':
+      '@fontsource-variable/sofia-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/sofia-sans-extra-condensed':
         specifier: ^6.0.0
         version: 6.0.0
       '@household-budget/core':
@@ -973,8 +976,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/familjen-grotesk@6.0.0':
-    resolution: {integrity: sha512-zSaQyk8Gs+CSRnEssLYieNFIRncrSnLzAeL/ERM2brUuLGD5r1KewTS/tsYOOMpWS+0FML/duTeYTgVZZoaA8g==}
+  '@fontsource-variable/sofia-sans@6.0.0':
+    resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
+
+  '@fontsource/sofia-sans-extra-condensed@6.0.0':
+    resolution: {integrity: sha512-FwTXCuj0gBbsqS+kw6tMhKqIBV2upyMnv1tqwW7smsWQcCKeukt2JUO2arvwmOMa3yIcwvN9BH2uqX9RzS4jXw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5727,7 +5733,9 @@ snapshots:
 
   '@exodus/bytes@1.15.1': {}
 
-  '@fontsource/familjen-grotesk@6.0.0': {}
+  '@fontsource-variable/sofia-sans@6.0.0': {}
+
+  '@fontsource/sofia-sans-extra-condensed@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

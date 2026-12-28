@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import { type SxProps, type Theme } from '@mui/material/styles';
 
-import { formatAmount } from '../format';
+import { formatMinus } from '../format';
 
 interface AmountTextProps {
   /** Signed integer cents. */
@@ -18,7 +18,7 @@ interface AmountTextProps {
 /** Every amount the app shows: formatted once, tabular, never wrapped mid-number. */
 export function AmountText({ cents, tone = 'plain', component = 'span', sx }: AmountTextProps) {
   const income = tone === 'auto' && cents > 0;
-  const text = formatAmount(cents);
+  const text = formatMinus(cents);
 
   return (
     <Box

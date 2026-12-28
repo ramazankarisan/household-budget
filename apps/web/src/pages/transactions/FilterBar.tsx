@@ -1,6 +1,5 @@
 import { type AccountPayload, type CategoryPayload } from '@household-budget/core';
 import SearchRounded from '@mui/icons-material/SearchRounded';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -30,7 +29,7 @@ interface FilterBarProps {
 /**
  * What narrows the list: a search over payee, purpose and IBAN (`/` jumps to it), a
  * category, and — with more than one account — an account. The month is the top bar's.
- * The link on the right says how much is left to sort, and shows exactly those rows.
+ * The yellow button says how much is left to sort, and shows exactly those rows.
  *
  * Presentational: it owns no state and does no filtering. It wraps rather than widens.
  */
@@ -48,6 +47,10 @@ export function FilterBar({
       search.current?.focus();
     },
   });
+
+  // The list shows exactly those rows, and the select beside it says so: only the count is
+  // left to say. The button stays, since the focus is on it.
+  const shown = filters.categoryId === UNCATEGORIZED;
 
   return (
     <Stack
@@ -147,32 +150,50 @@ export function FilterBar({
         </TextField>
       )}
 
-      <Box sx={{ flexGrow: 1 }} />
-
       {uncategorized > 0 ? (
         <Button
           size="small"
+          variant={shown ? 'text' : 'contained'}
+          aria-disabled={shown}
           // The count and what clicking does, in that order: `aria-label` replaces the
           // visible label rather than adding to it.
-          aria-label={`${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`}
+          aria-label={
+            shown
+              ? undefined
+              : `${describeUncategorized(t, uncategorized)} · ${t('transactions.showUncategorized')}`
+          }
           onClick={() => {
             onChange({ ...filters, categoryId: UNCATEGORIZED });
           }}
-          // On while the list shows exactly those rows.
+          disableRipple={shown}
           sx={
-            filters.categoryId === UNCATEGORIZED
-              ? { '&&': { px: 1.25, textDecoration: 'none', backgroundColor: 'primary.soft' } }
-              : undefined
+            shown
+              ? {
+                  minHeight: 40,
+                  color: 'text.primary',
+                  cursor: 'default',
+                  '&:hover': { backgroundColor: 'transparent' },
+                }
+              : {
+                  minHeight: 40,
+                  // On a phone it ends where the search does.
+                  flexGrow: { xs: 1, sm: 0 },
+                  color: 'accent.ink',
+                  backgroundColor: 'accent.main',
+                  '&:hover': { backgroundColor: 'accent.hover' },
+                }
           }
         >
           {describeUncategorized(t, uncategorized)}
         </Button>
       ) : (
         // Plain text at zero: there is nothing left to open, and a control that does nothing
-        // is worse than none.
-        <Typography variant="body2" color="textSecondary">
-          {describeUncategorized(t, 0)}
-        </Typography>
+        // is worse than none. With the filter on, the list's place says it already.
+        !shown && (
+          <Typography variant="body2" color="textSecondary">
+            {describeUncategorized(t, 0)}
+          </Typography>
+        )
       )}
     </Stack>
   );

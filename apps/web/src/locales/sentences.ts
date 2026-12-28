@@ -1,7 +1,9 @@
 import {
   type ApplySummary,
+  type ImportBatchPayload,
   type ImportSummary,
   type BudgetInputError,
+  type CategoryPayload,
   type MonthlyReport,
   type RowError,
   type RuleInputError,
@@ -11,6 +13,7 @@ import { type TFunction } from 'i18next';
 import { ApiError } from '../api/client';
 import { formatAmount } from '../format';
 import { de } from './de';
+import { type Locale } from './messages';
 
 /*
  * Sentences that combine values with words. Functions rather than fragments a page
@@ -89,6 +92,21 @@ export function describeImportSummary(t: TFunction, summary: ImportSummary): str
   return parts.join(' · ');
 }
 
+/** `0 neu · 8 übersprungen`, each count but the first only where it is not zero. */
+export function describeImportCounts(t: TFunction, batch: ImportBatchPayload): string {
+  const parts = [t('imports.imported', { count: batch.rowsImported })];
+  if (batch.rowsSkipped > 0) {
+    parts.push(t('imports.skipped', { count: batch.rowsSkipped }));
+  }
+  if (batch.rowsRestored > 0) {
+    parts.push(t('imports.restored', { count: batch.rowsRestored }));
+  }
+  if (batch.rowsFailed > 0) {
+    parts.push(t('imports.failed', { count: batch.rowsFailed }));
+  }
+  return parts.join(' · ');
+}
+
 // ── rules ─────────────────────────────────────────────────────────────────────────────
 
 /** One sentence per rejected field, in the order core reported them. */
@@ -133,7 +151,11 @@ export interface CategoryUse {
  * three adjacent `number` parameters are two transpositions the compiler cannot see.
  */
 export function describeCategoryInUse(t: TFunction, use: CategoryUse): string {
-  return t('rules.categoryInUse', { ...use });
+  return t('rules.categoryInUse', {
+    rules: t('rules.ruleCount', { count: use.rules }),
+    transactions: t('rules.rowCount', { count: use.transactions }),
+    budgets: t('rules.budgetCount', { count: use.budgets }),
+  });
 }
 
 /** The counts a `CATEGORY_IN_USE` refusal carries, read defensively: it is JSON. */
@@ -161,7 +183,21 @@ export function describeRuleDeleted(t: TFunction, label: string): string {
  * page assembling them is how the German once ended up hard-coded in `RulesPage`.
  */
 export function describeApplySummary(t: TFunction, summary: ApplySummary): string {
-  return t('rules.applySummary', { ...summary });
+  const { evaluated, assigned, cleared, locked } = summary;
+  const parts = [t('rules.applied.evaluated', { count: evaluated })];
+  if (assigned === 0 && cleared === 0) {
+    parts.push(t('rules.applied.unchanged'));
+  }
+  if (assigned > 0) {
+    parts.push(t('rules.applied.assigned', { count: assigned }));
+  }
+  if (cleared > 0) {
+    parts.push(t('rules.applied.cleared', { count: cleared }));
+  }
+  if (locked > 0) {
+    parts.push(t('rules.applied.locked', { count: locked }));
+  }
+  return parts.join(' · ');
 }
 
 // ── budgets ───────────────────────────────────────────────────────────────────────────
@@ -213,8 +249,8 @@ export function describeBudgetBar(
 }
 
 /**
- * What a proposed rule would reach: `trifft 5 · 4 ohne Kategorie · 1 von Hand gesetzt,
- * bleiben`. The last two parts only when they are not zero — a clause about nothing is noise.
+ * What a proposed rule would reach: `5 Umsätze passen, 4 davon ohne Kategorie · 1 von
+ * Hand gesetzt, unverändert`. The last two parts only when they are not zero — a clause about nothing is noise.
  */
 export function describeRulePreview(
   t: TFunction,
@@ -226,7 +262,10 @@ export function describeRulePreview(
   },
 ): string {
   const parts = [
-    t('rulePreview.preview', { matches: preview.matches, uncategorized: preview.uncategorized }),
+    t('rulePreview.preview', {
+      matches: t('rules.rowCount', { count: preview.matches }),
+      uncategorized: preview.uncategorized,
+    }),
   ];
   if (preview.locked > 0) {
     parts.push(t('rulePreview.previewLocked', { count: preview.locked }));
@@ -241,7 +280,7 @@ export interface MonthTotalOptions {
   /**
    * The month's limits have not arrived yet. The spending is known — the rows are already
    * loaded — so it is said; what it is measured against is not, so nothing is said about
-   * that rather than "kein Budget gesetzt", which would be a claim.
+   * that rather than "Kein Budget gesetzt", which would be a claim.
    */
   readonly limitsLoading?: boolean;
 }
@@ -264,20 +303,55 @@ export function describeMonthTotal(
 ): string {
   const booked = formatAmount(report.totalBookedCents);
   const spent = t('budgets.monthTotal.spent');
-  const parts =
-    limitsLoading || report.totalBudgetCents === null
-      ? [`${booked} ${spent}`]
-      : [
-          `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
-        ];
-
-  if (!limitsLoading && report.totalBudgetCents === null) {
-    parts.push(t('budgets.noBudgets'));
-  }
+  const parts = [
+    limitsLoading
+      ? `${booked} ${spent}`
+      : report.totalBudgetCents === null
+        ? // Without a budget the spending is the month's price already, and is not said twice.
+          t('budgets.noBudgets')
+        : `${booked} ${t('budgets.monthTotal.of')} ${formatAmount(report.totalBudgetCents)} ${spent}`,
+  ];
   if (report.totalPendingCents > 0) {
     parts.push(t('overview.pendingNotCounted', { amount: formatAmount(report.totalPendingCents) }));
   }
   return parts.join(' · ');
+}
+
+/** Names go in the sentence up to here; past it, how many there are says more. */
+const NAMED_OVER = 2;
+
+/**
+ * Which categories are over their limit: „Lebensmittel und Gesundheit über dem Budget“. The
+ * month can have money left while one of them is over, so the headline alone would mislead.
+ */
+export function describeVerdict(
+  t: TFunction,
+  report: MonthlyReport,
+  categories: readonly CategoryPayload[],
+  locale: Locale,
+): string {
+  // Furthest over first, as a reader would say it.
+  const over = report.categories
+    .filter((entry) => entry.isOver)
+    .sort((a, b) => (a.remainingCents ?? 0) - (b.remainingCents ?? 0));
+  if (over.length === 0) {
+    // Over in total while every category keeps its limit: the rest has none, and says so.
+    const unbudgeted = report.categories
+      .filter((entry) => entry.budgetCents === null)
+      .reduce((sum, entry) => sum + entry.bookedCents, 0);
+    const totalOver =
+      report.totalBudgetCents !== null && report.totalBookedCents > report.totalBudgetCents;
+    return totalOver && unbudgeted > 0
+      ? t('overview.unbudgeted', { amount: formatAmount(unbudgeted) })
+      : t('overview.noneOver');
+  }
+  if (over.length > NAMED_OVER) {
+    return t('overview.countOver', { count: over.length });
+  }
+  const names = over.map(
+    (entry) => categories.find((category) => category.id === entry.categoryId)?.name ?? '—',
+  );
+  return t('overview.namedOver', { names: new Intl.ListFormat(locale).format(names) });
 }
 
 export function describeBudgetError(t: TFunction, error: BudgetInputError): string {

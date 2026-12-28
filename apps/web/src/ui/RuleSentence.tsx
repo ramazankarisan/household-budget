@@ -5,6 +5,7 @@ import {
   type RuleField,
   type RuleOperator,
 } from '@household-budget/core';
+import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -37,29 +38,64 @@ export function RuleSentence({ rule, categories }: RuleSentenceProps) {
   const iban = rule.field === 'counterpartyIban';
 
   return (
-    <Stack
-      direction="row"
-      spacing={0.625}
-      useFlexGap
-      sx={{ alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}
+    <Box
+      sx={{
+        display: 'grid',
+        // Side by side the categories stand in one column, so a list of rules reads down it.
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 10.5rem' },
+        columnGap: 2,
+        alignItems: 'baseline',
+        minWidth: 0,
+      }}
     >
-      <Typography component="span" color="textSecondary">
-        {t('rulePreview.ruleIf')}
-      </Typography>
-      <Typography component="span">{t(`rules.fields.${rule.field}`)}</Typography>
-      <Typography component="span" color="textSecondary">
-        {t(`rules.operators.${rule.operator}`)}
-      </Typography>
-      <Typography component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-        {iban ? displayValue(rule) : `„${rule.value}“`}
-      </Typography>
-      <Typography component="span" color="textSecondary">
-        {t('rulePreview.ruleThen')}
-      </Typography>
-      {category === undefined ? '—' : <CategoryPill category={category} />}
-    </Stack>
+      <Stack
+        direction="row"
+        spacing={0.625}
+        useFlexGap
+        sx={{ alignItems: 'baseline', flexWrap: 'wrap', minWidth: 0 }}
+      >
+        <Typography component="span" color="textSecondary">
+          {t('rulePreview.ruleIf')}
+        </Typography>
+        <Typography component="span">{t(`rules.fields.${rule.field}`)}</Typography>
+        <Typography component="span" color="textSecondary">
+          {t(`rules.operators.${rule.operator}`)}
+        </Typography>
+        <Typography component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+          {iban ? displayValue(rule) : `„${rule.value}“`}
+        </Typography>
+      </Stack>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'baseline',
+          minWidth: 0,
+          '@media (max-width: 19em)': { flexWrap: 'wrap' },
+        }}
+      >
+        <Typography component="span" color="textSecondary">
+          {t('rulePreview.ruleThen')}
+        </Typography>
+        {category === undefined ? '—' : <CategoryPill category={category} />}
+      </Stack>
+    </Box>
   );
 }
+
+/** A word and the field it leads to: they go to the next line together. */
+const PAIR = {
+  display: 'flex',
+  gap: 1,
+  minWidth: 0,
+  maxWidth: '100%',
+  // A phone with its text enlarged: the word over a field as wide as the row.
+  '@media (max-width: 19em)': {
+    flexDirection: 'column',
+    gap: 0,
+    width: '100%',
+    '& .MuiTextField-root': { width: '100%' },
+  },
+} as const;
 
 interface RuleSentenceEditorProps {
   readonly rule: RuleCondition;
@@ -91,34 +127,36 @@ export function RuleSentenceEditor({
       useFlexGap
       sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}
     >
-      <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
-        {t('rulePreview.ruleIf')}
-      </Typography>
-      <TextField
-        select
-        size="small"
-        value={rule.field}
-        error={marks['field'] !== undefined}
-        helperText={marks['field']}
-        slotProps={{ select: { 'aria-label': t('rules.field') } }}
-        onChange={(event) => {
-          const field = event.target.value as RuleField;
-          const allowed = operatorsForField(field);
-          onChange({
-            ...rule,
-            field,
-            operator: allowed.includes(rule.operator)
-              ? rule.operator
-              : (allowed[0] ?? rule.operator),
-          });
-        }}
-      >
-        {RULE_FIELDS.map((field) => (
-          <MenuItem key={field} value={field}>
-            {t(`rules.fields.${field}`)}
-          </MenuItem>
-        ))}
-      </TextField>
+      <Box sx={PAIR}>
+        <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
+          {t('rulePreview.ruleIf')}
+        </Typography>
+        <TextField
+          select
+          size="small"
+          value={rule.field}
+          error={marks['field'] !== undefined}
+          helperText={marks['field']}
+          slotProps={{ select: { 'aria-label': t('rules.field') } }}
+          onChange={(event) => {
+            const field = event.target.value as RuleField;
+            const allowed = operatorsForField(field);
+            onChange({
+              ...rule,
+              field,
+              operator: allowed.includes(rule.operator)
+                ? rule.operator
+                : (allowed[0] ?? rule.operator),
+            });
+          }}
+        >
+          {RULE_FIELDS.map((field) => (
+            <MenuItem key={field} value={field}>
+              {t(`rules.fields.${field}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
       <TextField
         select
         size="small"
@@ -149,32 +187,35 @@ export function RuleSentenceEditor({
         slotProps={{
           htmlInput: {
             'aria-label': t('rules.value'),
+            placeholder: t('rules.value'),
           },
         }}
-        sx={{ width: 180 }}
+        sx={{ width: { xs: '100%', sm: 200 } }}
       />
-      <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
-        {t('rulePreview.ruleThen')}
-      </Typography>
-      <TextField
-        select
-        size="small"
-        value={rule.categoryId}
-        error={marks['categoryId'] !== undefined}
-        helperText={marks['categoryId']}
-        slotProps={{ select: { 'aria-label': t('rules.category') } }}
-        onChange={(event) => {
-          onChange({ ...rule, categoryId: event.target.value });
-        }}
-        sx={{ minWidth: 170 }}
-      >
-        {categories.map((category) => (
-          <MenuItem key={category.id} value={category.id} sx={{ gap: 1 }}>
-            <CategorySwatch colorIndex={category.colorIndex} />
-            {category.name}
-          </MenuItem>
-        ))}
-      </TextField>
+      <Box sx={{ ...PAIR, flexGrow: { xs: 1, sm: 0 } }}>
+        <Typography component="span" color="textSecondary" sx={{ lineHeight: '40px' }}>
+          {t('rulePreview.ruleThen')}
+        </Typography>
+        <TextField
+          select
+          size="small"
+          value={rule.categoryId}
+          error={marks['categoryId'] !== undefined}
+          helperText={marks['categoryId']}
+          slotProps={{ select: { 'aria-label': t('rules.category') } }}
+          onChange={(event) => {
+            onChange({ ...rule, categoryId: event.target.value });
+          }}
+          sx={{ minWidth: { xs: 0, sm: 170 }, flexGrow: { xs: 1, sm: 0 } }}
+        >
+          {categories.map((category) => (
+            <MenuItem key={category.id} value={category.id} sx={{ gap: 1 }}>
+              <CategorySwatch colorIndex={category.colorIndex} />
+              {category.name}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
     </Stack>
   );
 }

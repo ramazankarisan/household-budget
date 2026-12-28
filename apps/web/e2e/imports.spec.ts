@@ -42,7 +42,7 @@ test('a file dropped on any page opens the import with it', async ({ page }) => 
   await expect(page.getByText('Datei loslassen zum Importieren')).toBeVisible();
   await page.dispatchEvent('main', 'drop', { dataTransfer: transfer });
 
-  const dialog = page.getByRole('dialog', { name: 'CSV importieren' });
+  const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(/0 importiert/u)).toBeVisible();
   await dialog.getByRole('button', { name: 'Schließen' }).click();
 

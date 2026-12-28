@@ -16,6 +16,7 @@ import {
   NO_FILTERS,
   searchableOf,
   type TransactionFilterState,
+  UNCATEGORIZED,
   uncategorizedRows,
 } from '../filter';
 import { useHousehold } from '../household/context';
@@ -26,6 +27,7 @@ import { TopBar } from '../shell/TopBar';
 import { ACCOUNT_PARAM, CATEGORY_PARAM, useMonth } from '../shell/useMonth';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
+import { focusPage, takeLostFocus } from '../ui/keepFocus';
 import { type AlwaysOffer, AlwaysRuleSnackbar } from './transactions/AlwaysRuleSnackbar';
 import { FilterBar } from './transactions/FilterBar';
 import { Ledger } from './transactions/Ledger';
@@ -115,6 +117,9 @@ export function TransactionsPage() {
   // The chosen accounts and month, not the view: the number answers "how much is left to
   // do" in what the user is looking at, and search or a category filter do not move it.
   const uncategorized = useMemo(() => uncategorizedRows(rows, { month }).length, [rows, month]);
+  // Nothing left of what the filter asks for: done, not a search that found nothing.
+  const sorting = filters.categoryId === UNCATEGORIZED;
+  const allSorted = sorting && uncategorized === 0 && filters.search.trim() === '';
   const filtering = hasFilters({ ...filters, accountId });
 
   // Each row's account, said on the row only while more than one account is on screen.
@@ -180,6 +185,7 @@ export function TransactionsPage() {
         {accounts?.length === 0 ? (
           <EmptyState
             message={t('common.accounts.none')}
+            hint={t('common.accounts.noneHint')}
             action={
               <Button
                 variant="contained"
@@ -193,10 +199,12 @@ export function TransactionsPage() {
             }
           />
         ) : loading ? (
-          <DelayedSkeleton rows={6} label={t('common.loading')} />
+          // After a failed load nothing is on its way; the alert has said so.
+          household.error === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
         ) : rows.length === 0 ? (
           <EmptyState
             message={t('transactions.noTransactions')}
+            hint={t('transactions.noTransactionsHint')}
             action={
               <Button
                 variant="contained"
@@ -220,16 +228,28 @@ export function TransactionsPage() {
             />
             {visible.length === 0 ? (
               <EmptyState
-                message={filtering ? t('transactions.noMatches') : t('transactions.noTransactions')}
+                message={
+                  allSorted
+                    ? t('overview.allSorted')
+                    : !filtering
+                      ? t('transactions.noTransactions')
+                      : filters.search.trim() === ''
+                        ? t('transactions.noMatches')
+                        : t('transactions.noMatchesFor', { term: filters.search.trim() })
+                }
                 action={
                   filtering ? (
                     <Button
                       size="small"
+                      variant="outlined"
+                      // The last row went with the button that sorted it.
+                      ref={takeLostFocus}
                       onClick={() => {
                         changeFilters(NO_FILTERS);
+                        focusPage();
                       }}
                     >
-                      {t('transactions.resetFilters')}
+                      {t(allSorted ? 'transactions.showAll' : 'transactions.resetFilters')}
                     </Button>
                   ) : undefined
                 }
@@ -242,6 +262,7 @@ export function TransactionsPage() {
                   categories={categories}
                   accountNames={accountNames}
                   savingIds={savingIds}
+                  sorting={sorting}
                   onCategoryChange={categorize}
                   onCreateCategory={createAndAssign}
                 />

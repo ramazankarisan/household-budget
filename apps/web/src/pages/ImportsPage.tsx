@@ -10,11 +10,15 @@ import { useTranslation } from 'react-i18next';
 
 import { listImports, restoreImport, undoImport } from '../api/client';
 import { useHousehold } from '../household/context';
-import { describeFailure } from '../locales/sentences';
+import { describeFailure, describeImportCounts } from '../locales/sentences';
+import { AccountsList } from '../shell/AccountsList';
 import { useImport } from '../shell/importContext';
 import { TopBar } from '../shell/TopBar';
 import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
+import { focusPage } from '../ui/keepFocus';
+import { PANEL } from '../ui/panel';
+import { useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 
 const WHEN = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -51,6 +55,8 @@ export function ImportsPage() {
   // The upload a request is in flight for: its button stays disabled until the answer, so
   // a double click sends one removal.
   const [busy, setBusy] = useState<string | undefined>(undefined);
+
+  const [list, keepFocus] = useFocusAfterRemoval<HTMLUListElement>('button', batches);
 
   // Keyed on the household's rows: an import reloads them, and then this list too.
   useEffect(() => {
@@ -107,10 +113,11 @@ export function ImportsPage() {
         <TopBar title={t('common.pages.imports')} />
         {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}
         {batches === undefined ? (
-          <DelayedSkeleton rows={4} label={t('common.loading')} />
+          error === undefined && <DelayedSkeleton rows={4} label={t('common.loading')} />
         ) : batches.length === 0 ? (
           <EmptyState
             message={t('imports.empty')}
+            hint={t('imports.emptyHint')}
             action={
               <Button
                 variant="contained"
@@ -126,8 +133,10 @@ export function ImportsPage() {
         ) : (
           <Box
             component="ul"
+            ref={list}
+            tabIndex={-1}
             aria-label={t('imports.listLabel')}
-            sx={{ listStyle: 'none', m: 0, p: 0 }}
+            sx={{ ...PANEL, listStyle: 'none', m: 0, py: 0.5 }}
           >
             {batches.map((batch) => (
               <Box
@@ -137,14 +146,13 @@ export function ImportsPage() {
                   display: 'grid',
                   gridTemplateColumns: {
                     xs: 'minmax(0, 1fr)',
-                    md: 'minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) 5.5rem',
+                    md: 'minmax(0, 1fr) auto 6.5rem',
                   },
                   columnGap: 3,
                   rowGap: 0.5,
-                  alignItems: 'baseline',
-                  py: 2,
-                  borderTop: '1px solid',
-                  borderColor: 'divider',
+                  alignItems: { md: 'center' },
+                  py: 1.75,
+                  'li + &': { borderTop: '1px solid', borderColor: 'divider' },
                   // Dimmed by colour, not opacity, so it can still be read.
                   color: batch.undoneAt === null ? 'text.primary' : 'text.secondary',
                 }}
@@ -154,31 +162,41 @@ export function ImportsPage() {
                     {batch.fileName}
                   </Typography>
                   <Typography variant="body2" color="textSecondary" component="div">
-                    {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)}
-                    {batch.undoneAt !== null && ` · ${t('imports.removedMark')}`}
+                    {WHEN.format(new Date(batch.importedAt))} · {accountName(batch.accountId)} ·{' '}
+                    {/* A surprise encoding here means the bank changed its export format. */}
+                    {t(`common.import.dialect.${batch.dialect}`)} ({batch.encoding})
                   </Typography>
                 </Box>
                 <Typography>
-                  {t('imports.counts', {
-                    imported: batch.rowsImported,
-                    skipped: batch.rowsSkipped,
-                    restored: batch.rowsRestored,
-                    failed: batch.rowsFailed,
-                  })}
+                  {describeImportCounts(t, { ...batch, rowsFailed: 0 })}
+                  {batch.rowsFailed > 0 && (
+                    <>
+                      {' · '}
+                      <Typography component="span" color="error">
+                        {t('imports.failed', { count: batch.rowsFailed })}
+                      </Typography>
+                    </>
+                  )}
                 </Typography>
-                {/* A surprise encoding here means the bank changed its export format. */}
-                <Typography variant="body2" color="textSecondary">
-                  {t(`common.import.dialect.${batch.dialect}`)}, {batch.encoding}
-                </Typography>
+                {batch.undoneAt !== null && (
+                  <Typography sx={{ fontWeight: 600, textAlign: { md: 'right' } }}>
+                    {t('imports.removedMark')}
+                  </Typography>
+                )}
                 {removable.has(batch.id) && (
                   <Button
                     size="small"
                     aria-label={t('imports.removeLabel', { file: batch.fileName })}
-                    disabled={busy !== undefined}
-                    onClick={() => {
+                    // Not `disabled`, which would drop the focus.
+                    aria-disabled={busy !== undefined}
+                    onClick={(event) => {
+                      if (busy !== undefined) {
+                        return;
+                      }
+                      keepFocus(event.currentTarget);
                       remove(batch);
                     }}
-                    sx={{ justifySelf: { xs: 'start', md: 'end' } }}
+                    sx={{ justifySelf: { xs: 'start', md: 'end' }, mx: -1.5 }}
                   >
                     {t('imports.remove')}
                   </Button>
@@ -187,6 +205,7 @@ export function ImportsPage() {
             ))}
           </Box>
         )}
+        <AccountsList />
       </Stack>
       {undoable !== undefined && (
         <Snackbar
@@ -206,6 +225,7 @@ export function ImportsPage() {
               size="small"
               onClick={() => {
                 setUndoable(undefined);
+                focusPage();
                 restore(undoable.batch);
               }}
             >

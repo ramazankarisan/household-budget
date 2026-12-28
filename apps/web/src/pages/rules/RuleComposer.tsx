@@ -16,6 +16,7 @@ import { createRule } from '../../api/client';
 import { previewRule } from '../../rulePreview';
 import { describeRulePreview, describeRuleErrors } from '../../locales/sentences';
 import { type RuleCondition, RuleSentenceEditor } from '../../ui/RuleSentence';
+import { PANEL } from '../../ui/panel';
 import { ruleErrorsOf } from './ruleErrors';
 
 interface RuleComposerProps {
@@ -79,22 +80,25 @@ export function RuleComposer({
       });
   }
 
+  const neverWins = preview.matches > 0 && preview.claimedEarlier === preview.matches;
+
   return (
     <Box component="section" aria-label={t('rules.newRule')}>
+      <Typography variant="h2" component="h2" sx={{ pb: 1.5 }}>
+        {t('rules.newRule')}
+      </Typography>
       <Stack
         component="form"
-        spacing={1.75}
+        spacing={2}
+        sx={{ ...PANEL, py: 2.5 }}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <Typography variant="h2" component="h2">
-          {t('rules.newRule')}
-        </Typography>
         {categories.length === 0 ? (
           <Typography variant="body2" color="textSecondary">
-            {t('rules.noCategories')}
+            {t('rules.needsCategory')}
           </Typography>
         ) : (
           <>
@@ -104,8 +108,17 @@ export function RuleComposer({
               onChange={setDraft}
               marks={describeRuleErrors(t, errors)}
             />
-            {/* Counts for an empty keyword are noise: "trifft 0" before anything is typed. */}
+            {/* Counts for an empty keyword are noise: "0 passen" before anything is typed. */}
             <Typography variant="body2" color="textSecondary" role="status">
+              {/* An appended rule that never gets a row is worth more than a clause among the counts. */}
+              {neverWins && (
+                <Box
+                  component="span"
+                  sx={{ display: 'block', color: 'text.primary', fontWeight: 600 }}
+                >
+                  {t('rulePreview.neverWins')}
+                </Box>
+              )}
               {current.value.trim() === ''
                 ? t('rules.previewHint')
                 : `${describeRulePreview(t, preview)} · ${t('rules.willBeRule', { position: rules.length + 1 })}`}

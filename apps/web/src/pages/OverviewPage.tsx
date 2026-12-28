@@ -17,6 +17,7 @@ import { DelayedSkeleton } from '../ui/DelayedSkeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { BudgetRows } from './overview/BudgetRows';
 import { Hero } from './overview/Hero';
+import { MonthBars } from './overview/MonthBars';
 import { IncomeLines, SortCallout, TopSpends } from './overview/SideNotes';
 
 /** A cell is one category in one month, and so is everything tracked about it. */
@@ -41,7 +42,7 @@ const TOP_SPENDS = 4;
 
 /**
  * `/` — the month, answered (plan 08, phase 2): what was spent against what may be, per
- * category, and what is still unsorted. The months before it are in the panel.
+ * category, what is still unsorted, and the months before it.
  *
  * Household-wide, because a limit is: `Budget` has no account, so the spending it is
  * measured against is every account's. Measuring it against one account at a time would
@@ -208,7 +209,8 @@ export function OverviewPage() {
   const empty = transactions?.length === 0;
 
   return (
-    <Stack spacing={3}>
+    // Gap, not margins: the title is read out only, and must not push the page down.
+    <Stack spacing={3} useFlexGap>
       <TopBar
         quiet
         title={t('common.pages.overview')}
@@ -228,6 +230,9 @@ export function OverviewPage() {
           message={t(
             accounts?.length === 0 ? 'common.accounts.none' : 'transactions.noTransactions',
           )}
+          hint={t(
+            accounts?.length === 0 ? 'common.accounts.noneHint' : 'transactions.noTransactionsHint',
+          )}
           action={
             <Button
               variant="contained"
@@ -240,57 +245,74 @@ export function OverviewPage() {
             </Button>
           }
         />
-      ) : transactions === undefined ? (
-        <DelayedSkeleton rows={6} label={t('common.loading')} />
+      ) : transactions === undefined ||
+        (limitsLoading && budgets.size === 0 && error === undefined) ? (
+        // The rows stand by how much of each limit is used, so the first ones wait for the limits.
+        // After a failed load nothing is on its way; the alert has said so.
+        loadError === undefined && <DelayedSkeleton rows={6} label={t('common.loading')} />
       ) : (
-        <>
-          <Hero report={report} limitsLoading={limitsLoading} />
-          <BudgetRows
-            report={report}
-            categories={categories}
-            editing={editing}
-            onToggleEditing={() => {
-              setEditing((current) => !current);
-            }}
-            savingIds={savingIds}
-            revisions={monthRevisions}
-            limitsLoading={limitsLoading}
-            onSave={(categoryId, amountCents) => {
-              write(categoryId, () => setBudget(month, categoryId, amountCents));
-            }}
-            onClear={(categoryId) => {
-              write(categoryId, () => clearBudget(month, categoryId).then(() => null));
-            }}
-            uncategorizedHref={monthHref}
-          />
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 3fr) minmax(0, 2fr)',
-              },
-              gap: { xs: 4, md: 5.5 },
-              alignItems: 'start',
-              pt: 1,
-            }}
-          >
-            <TopSpends rows={topSpends} categories={categories} />
-            <Stack spacing={4}>
-              <IncomeLines
-                incomeCents={incomeCents}
-                surplusCents={incomeCents - report.totalBookedCents}
-              />
-              <SortCallout
-                total={unsortedTotal}
-                inMonth={unsortedMonth}
-                month={month}
-                // With this month done, the callout leads to what is left in the others.
-                href={unsortedMonth > 0 ? monthHref : uncategorizedHref('all')}
-              />
-            </Stack>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              lg: 'clamp(340px, 27vw, 392px) minmax(0, 1fr)',
+            },
+            // The second row takes what the budgets are taller, so the rest follows the tag.
+            gridTemplateRows: { lg: 'auto 1fr' },
+            gridTemplateAreas: {
+              xs: '"answer" "budgets" "aside"',
+              lg: '"answer budgets" "aside budgets"',
+            },
+            // Between a phone and a laptop the tag would be a wide slab: the rest stands beside it.
+            '@media (min-width: 45em) and (max-width: 74.99em)': {
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gridTemplateAreas: '"answer aside" "budgets budgets"',
+            },
+            columnGap: { xs: 3, lg: 5 },
+            rowGap: 4,
+          }}
+        >
+          <Box sx={{ gridArea: 'answer', alignSelf: 'start' }}>
+            <Hero report={report} categories={categories} limitsLoading={limitsLoading} />
           </Box>
-        </>
+          <Stack spacing={4} sx={{ gridArea: 'budgets', minWidth: 0 }}>
+            <BudgetRows
+              report={report}
+              categories={categories}
+              editing={editing}
+              onToggleEditing={() => {
+                setEditing((current) => !current);
+              }}
+              savingIds={savingIds}
+              revisions={monthRevisions}
+              limitsLoading={limitsLoading}
+              onSave={(categoryId, amountCents) => {
+                write(categoryId, () => setBudget(month, categoryId, amountCents));
+              }}
+              onClear={(categoryId) => {
+                write(categoryId, () => clearBudget(month, categoryId).then(() => null));
+              }}
+              uncategorizedHref={monthHref}
+              callout={
+                <SortCallout
+                  total={unsortedTotal}
+                  inMonth={unsortedMonth}
+                  // With this month done, it leads to what is left in the others.
+                  href={unsortedMonth > 0 ? monthHref : uncategorizedHref('all')}
+                />
+              }
+            />
+            <MonthBars />
+          </Stack>
+          <Stack spacing={4} sx={{ gridArea: 'aside', minWidth: 0 }}>
+            <TopSpends rows={topSpends} categories={categories} />
+            <IncomeLines
+              incomeCents={incomeCents}
+              surplusCents={incomeCents - report.totalBookedCents}
+            />
+          </Stack>
+        </Box>
       )}
     </Stack>
   );

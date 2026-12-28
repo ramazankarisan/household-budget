@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { useTranslation } from 'react-i18next';
 
-import { GUTTER } from './layout';
+import { GUTTER, PAGE_WIDTH } from './layout';
 
 const REPOSITORY = 'https://github.com/ramazankarisan/household-budget#run-it-locally';
 
@@ -13,9 +13,25 @@ const REPOSITORY = 'https://github.com/ramazankarisan/household-budget#run-it-lo
 export function DemoBanner() {
   const { t } = useTranslation();
   return (
-    <Box sx={{ px: GUTTER, py: 1, typography: 'body2', backgroundColor: 'background.subtle' }}>
+    <Box
+      component="aside"
+      aria-label={t('common.demo.label')}
+      sx={{
+        boxSizing: 'border-box',
+        maxWidth: PAGE_WIDTH,
+        mx: 'auto',
+        px: GUTTER,
+        pt: { sm: 2 },
+        // On a phone it closes the page, above the bar.
+        pb: { xs: 14, sm: 0 },
+        typography: 'body2',
+        color: 'text.secondary',
+      }}
+    >
       <strong>{t('common.demo.label')}:</strong> {t('common.demo.text')}{' '}
-      <Link href={REPOSITORY}>{t('common.demo.link')}</Link>
+      <Link href={REPOSITORY} color="inherit">
+        {t('common.demo.link')}
+      </Link>
     </Box>
   );
 }

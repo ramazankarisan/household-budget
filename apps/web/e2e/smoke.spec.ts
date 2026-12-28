@@ -11,7 +11,7 @@ test('the page loads and reaches the API', async ({ page }) => {
   await page.goto('/transactions');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Umsätze' })).toBeVisible();
-  await expect(page.getByRole('navigation').getByText('Haushaltsbuch')).toBeVisible();
+  await expect(page.getByRole('banner').getByText('Haushaltsbuch')).toBeVisible();
 
   /*
    * Either the way to a first account or the list renders, and neither appears until

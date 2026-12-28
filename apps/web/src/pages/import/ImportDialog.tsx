@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { createAccount } from '../../api/client';
+import { ApiError, createAccount } from '../../api/client';
 import { UNCATEGORIZED, uncategorizedRows } from '../../filter';
 import { useHousehold } from '../../household/context';
 import { describeFailure } from '../../locales/sentences';
@@ -76,18 +76,26 @@ export function ImportDialog({ open, onClose, file, newAccount = false }: Import
     setAdding(false);
   }
 
+  // Said at its field rather than above the form.
+  const badIban = error?.cause instanceof ApiError && error.cause.code === 'IBAN_INVALID';
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{t('common.import.dialogTitle')}</DialogTitle>
+      <DialogTitle>
+        {showForm ? t('common.account.create') : t('common.import.dialogTitle')}
+      </DialogTitle>
       <DialogContent>
         <Stack spacing={2.5} sx={{ pt: 1 }}>
-          {error !== undefined && <Alert severity="error">{describeFailure(t, error.cause)}</Alert>}
+          {error !== undefined && !badIban && (
+            <Alert severity="error">{describeFailure(t, error.cause)}</Alert>
+          )}
           {showForm ? (
             <NewAccountForm
               onCreate={create}
               onError={(cause) => {
                 setError({ cause });
               }}
+              ibanError={badIban ? describeFailure(t, error?.cause) : undefined}
             />
           ) : (
             <>

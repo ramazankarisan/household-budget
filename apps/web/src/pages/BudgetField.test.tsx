@@ -47,15 +47,14 @@ describe('BudgetField', () => {
     expect(onSave).toHaveBeenCalledExactlyOnceWith(70050);
   });
 
-  it('writes once on Enter, not once for the key and again for the blur it causes', () => {
+  it('writes on Enter and keeps the caret in the field', () => {
     const { onSave, input } = renderField();
 
-    // Really focused, so the `blur()` Enter calls really blurs and its handler runs.
     input.focus();
     type(input, '1.234,56');
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(input).not.toHaveFocus();
+    expect(input).toHaveFocus();
     expect(onSave).toHaveBeenCalledExactlyOnceWith(123456);
   });
 

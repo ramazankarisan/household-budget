@@ -40,9 +40,10 @@ test.describe.serial('monthly totals', () => {
   test('September 2025 adds up to what the fixture says', async ({ page }) => {
     await chooseMonth(page, 'September 2025');
 
-    const headline = page.getByText(/ ausgegeben · /u);
-    await expect(headline).toHaveText(/^2\.385,74\s€ /u);
-    await expect(headline).toHaveText(/ausgegeben · .*19,00\s€ vorgemerkt, nicht mitgezählt$/u);
+    // As the price where nothing is budgeted, else in the line under it: either way on the tag.
+    const tag = page.getByRole('region', { name: /im September$/u });
+    await expect(tag).toContainText(/2\.385,74\s€/u);
+    await expect(tag).toContainText(/19,00\s€ vorgemerkt, nicht mitgezählt$/u);
 
     // The rows are the headline split up: however the other specs categorized them, the
     // booked amount each row starts its figures with still sums to the same total. The
@@ -57,7 +58,10 @@ test.describe.serial('monthly totals', () => {
   test('March 2014 holds only the stray row', async ({ page }) => {
     await chooseMonth(page, 'März 2014');
 
-    await expect(page.getByText(/€ ausgegeben/u)).toHaveText(/^1\.143,41\s€ /u);
+    // No budget that month, so the tag's price is the spending itself.
+    await expect(page.getByRole('region', { name: 'Ausgegeben im März' })).toContainText(
+      /1\.143,41\s€/u,
+    );
   });
 });
 

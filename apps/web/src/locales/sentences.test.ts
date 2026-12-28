@@ -28,6 +28,7 @@ import {
   describeRuleError,
   describeRuleErrors,
   describeUncategorized,
+  describeVerdict,
 } from './sentences';
 
 const de = i18n.getFixedT('de');
@@ -209,10 +210,10 @@ describe('describeCategoryInUse', () => {
     const use = { rules: 2, transactions: 47, budgets: 3 };
 
     expect(describeCategoryInUse(de, use)).toBe(
-      'Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
+      'Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.',
     );
     expect(describeCategoryInUse(en, use)).toBe(
-      'Still in use: 2 rules, 47 transactions, 3 budgets.',
+      'Not deleted, still in use: 2 rules, 47 transactions, 3 budgets.',
     );
   });
 });
@@ -314,6 +315,37 @@ describe('describeRemaining', () => {
   });
 });
 
+describe('describeVerdict', () => {
+  const kept = {
+    categoryId: 'wohnen',
+    bookedCents: 50000,
+    pendingCents: 0,
+    budgetCents: 70000,
+    remainingCents: 20000,
+    isOver: false,
+    transactionCount: 1,
+  };
+  const without = {
+    categoryId: 'essen',
+    bookedCents: 100000,
+    pendingCents: 0,
+    budgetCents: null,
+    remainingCents: null,
+    isOver: false,
+    transactionCount: 1,
+  };
+
+  it('names the spending without a budget when that alone pushed the month over', () => {
+    const over = report({ categories: [kept, without], totalBookedCents: 150000 });
+    expect(plain(describeVerdict(de, over, [], 'de'))).toBe('1.000,00 € ohne Budget ausgegeben');
+  });
+
+  it('says no budget is exceeded while the month has money left', () => {
+    const left = report({ categories: [kept], totalBookedCents: 50000 });
+    expect(describeVerdict(de, left, [], 'de')).toBe('Kein Budget überschritten');
+  });
+});
+
 describe('describeMonthTotal', () => {
   it('sets what was booked against what was budgeted', () => {
     expect(plain(describeMonthTotal(de, report()))).toBe('2.385,74 € von 700,00 € ausgegeben');
@@ -327,7 +359,7 @@ describe('describeMonthTotal', () => {
   });
 
   it('states only what was spent while the limits are still loading', () => {
-    // The rows are in memory, the limits are not: saying "kein Budget gesetzt" here would
+    // The rows are in memory, the limits are not: saying "Kein Budget gesetzt" here would
     // be a claim about data that has not arrived (dogfood ISSUE-009).
     const loading = { limitsLoading: true };
     expect(plain(describeMonthTotal(de, report({ totalBookedCents: 241364 }), loading))).toBe(
@@ -347,7 +379,7 @@ describe('describeMonthTotal', () => {
   it('says no budget is set rather than comparing against zero', () => {
     expect(
       plain(describeMonthTotal(de, report({ totalBookedCents: 114341, totalBudgetCents: null }))),
-    ).toBe('1.143,41 € ausgegeben · kein Budget gesetzt');
+    ).toBe('Kein Budget gesetzt');
   });
 
   it('never prints undefined in either language', () => {
@@ -403,7 +435,7 @@ describe('describeFailure', () => {
         de,
         new ApiError('CATEGORY_IN_USE', [], { rules: 2, transactions: 47, budgets: 3 }),
       ),
-    ).toBe('Wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
+    ).toBe('Nicht gelöscht, wird noch verwendet: 2 Regeln, 47 Umsätze, 3 Budgets.');
     expect(
       describeFailure(
         en,
@@ -426,9 +458,11 @@ describe('describeFailure', () => {
 
   it('frames an uncoded failure rather than showing it bare', () => {
     expect(describeFailure(de, new Error('/rules failed: 500 Internal Server Error'))).toBe(
-      'Anfrage fehlgeschlagen: /rules failed: 500 Internal Server Error',
+      'Das hat nicht geklappt. Läuft die App noch? Dann die Seite neu laden. (/rules failed: 500 Internal Server Error)',
     );
-    expect(describeFailure(en, 'offline')).toBe('Request failed: offline');
+    expect(describeFailure(en, 'offline')).toBe(
+      'That did not work. Is the app still running? Then reload the page. (offline)',
+    );
   });
 });
 
